@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T14:39:12.115756Z",
+  "updatedAt": "2026-12-02T20:24:36.285828Z",
   "marketData": {
     "regional": {
       "nifty": {
@@ -41,7 +41,7 @@
         "delta_1m": 12.89,
         "delta_3m": 7.1,
         "delta_6m": 10.74,
-        "delta_1y": -1.08,
+        "delta_1y": -0.53,
         "signal": "Strong Buy",
         "rsi": 66.03,
         "macd": {
@@ -104,7 +104,7 @@
         "delta_1m": 13.93,
         "delta_3m": 9.34,
         "delta_6m": 13.76,
-        "delta_1y": -1.35,
+        "delta_1y": -0.77,
         "signal": "Strong Buy",
         "rsi": 68.61,
         "macd": {
@@ -167,7 +167,7 @@
         "delta_1m": 4.3,
         "delta_3m": 47.66,
         "delta_6m": -4.66,
-        "delta_1y": 35.6,
+        "delta_1y": 40.43,
         "signal": "Sell",
         "rsi": 48.04,
         "macd": {
@@ -194,9 +194,8 @@
     },
     "global": {
       "dji": {
-        "current": 50811.65,
+        "current": 51381.98,
         "history_30d": [
-          52495.88,
           52856.09,
           52867.98,
           52215.16,
@@ -225,41 +224,41 @@
           50182.95,
           50774.94,
           50823.73,
-          50811.65
+          50935.33,
+          51381.98
         ],
-        "delta_1d": -0.02,
-        "delta_1w": 2.45,
-        "delta_1m": -1.85,
-        "delta_3m": -4.24,
-        "delta_6m": 0.25,
-        "delta_1y": 7.45,
+        "delta_1d": 0.88,
+        "delta_1w": 2.73,
+        "delta_1m": -1.16,
+        "delta_3m": -4.29,
+        "delta_6m": -0.35,
+        "delta_1y": 8.23,
         "signal": "Sell",
-        "rsi": 47.98,
+        "rsi": 52.2,
         "macd": {
-          "macd": -450.05,
-          "signal": -467.08,
-          "hist": 17.03
+          "macd": -346.27,
+          "signal": -441.34,
+          "hist": 95.07
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 51827.88,
-          "stop_loss": 48271.07,
+          "target": 52409.62,
+          "stop_loss": 48812.88,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          49921.25,
-          49818.39,
-          49715.53,
-          49612.67,
-          49509.81,
-          49406.94,
-          49304.08
+          49991.19,
+          49894.97,
+          49798.75,
+          49702.53,
+          49606.31,
+          49510.09,
+          49413.87
         ]
       },
       "nasdaq": {
-        "current": 24527.82,
+        "current": 24764.03,
         "history_30d": [
-          26424.82,
           26702.86,
           26008.86,
           25955.34,
@@ -288,35 +287,36 @@
           23585.8,
           24129.5,
           24479.21,
-          24527.82
+          24800.05,
+          24764.03
         ],
-        "delta_1d": 0.2,
-        "delta_1w": 1.82,
-        "delta_1m": -3.57,
-        "delta_3m": -6.45,
-        "delta_6m": -8.66,
-        "delta_1y": 5.38,
+        "delta_1d": -0.15,
+        "delta_1w": 4.34,
+        "delta_1m": -1.59,
+        "delta_3m": -6.85,
+        "delta_6m": -7.7,
+        "delta_1y": 5.77,
         "signal": "Sell",
-        "rsi": 47.36,
+        "rsi": 49.37,
         "macd": {
-          "macd": -501.3,
-          "signal": -571.25,
-          "hist": 69.95
+          "macd": -409.03,
+          "signal": -535.33,
+          "hist": 126.3
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 25018.38,
-          "stop_loss": 23301.43,
+          "target": 25259.31,
+          "stop_loss": 23525.83,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          23535.12,
-          23437.01,
-          23338.9,
-          23240.79,
-          23142.67,
-          23044.56,
-          22946.45
+          23631.34,
+          23542.42,
+          23453.5,
+          23364.58,
+          23275.66,
+          23186.74,
+          23097.82
         ]
       },
       "nikkei": {
@@ -421,7 +421,7 @@
         "delta_1m": -2.53,
         "delta_3m": -9.92,
         "delta_6m": -11.05,
-        "delta_1y": -12.42,
+        "delta_1y": -12.62,
         "signal": "Sell",
         "rsi": 43.31,
         "macd": {
@@ -446,9 +446,8 @@
         ]
       },
       "ftse": {
-        "current": 10770.77,
+        "current": 10924.1,
         "history_30d": [
-          10752.9,
           10725.0,
           10690.4,
           10767.3,
@@ -477,43 +476,43 @@
           10609.3,
           10698.8,
           10695.2,
-          10770.77
+          10785.4,
+          10924.1
         ],
-        "delta_1d": 0.71,
-        "delta_1w": 2.9,
-        "delta_1m": 0.09,
-        "delta_3m": -0.56,
-        "delta_6m": 3.83,
-        "delta_1y": 11.01,
+        "delta_1d": 1.29,
+        "delta_1w": 4.77,
+        "delta_1m": 2.69,
+        "delta_3m": 0.94,
+        "delta_6m": 6.81,
+        "delta_1y": 12.6,
         "signal": "Buy",
-        "rsi": 55.65,
+        "rsi": 61.52,
         "macd": {
-          "macd": -20.14,
-          "signal": -32.6,
-          "hist": 12.46
+          "macd": 5.2,
+          "signal": -24.85,
+          "hist": 30.05
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 10986.19,
-          "stop_loss": 10232.23,
+          "target": 11142.58,
+          "stop_loss": 10377.9,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          10594.19,
-          10588.09,
-          10582.0,
-          10575.9,
-          10569.8,
-          10563.71,
-          10557.61
+          10632.15,
+          10628.11,
+          10624.06,
+          10620.01,
+          10615.97,
+          10611.92,
+          10607.87
         ]
       }
     },
     "crypto": {
       "btc": {
-        "current": 60179.33,
+        "current": 59700.32,
         "history_30d": [
-          76677.3,
           77345.05,
           80405.29,
           75942.12,
@@ -542,41 +541,41 @@
           59321.42,
           59959.48,
           59535.66,
-          60179.33
+          59621.58,
+          59700.32
         ],
-        "delta_1d": 1.08,
-        "delta_1w": -0.52,
-        "delta_1m": -18.37,
-        "delta_3m": -27.98,
-        "delta_6m": -5.83,
-        "delta_1y": -30.28,
+        "delta_1d": 0.13,
+        "delta_1w": -0.28,
+        "delta_1m": -19.29,
+        "delta_3m": -29.64,
+        "delta_6m": -7.76,
+        "delta_1y": -34.65,
         "signal": "Strong Sell",
-        "rsi": 31.52,
+        "rsi": 29.15,
         "macd": {
-          "macd": -3777.2,
-          "signal": -4191.97,
-          "hist": 414.77
+          "macd": -3636.83,
+          "signal": -4088.06,
+          "hist": 451.23
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 61382.92,
-          "stop_loss": 57170.36,
+          "target": 60894.33,
+          "stop_loss": 56715.3,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          54935.3,
-          54170.33,
-          53405.36,
-          52640.39,
-          51875.42,
-          51110.45,
-          50345.48
+          54646.35,
+          53900.45,
+          53154.54,
+          52408.64,
+          51662.74,
+          50916.84,
+          50170.93
         ]
       },
       "eth": {
-        "current": 1687.73,
+        "current": 1675.98,
         "history_30d": [
-          2248.89,
           2272.73,
           2422.31,
           2234.48,
@@ -605,41 +604,41 @@
           1645.99,
           1654.65,
           1663.07,
-          1687.73
+          1661.65,
+          1675.98
         ],
-        "delta_1d": 1.48,
-        "delta_1w": -0.0,
-        "delta_1m": -17.68,
-        "delta_3m": -37.11,
-        "delta_6m": -11.57,
-        "delta_1y": -39.73,
+        "delta_1d": 0.86,
+        "delta_1w": 0.9,
+        "delta_1m": -18.48,
+        "delta_3m": -38.05,
+        "delta_6m": -12.59,
+        "delta_1y": -44.1,
         "signal": "Sell",
-        "rsi": 33.23,
+        "rsi": 31.86,
         "macd": {
-          "macd": -126.76,
-          "signal": -143.19,
-          "hist": 16.42
+          "macd": -121.32,
+          "signal": -139.15,
+          "hist": 17.83
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 1721.48,
-          "stop_loss": 1603.34,
+          "target": 1709.5,
+          "stop_loss": 1592.18,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          1495.72,
-          1470.01,
-          1444.29,
-          1418.57,
-          1392.86,
-          1367.14,
-          1341.42
+          1489.39,
+          1464.56,
+          1439.72,
+          1414.89,
+          1390.05,
+          1365.21,
+          1340.38
         ]
       },
       "sol": {
         "current": 72.67,
         "history_30d": [
-          91.84,
           92.92,
           95.49,
           89.14,
@@ -668,20 +667,21 @@
           70.46,
           71.34,
           72.47,
+          72.41,
           72.67
         ],
-        "delta_1d": 0.28,
-        "delta_1w": 2.45,
-        "delta_1m": -12.72,
-        "delta_3m": -38.41,
-        "delta_6m": -1.26,
-        "delta_1y": -42.65,
+        "delta_1d": 0.36,
+        "delta_1w": 1.52,
+        "delta_1m": -12.78,
+        "delta_3m": -38.62,
+        "delta_6m": -2.42,
+        "delta_1y": -47.6,
         "signal": "Sell",
-        "rsi": 38.82,
+        "rsi": 38.94,
         "macd": {
-          "macd": -4.56,
-          "signal": -5.74,
-          "hist": 1.18
+          "macd": -4.2,
+          "signal": -5.44,
+          "hist": 1.23
         },
         "pattern": {
           "pattern": "Consolidation",
@@ -690,13 +690,13 @@
           "strength": "Neutral"
         },
         "forecast_7d": [
-          64.6,
-          63.74,
-          62.89,
-          62.03,
-          61.18,
-          60.32,
-          59.47
+          64.9,
+          64.11,
+          63.31,
+          62.52,
+          61.73,
+          60.93,
+          60.14
         ]
       }
     },
@@ -740,7 +740,7 @@
         "delta_1m": 4.48,
         "delta_3m": 6.43,
         "delta_6m": 11.52,
-        "delta_1y": -11.33,
+        "delta_1y": -11.31,
         "signal": "Strong Buy",
         "rsi": 61.9,
         "macd": {
@@ -803,7 +803,7 @@
         "delta_1m": 10.83,
         "delta_3m": 9.68,
         "delta_6m": 22.26,
-        "delta_1y": 29.34,
+        "delta_1y": 29.24,
         "signal": "Strong Buy",
         "rsi": 73.77,
         "macd": {
@@ -866,7 +866,7 @@
         "delta_1m": 13.09,
         "delta_3m": 6.01,
         "delta_6m": 2.86,
-        "delta_1y": -10.58,
+        "delta_1y": -10.4,
         "signal": "Strong Buy",
         "rsi": 68.81,
         "macd": {
@@ -929,7 +929,7 @@
         "delta_1m": 9.87,
         "delta_3m": -2.34,
         "delta_6m": 8.83,
-        "delta_1y": 0.66,
+        "delta_1y": 0.71,
         "signal": "Buy",
         "rsi": 55.91,
         "macd": {
@@ -992,7 +992,7 @@
         "delta_1m": 18.15,
         "delta_3m": 6.57,
         "delta_6m": 26.09,
-        "delta_1y": 8.36,
+        "delta_1y": 8.58,
         "signal": "Strong Buy",
         "rsi": 66.81,
         "macd": {
@@ -1055,7 +1055,7 @@
         "delta_1m": 6.11,
         "delta_3m": -1.44,
         "delta_6m": -6.95,
-        "delta_1y": 5.39,
+        "delta_1y": 5.63,
         "signal": "Strong Buy",
         "rsi": 58.55,
         "macd": {
@@ -1083,9 +1083,8 @@
   },
   "macroData": {
     "usdInr": {
-      "current": 92.49,
+      "current": 92.97,
       "history_30d": [
-        94.72,
         94.31,
         94.71,
         94.94,
@@ -1114,41 +1113,41 @@
         92.24,
         92.45,
         92.99,
-        92.49
+        92.27,
+        92.97
       ],
-      "delta_1d": -0.54,
-      "delta_1w": -0.46,
-      "delta_1m": -2.54,
-      "delta_3m": -2.12,
-      "delta_6m": -3.34,
-      "delta_1y": 3.51,
-      "signal": "Strong Sell",
-      "rsi": 34.27,
+      "delta_1d": 0.76,
+      "delta_1w": 0.17,
+      "delta_1m": -1.86,
+      "delta_3m": -1.55,
+      "delta_6m": -2.51,
+      "delta_1y": 3.75,
+      "signal": "Sell",
+      "rsi": 42.49,
       "macd": {
-        "macd": -0.63,
-        "signal": -0.57,
-        "hist": -0.06
+        "macd": -0.6,
+        "signal": -0.58,
+        "hist": -0.02
       },
       "pattern": {
         "pattern": "Consolidation",
-        "target": 94.34,
-        "stop_loss": 87.87,
+        "target": 94.83,
+        "stop_loss": 88.32,
         "strength": "Neutral"
       },
       "forecast_7d": [
-        92.5,
-        92.41,
-        92.31,
-        92.22,
-        92.12,
-        92.03,
-        91.93
+        92.4,
+        92.3,
+        92.2,
+        92.1,
+        92.0,
+        91.91,
+        91.81
       ]
     },
     "crudeOil": {
-      "current": 91.2,
+      "current": 92.65,
       "history_30d": [
-        108.79,
         108.82,
         113.17,
         116.72,
@@ -1177,35 +1176,36 @@
         94.61,
         95.44,
         95.66,
-        91.2
+        94.79,
+        92.65
       ],
-      "delta_1d": -4.66,
-      "delta_1w": 2.05,
-      "delta_1m": -22.48,
-      "delta_3m": -4.63,
-      "delta_6m": -6.76,
-      "delta_1y": 44.37,
+      "delta_1d": -2.26,
+      "delta_1w": 1.37,
+      "delta_1m": -11.57,
+      "delta_3m": -3.0,
+      "delta_6m": -2.5,
+      "delta_1y": 48.36,
       "signal": "Strong Sell",
-      "rsi": 39.8,
+      "rsi": 41.56,
       "macd": {
-        "macd": -2.87,
-        "signal": -3.15,
-        "hist": 0.28
+        "macd": -2.54,
+        "signal": -2.99,
+        "hist": 0.44
       },
       "pattern": {
         "pattern": "Consolidation",
-        "target": 93.02,
-        "stop_loss": 86.64,
+        "target": 94.5,
+        "stop_loss": 88.02,
         "strength": "Neutral"
       },
       "forecast_7d": [
-        86.26,
-        85.34,
-        84.43,
-        83.51,
-        82.6,
-        81.69,
-        80.77
+        86.29,
+        85.4,
+        84.52,
+        83.63,
+        82.75,
+        81.86,
+        80.98
       ]
     },
     "inflation": {
@@ -1215,183 +1215,183 @@
   },
   "newsData": [
     {
-      "title": "Sebi extends technology governance, cybersecurity framework to MII subsidiaries from April 2027 ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/sebi-extends-technology-governance-cybersecurity-framework-to-mii-subsidiaries-from-april-2027/articleshow/136334523.cms",
-      "time": "Tue, 01 Dec 2026 19:24:03 +0530",
+      "title": "Market Trading Guide: Trent among 3 stocks to buy on Thursday for healthy returns ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/market-trading-guide-trent-among-3-stocks-to-buy-on-thursday-for-healthy-returns/slideshow/136382493.cms",
+      "time": "Wed, 02 Dec 2026 21:12:08 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Transparent margin models crucial for market participants to plan liquidity: SEBI Chairman ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/transparent-margin-models-crucial-for-market-participants-to-plan-liquidity-sebi-chairman/articleshow/136333050.cms",
-      "time": "Tue, 01 Dec 2026 18:49:12 +0530",
+      "title": "SEBI clarifies norms for dual directorships on AMC and sponsor group company boards ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/sebi-clarifies-norms-for-dual-directorships-on-amc-and-sponsor-group-company-boards/articleshow/136377744.cms",
+      "time": "Wed, 02 Dec 2026 19:11:56 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Varun Beverages settles disclosure violation case with Sebi; pays Rs 22 lakh ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/varun-beverages-settles-disclosure-violation-case-with-sebi-pays-rs-22-lakh/articleshow/136332921.cms",
-      "time": "Tue, 01 Dec 2026 18:47:06 +0530",
+      "title": "Anand Mahindra remembers Warren Buffett as 'Warren the Wise', highlights his message on compounding kindness ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/anand-mahindra-remembers-warren-buffett-as-warren-the-wise-highlights-his-message-on-compounding-kindness/articleshow/136377563.cms",
+      "time": "Wed, 02 Dec 2026 19:09:01 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Foreign inflows to India stocks should stretch into 2027, BlackRock Investment Institute says ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/foreign-inflows-to-india-stocks-should-stretch-into-2027-blackrock-investment-institute-says/articleshow/136332808.cms",
-      "time": "Tue, 01 Dec 2026 18:44:07 +0530",
+      "title": "Warren Buffett\u2019s biggest investing mistakes and a winning contrarian bet ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/warren-buffetts-biggest-investing-mistakes-and-a-winning-contrarian-bet/slideshow/136374243.cms",
+      "time": "Wed, 02 Dec 2026 17:37:21 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "EG among 3 stocks hitting 52-week low; slipped up to 13% in a month ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/eg-among-3-stocks-hitting-52-week-low-slipped-up-to-13-in-a-month/slideshow/136330665.cms",
-      "time": "Tue, 01 Dec 2026 17:45:35 +0530",
+      "title": "Kaynes Technology among 5 stocks hitting 52-week low; shares slipped up to 16% in a month ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/kaynes-technology-among-5-stocks-hitting-52-week-low-shares-slipped-up-to-16-in-a-month/slideshow/136372587.cms",
+      "time": "Wed, 02 Dec 2026 17:05:06 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Top of the money pile! In and out of $1 trillion club, Elon Musk still dwarfs everyone ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/top-of-the-money-pile-in-and-out-of-1-trillion-club-elon-musk-still-dwarfs-everyone/slideshow/136325131.cms",
-      "time": "Tue, 01 Dec 2026 15:37:18 +0530",
+      "title": "HDFC Bank Share Price Live Updates: HDFC Bank Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/hdfc-bank-share-price-live-updates-02-dec-2026/liveblog/136363142.cms",
+      "time": "Wed, 02 Dec 2026 12:19:04 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Beyond dividends: 7 stocks that offer shareholders exclusive discounts and other perks ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/beyond-dividends-7-stocks-that-offer-shareholders-exclusive-discounts-and-other-perks/slideshow/136321775.cms",
-      "time": "Tue, 01 Dec 2026 14:08:24 +0530",
+      "title": "Tata Steel Share Price Live Updates: Tata Steel Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/tata-steel-share-price-today-live-02-dec-2026/liveblog/136362994.cms",
+      "time": "Wed, 02 Dec 2026 12:17:21 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Currency Comeback! Rupee strengthens past 92 against USD after best monthly gain in eight years ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/currency-comeback-rupee-strengthens-past-92-against-usd-after-best-monthly-gain-in-eight-years/slideshow/136320570.cms",
-      "time": "Tue, 01 Dec 2026 13:39:22 +0530",
+      "title": "Aditya Birla Sun Life AMC and Apollo Tyres among 15 smallcap stocks down over 20% from their 52-week high ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/aditya-birla-sun-life-amc-and-apollo-tyres-among-15-smallcap-stocks-down-over-20-from-their-52-week-high/slideshow/136360937.cms",
+      "time": "Wed, 02 Dec 2026 11:05:55 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Adani Ent Share Price Live Updates: Adani Ent. Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/adani-ent-share-price-today-live-01-dec-2026/liveblog/136317205.cms",
-      "time": "Tue, 01 Dec 2026 12:18:11 +0530",
+      "title": "Adani Ent Share Price Highlights: Adani Ent. Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/adani-ent-stock-price-live-updates-02-dec-2026/liveblog/136358896.cms",
+      "time": "Wed, 02 Dec 2026 10:08:02 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Eicher Motors Share Price Highlights: Eicher Motors Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/eicher-motors-stock-price-live-updates-01-dec-2026/liveblog/136317171.cms",
-      "time": "Tue, 01 Dec 2026 12:17:14 +0530",
+      "title": "Sun Pharma Share Price Live Updates: Sun Pharma Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/sun-pharma-share-price-today-live-updates-02-dec-2026/liveblog/136358894.cms",
+      "time": "Wed, 02 Dec 2026 10:08:02 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "NTPC Share Price Highlights: NTPC Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/ntpc-share-price-today-live-updates-01-dec-2026/liveblog/136317120.cms",
-      "time": "Tue, 01 Dec 2026 12:16:23 +0530",
+      "title": "Britannia Share Price Live Updates: Britannia Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/britannia-stock-price-livestock-price-today-live-updates-02-dec-2026/liveblog/136358884.cms",
+      "time": "Wed, 02 Dec 2026 10:07:54 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "HDFC Bank to Max Healthcare: 10 Nifty 50 stocks that stole the show with up to 26% gains in November ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/hdfc-bank-to-max-healthcare-10-nifty-50-stocks-that-stole-the-show-with-up-to-26-gains-in-november/slideshow/136316135.cms",
-      "time": "Tue, 01 Dec 2026 11:24:35 +0530",
+      "title": "Kotak Bank Share Price Highlights: Kotak Bank Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/kotak-bank-stock-price-live-updates-02-dec-2026/liveblog/136358878.cms",
+      "time": "Wed, 02 Dec 2026 10:07:49 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "M&amp;M Share Price Highlights: M&amp;M Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/mahindra-mahindra-ltd-share-price-live-updates-01-dec-2026/liveblog/136315534.cms",
-      "time": "Tue, 01 Dec 2026 11:19:27 +0530",
+      "title": "IndusInd Bank Share Price Highlights: IndusInd Bank Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/indusind-bank-share-price-live-02-dec-2026/liveblog/136358872.cms",
+      "time": "Wed, 02 Dec 2026 10:07:44 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "ONGC Share Price Highlights: ONGC Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/ongc-stock-price-today-live-01-dec-2026/liveblog/136314010.cms",
-      "time": "Tue, 01 Dec 2026 10:07:10 +0530",
+      "title": "Divis Labs Share Price Live Updates: Divis Labs Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/divis-labs-stock-price-livestock-price-today-live-updates-02-dec-2026/liveblog/136358869.cms",
+      "time": "Wed, 02 Dec 2026 10:07:41 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Cipla Share Price Highlights: Cipla Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/cipla-share-price-live-01-dec-2026/liveblog/136314003.cms",
-      "time": "Tue, 01 Dec 2026 10:06:57 +0530",
+      "title": "Apollo Hospital Share Price Highlights: Apollo Hospital Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/apollo-hospital-stock-price-livestock-price-today-live-updates-02-dec-2026/liveblog/136358864.cms",
+      "time": "Wed, 02 Dec 2026 10:07:36 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Hindalco Share Price Highlights: Hindalco Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/hindalco-share-price-live-updates-01-dec-2026/liveblog/136313995.cms",
-      "time": "Tue, 01 Dec 2026 10:06:45 +0530",
+      "title": "Bajaj Finserv Share Price Highlights: Bajaj Finserv Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/bajaj-finserv-stock-price-live-updates-02-dec-2026/liveblog/136358855.cms",
+      "time": "Wed, 02 Dec 2026 10:07:32 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Divis Labs Share Price Highlights: Divis Labs Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/divis-labs-share-price-today-live-updates-01-dec-2026/liveblog/136313994.cms",
-      "time": "Tue, 01 Dec 2026 10:06:44 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Asian Paints Share Price Highlights: Asian Paints Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/asian-paints-share-price-live-updates-01-dec-2026/liveblog/136313992.cms",
-      "time": "Tue, 01 Dec 2026 10:06:43 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "HCL Tech Share Price Highlights: HCL Tech Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/hcl-tech-share-price-live-01-dec-2026/liveblog/136313986.cms",
-      "time": "Tue, 01 Dec 2026 10:06:32 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Titan Company Share Price Highlights: Titan Company Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/titan-company-stock-price-live-updates-01-dec-2026/liveblog/136313984.cms",
-      "time": "Tue, 01 Dec 2026 10:06:31 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "HUL Share Price Highlights: HUL Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/hul-share-price-today-live-updates-01-dec-2026/liveblog/136313983.cms",
-      "time": "Tue, 01 Dec 2026 10:06:30 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Tata Consumer Share Price Highlights: Tata Consumer Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/tata-consumer-stock-price-livestock-price-today-live-updates-01-dec-2026/liveblog/136313978.cms",
-      "time": "Tue, 01 Dec 2026 10:06:19 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "HDFC Bank Share Price Highlights: HDFC Bank Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/hdfc-bank-share-price-live-01-dec-2026/liveblog/136313977.cms",
-      "time": "Tue, 01 Dec 2026 10:06:19 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Adani Ports SEZ Share Price Highlights: Adani Ports SEZ Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/adani-ports-sez-stock-price-livestock-price-today-live-updates-01-dec-2026/liveblog/136313976.cms",
-      "time": "Tue, 01 Dec 2026 10:06:17 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Dr Reddys Share Price Highlights: Dr. Reddys Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/dr-reddys-share-price-today-live-01-dec-2026/liveblog/136313969.cms",
-      "time": "Tue, 01 Dec 2026 10:06:07 +0530",
+      "title": "Jio Financial Services Share Price Highlights: Jio Financial Services Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/jio-financial-services-share-price-live-02-dec-2026/liveblog/136358846.cms",
+      "time": "Wed, 02 Dec 2026 10:07:23 +0530",
       "source": "ET Markets"
     },
     {
       "title": "Maruti Suzuki Share Price Highlights: Maruti Suzuki Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/maruti-suzuki-stock-price-today-live-01-dec-2026/liveblog/136313968.cms",
-      "time": "Tue, 01 Dec 2026 10:06:07 +0530",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/maruti-suzuki-stock-price-today-live-02-dec-2026/liveblog/136358842.cms",
+      "time": "Wed, 02 Dec 2026 10:07:22 +0530",
       "source": "ET Markets"
     },
     {
       "title": "Infosys Share Price Highlights: Infosys Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/infosys-stock-price-today-live-01-dec-2026/liveblog/136313967.cms",
-      "time": "Tue, 01 Dec 2026 10:06:05 +0530",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/infosys-share-price-today-live-updates-02-dec-2026/liveblog/136358841.cms",
+      "time": "Wed, 02 Dec 2026 10:07:22 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Nestle India Share Price Highlights: Nestle India Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/nestle-india-share-price-live-updates-01-dec-2026/liveblog/136313963.cms",
-      "time": "Tue, 01 Dec 2026 10:05:54 +0530",
+      "title": "Eicher Motors Share Price Live Updates: Eicher Motors Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/eicher-motors-share-price-today-live-updates-02-dec-2026/liveblog/136358839.cms",
+      "time": "Wed, 02 Dec 2026 10:07:19 +0530",
       "source": "ET Markets"
     },
     {
-      "title": "Bajaj Auto Share Price Highlights: Bajaj Auto Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/bajaj-auto-stock-price-today-live-01-dec-2026/liveblog/136313962.cms",
-      "time": "Tue, 01 Dec 2026 10:05:54 +0530",
+      "title": "L&amp;T Share Price Highlights: L&amp;T Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/lt-share-price-today-live-02-dec-2026/liveblog/136358830.cms",
+      "time": "Wed, 02 Dec 2026 10:07:10 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "Axis Bank Share Price Live Updates: Axis Bank Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/axis-bank-stock-price-live-updates-02-dec-2026/liveblog/136358829.cms",
+      "time": "Wed, 02 Dec 2026 10:07:10 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "HUL Share Price Live Updates: HUL Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/hul-stock-price-live-updates-02-dec-2026/liveblog/136358828.cms",
+      "time": "Wed, 02 Dec 2026 10:07:09 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "ITC Share Price Highlights: ITC Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/itc-share-price-today-live-02-dec-2026/liveblog/136358827.cms",
+      "time": "Wed, 02 Dec 2026 10:07:09 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "NTPC Share Price Live Updates: NTPC Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/ntpc-stock-price-live-updates-02-dec-2026/liveblog/136358816.cms",
+      "time": "Wed, 02 Dec 2026 10:06:57 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "Dr Reddys Share Price Highlights: Dr. Reddys Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/dr-reddys-stock-price-livestock-price-today-live-updates-02-dec-2026/liveblog/136358814.cms",
+      "time": "Wed, 02 Dec 2026 10:06:57 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "Cipla Share Price Highlights: Cipla Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/cipla-stock-price-livestock-price-today-live-updates-02-dec-2026/liveblog/136358811.cms",
+      "time": "Wed, 02 Dec 2026 10:06:57 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "UltraTech Cem Share Price Highlights: UltraTech Cem. Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/ultratech-cem-share-price-today-live-02-dec-2026/liveblog/136358808.cms",
+      "time": "Wed, 02 Dec 2026 10:06:53 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "BPCL Share Price Live Updates: BPCL Stock Price History ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/bpcl-share-price-live-02-dec-2026/liveblog/136358799.cms",
+      "time": "Wed, 02 Dec 2026 10:06:45 +0530",
       "source": "ET Markets"
     },
     {
       "title": "Bharti Airtel Share Price Highlights: Bharti Airtel Stock Price History ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/bharti-airtel-stock-price-livestock-price-today-live-updates-01-dec-2026/liveblog/136313959.cms",
-      "time": "Tue, 01 Dec 2026 10:05:52 +0530",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/stock-liveblog/bharti-airtel-share-price-live-02-dec-2026/liveblog/136358798.cms",
+      "time": "Wed, 02 Dec 2026 10:06:44 +0530",
       "source": "ET Markets"
     }
   ]
