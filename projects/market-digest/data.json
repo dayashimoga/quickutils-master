@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T04:07:52.258438Z",
+  "updatedAt": "2026-12-20T03:53:32.229116Z",
   "marketData": {
     "regional": {
       "nifty": {
@@ -511,9 +511,8 @@
     },
     "crypto": {
       "btc": {
-        "current": 46913.91,
+        "current": 46401.44,
         "history_30d": [
-          61901.82,
           58798.98,
           60094.09,
           61161.91,
@@ -542,41 +541,41 @@
           44234.39,
           43988.54,
           44772.54,
-          46913.91
+          45702.83,
+          46401.44
         ],
-        "delta_1d": 4.78,
-        "delta_1w": -1.41,
-        "delta_1m": -21.64,
-        "delta_3m": -42.35,
-        "delta_6m": -25.56,
-        "delta_1y": -46.75,
+        "delta_1d": 1.53,
+        "delta_1w": 1.54,
+        "delta_1m": -21.78,
+        "delta_3m": -43.43,
+        "delta_6m": -26.13,
+        "delta_1y": -47.48,
         "signal": "Sell",
-        "rsi": 37.17,
+        "rsi": 35.78,
         "macd": {
-          "macd": -4526.73,
-          "signal": -5006.27,
-          "hist": 479.54
+          "macd": -4322.59,
+          "signal": -4884.99,
+          "hist": 562.4
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 47852.19,
-          "stop_loss": 44568.21,
+          "target": 47329.47,
+          "stop_loss": 44081.37,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          42011.49,
-          41306.37,
-          40601.24,
-          39896.11,
-          39190.98,
-          38485.85,
-          37780.73
+          41645.62,
+          40952.82,
+          40260.03,
+          39567.24,
+          38874.44,
+          38181.65,
+          37488.85
         ]
       },
       "eth": {
-        "current": 1553.9,
+        "current": 1545.68,
         "history_30d": [
-          1755.19,
           1619.43,
           1682.2,
           1721.08,
@@ -605,41 +604,41 @@
           1379.59,
           1358.84,
           1435.24,
-          1553.9
+          1514.79,
+          1545.68
         ],
-        "delta_1d": 8.27,
-        "delta_1w": 5.74,
-        "delta_1m": -6.45,
-        "delta_3m": -35.25,
-        "delta_6m": -17.39,
-        "delta_1y": -47.82,
+        "delta_1d": 2.04,
+        "delta_1w": 11.73,
+        "delta_1m": -6.09,
+        "delta_3m": -35.83,
+        "delta_6m": -17.52,
+        "delta_1y": -48.09,
         "signal": "Buy",
-        "rsi": 49.57,
+        "rsi": 49.12,
         "macd": {
-          "macd": -90.73,
-          "signal": -114.59,
-          "hist": 23.86
+          "macd": -79.64,
+          "signal": -108.1,
+          "hist": 28.46
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 1584.98,
-          "stop_loss": 1476.2,
+          "target": 1576.59,
+          "stop_loss": 1468.4,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          1361.94,
-          1349.65,
-          1337.36,
-          1325.08,
-          1312.79,
-          1300.5,
-          1288.21
+          1371.02,
+          1359.85,
+          1348.68,
+          1337.51,
+          1326.34,
+          1315.17,
+          1304.01
         ]
       },
       "sol": {
-        "current": 59.75,
+        "current": 59.32,
         "history_30d": [
-          73.07,
           68.75,
           70.22,
           70.57,
@@ -668,35 +667,36 @@
           54.87,
           54.15,
           55.99,
-          59.75
+          57.69,
+          59.32
         ],
-        "delta_1d": 6.72,
-        "delta_1w": 3.97,
-        "delta_1m": -16.53,
-        "delta_3m": -42.16,
-        "delta_6m": -20.62,
-        "delta_1y": -52.65,
+        "delta_1d": 2.83,
+        "delta_1w": 6.33,
+        "delta_1m": -15.81,
+        "delta_3m": -42.97,
+        "delta_6m": -20.42,
+        "delta_1y": -52.85,
         "signal": "Sell",
-        "rsi": 42.38,
+        "rsi": 41.74,
         "macd": {
-          "macd": -4.89,
-          "signal": -5.48,
-          "hist": 0.59
+          "macd": -4.58,
+          "signal": -5.32,
+          "hist": 0.75
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 60.95,
-          "stop_loss": 56.76,
+          "target": 60.51,
+          "stop_loss": 56.35,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          53.75,
-          53.07,
-          52.38,
-          51.7,
-          51.02,
-          50.33,
-          49.65
+          53.46,
+          52.79,
+          52.13,
+          51.46,
+          50.79,
+          50.13,
+          49.46
         ]
       }
     },
@@ -1146,7 +1146,7 @@
       ]
     },
     "crudeOil": {
-      "current": 88.23,
+      "current": 90.02,
       "history_30d": [
         98.32,
         92.57,
@@ -1177,35 +1177,35 @@
         83.17,
         86.18,
         89.66,
-        88.23
+        90.02
       ],
-      "delta_1d": -1.59,
-      "delta_1w": 4.08,
-      "delta_1m": -4.05,
-      "delta_3m": -11.1,
-      "delta_6m": 14.47,
-      "delta_1y": 47.49,
+      "delta_1d": 0.4,
+      "delta_1w": 6.19,
+      "delta_1m": -2.1,
+      "delta_3m": -9.3,
+      "delta_6m": 16.79,
+      "delta_1y": 48.87,
       "signal": "Sell",
-      "rsi": 42.87,
+      "rsi": 46.06,
       "macd": {
-        "macd": -2.95,
-        "signal": -3.05,
-        "hist": 0.1
+        "macd": -2.81,
+        "signal": -3.02,
+        "hist": 0.21
       },
       "pattern": {
         "pattern": "Consolidation",
-        "target": 89.99,
-        "stop_loss": 83.82,
+        "target": 91.82,
+        "stop_loss": 85.52,
         "strength": "Neutral"
       },
       "forecast_7d": [
-        87.24,
-        86.96,
-        86.68,
+        87.48,
+        87.21,
+        86.94,
+        86.67,
         86.4,
-        86.12,
-        85.84,
-        85.56
+        86.14,
+        85.87
       ]
     },
     "inflation": {
@@ -1214,6 +1214,54 @@
     }
   },
   "newsData": [
+    {
+      "title": "Nifty stuck in 25,000-26,100 range; consolidation may likely continue ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/nifty-stuck-in-25000-26100-range-consolidation-may-likely-continue/articleshow/136873341.cms",
+      "time": "Sat, 19 Dec 2026 15:17:47 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "India's future growth hinges on effective mobilisation of savings, investments: NSE CEO ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/indias-future-growth-hinges-on-effective-mobilisation-of-savings-investments-nse-ceo/articleshow/136873324.cms",
+      "time": "Sat, 19 Dec 2026 15:12:07 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "Weight loss drug boom sends these 5 pharma stocks surging up to 145% in 2026. What lies ahead for the sector? ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/weight-loss-drug-boom-sends-these-5-pharma-stocks-surging-up-to-145-in-2026-what-lies-ahead-for-the-sector/slideshow/136873033.cms",
+      "time": "Sat, 19 Dec 2026 14:37:54 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "Concurrent Gainers: 9 stocks gained for 5 days in a row ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/concurrent-gainers-9-stocks-gained-for-5-days-in-a-row/slideshow/136871497.cms",
+      "time": "Sat, 19 Dec 2026 12:50:11 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "Best smallcap stocks of 2026! HFCL, Honasa Consumer, and 8 others make the list. Own any? ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/best-smallcap-stocks-of-2026-hfcl-honasa-consumer-and-8-others-make-the-list-own-any/slideshow/136871344.cms",
+      "time": "Sat, 19 Dec 2026 12:35:23 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "\u200bRadhakishan Damani\u2019s portfolio: Top 5 laggards of 2026 and stocks that bucked the trend ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/radhakishan-damanis-portfolio-top-5-laggards-of-2026-and-stocks-that-bucked-the-trend/slideshow/136871169.cms",
+      "time": "Sat, 19 Dec 2026 12:24:04 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "Weekly Winners! These 12 Nifty 500 stocks delivered double-digit returns of up to 22% ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/weekly-winners-these-12-nifty-500-stocks-delivered-double-digit-returns-of-up-to-22/slideshow/136870640.cms",
+      "time": "Sat, 19 Dec 2026 11:46:37 +0530",
+      "source": "ET Markets"
+    },
+    {
+      "title": "Stocks to buy in 2027: ICICI Direct lists top 10 stock picks with up to 28% upside potential ",
+      "link": "https://economictimes.indiatimes.com/markets/stocks/news/stocks-to-buy-in-2027-icici-direct-lists-top-10-stock-picks-with-up-to-28-upside-potential/slideshow/136868991.cms",
+      "time": "Sat, 19 Dec 2026 10:07:26 +0530",
+      "source": "ET Markets"
+    },
     {
       "title": "Celebrity endorsements in financial ads to require prior approval under Sebi's common code ",
       "link": "https://economictimes.indiatimes.com/markets/stocks/news/celebrity-endorsements-in-financial-ads-to-require-prior-approval-under-sebis-common-code/articleshow/136855407.cms",
@@ -1344,54 +1392,6 @@
       "title": "AI bubble, hyperscaler credit risks top market concerns; 56% expect capex cuts: BofA ",
       "link": "https://economictimes.indiatimes.com/markets/stocks/news/ai-bubble-hyperscaler-credit-risks-top-market-concerns-56-expect-capex-cuts-bofa/articleshow/136807152.cms",
       "time": "Thu, 17 Dec 2026 07:59:30 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Stock Market Highlights: Sensex ends 49 pts higher post CAS, Nifty near 25,650; Trent rises 2%, BSE drops 2% ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-jio-hindalco-share-price-17-december-2026/liveblog/136806568.cms",
-      "time": "Thu, 17 Dec 2026 07:02:40 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Market Trading Guide: Lupin, Allied Blenders among 5 stocks to buy on Thursday for strong returns ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/market-trading-guide-lupin-allied-blenders-among-5-stocks-to-buy-on-thursday-for-strong-returns/slideshow/136797122.cms",
-      "time": "Wed, 16 Dec 2026 21:31:21 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Veritas Finance shares drop nearly 11 pc in market debut trade ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/veritas-finance-shares-drop-nearly-11-pc-in-market-debut-trade/articleshow/136792444.cms",
-      "time": "Wed, 16 Dec 2026 18:54:33 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "InCred Holdings shares bounce back after tepid debut; end 8.5 pc higher ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/incred-holdings-shares-bounce-back-after-tepid-debut-end-8-5-pc-higher/articleshow/136792336.cms",
-      "time": "Wed, 16 Dec 2026 18:51:47 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Gold, silver prices tank 30% from all-time peak in 2026, but Indian gold ETFs buck the global trend. Here\u2019s why ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/gold-silver-prices-tank-30-from-all-time-peak-in-2026-but-indian-gold-etfs-buck-the-global-trend-heres-why/slideshow/136791230.cms",
-      "time": "Wed, 16 Dec 2026 18:07:05 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Vishal Mega Mart among 5 stocks hitting 52-week low; slipped up to 17% in a month ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/vishal-mega-mart-among-5-stocks-hitting-52-week-low-slipped-up-to-17-in-a-month/slideshow/136790402.cms",
-      "time": "Wed, 16 Dec 2026 17:38:47 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "How Sebi is rewriting market rules to attract foreign investors ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/how-sebi-is-rewriting-market-rules-to-attract-foreign-investors/slideshow/136790084.cms",
-      "time": "Wed, 16 Dec 2026 17:25:35 +0530",
-      "source": "ET Markets"
-    },
-    {
-      "title": "Warren Buffett\u2019s will explained: Who gets what from legendary investor\u2019s fortune? ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/warren-buffetts-will-explained-who-gets-what-from-legendary-investors-fortune/slideshow/136788152.cms",
-      "time": "Wed, 16 Dec 2026 16:22:01 +0530",
       "source": "ET Markets"
     }
   ]
