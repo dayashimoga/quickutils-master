@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-22T05:46:30.941922Z",
+  "updatedAt": "2026-12-23T04:59:40.298341Z",
   "marketData": {
     "regional": {
       "nifty": {
-        "current": 25407.95,
+        "current": 25328.25,
         "history_30d": [
           25044.65,
           25255.05,
@@ -34,39 +34,39 @@
           25660.25,
           25728.55,
           25562.55,
-          25407.95
+          25328.25
         ],
-        "delta_1d": -0.6,
-        "delta_1w": -1.9,
-        "delta_1m": -1.52,
-        "delta_3m": 8.51,
-        "delta_6m": 5.41,
-        "delta_1y": -2.92,
+        "delta_1d": -0.92,
+        "delta_1w": -2.21,
+        "delta_1m": -1.83,
+        "delta_3m": 8.17,
+        "delta_6m": 5.08,
+        "delta_1y": -3.24,
         "signal": "Sell",
-        "rsi": 49.21,
+        "rsi": 47.5,
         "macd": {
-          "macd": 214.69,
-          "signal": 341.68,
-          "hist": -126.99
+          "macd": 208.34,
+          "signal": 340.41,
+          "hist": -132.07
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 25916.11,
-          "stop_loss": 24137.55,
+          "target": 25834.81,
+          "stop_loss": 24061.84,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          25919.29,
-          25937.73,
-          25956.17,
-          25974.6,
-          25993.04,
-          26011.48,
-          26029.91
+          25908.67,
+          25926.59,
+          25944.51,
+          25962.43,
+          25980.36,
+          25998.28,
+          26016.2
         ]
       },
       "sensex": {
-        "current": 82827.37,
+        "current": 82552.6,
         "history_30d": [
           81106.65,
           81879.4,
@@ -97,39 +97,39 @@
           83586.55,
           83654.4,
           83277.82,
-          82827.37
+          82552.6
         ],
-        "delta_1d": -0.54,
-        "delta_1w": -1.93,
-        "delta_1m": -1.3,
-        "delta_3m": 10.64,
-        "delta_6m": 7.44,
-        "delta_1y": -3.2,
+        "delta_1d": -0.87,
+        "delta_1w": -2.26,
+        "delta_1m": -1.63,
+        "delta_3m": 10.28,
+        "delta_6m": 7.08,
+        "delta_1y": -3.48,
         "signal": "Sell",
-        "rsi": 50.52,
+        "rsi": 48.66,
         "macd": {
-          "macd": 798.53,
-          "signal": 1241.75,
-          "hist": -443.22
+          "macd": 776.61,
+          "signal": 1237.37,
+          "hist": -460.76
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 84483.92,
-          "stop_loss": 78686.0,
+          "target": 84203.65,
+          "stop_loss": 78424.97,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          84562.17,
-          84636.66,
-          84711.14,
-          84785.63,
-          84860.12,
-          84934.6,
-          85009.09
+          84525.54,
+          84598.25,
+          84670.96,
+          84743.68,
+          84816.39,
+          84889.1,
+          84961.81
         ]
       },
       "vix": {
-        "current": 13.38,
+        "current": 13.46,
         "history_30d": [
           17.42,
           17.56,
@@ -160,35 +160,35 @@
           14.16,
           13.39,
           13.62,
-          13.38
+          13.46
         ],
-        "delta_1d": -1.76,
-        "delta_1w": -6.11,
-        "delta_1m": -22.75,
-        "delta_3m": 18.93,
-        "delta_6m": 4.21,
-        "delta_1y": 38.22,
+        "delta_1d": -1.17,
+        "delta_1w": -5.54,
+        "delta_1m": -22.29,
+        "delta_3m": 19.64,
+        "delta_6m": 4.83,
+        "delta_1y": 43.5,
         "signal": "Strong Sell",
-        "rsi": 35.66,
+        "rsi": 36.17,
         "macd": {
-          "macd": -0.57,
-          "signal": -0.37,
+          "macd": -0.56,
+          "signal": -0.36,
           "hist": -0.2
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 13.65,
-          "stop_loss": 12.71,
+          "target": 13.73,
+          "stop_loss": 12.79,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          13.69,
-          13.57,
-          13.45,
-          13.33,
-          13.21,
-          13.09,
-          12.97
+          13.7,
+          13.58,
+          13.46,
+          13.34,
+          13.22,
+          13.1,
+          12.99
         ]
       }
     },
@@ -232,7 +232,7 @@
         "delta_1m": 1.43,
         "delta_3m": -3.32,
         "delta_6m": -3.95,
-        "delta_1y": 2.97,
+        "delta_1y": 2.8,
         "signal": "Sell",
         "rsi": 48.13,
         "macd": {
@@ -257,9 +257,8 @@
         ]
       },
       "nasdaq": {
-        "current": 25017.28,
+        "current": 24745.98,
         "history_30d": [
-          25253.14,
           25065.87,
           25466.19,
           25366.09,
@@ -288,39 +287,40 @@
           23448.5,
           24420.18,
           24888.18,
-          25017.28
+          25017.28,
+          24745.98
         ],
-        "delta_1d": 0.52,
-        "delta_1w": 7.33,
-        "delta_1m": 4.77,
-        "delta_3m": -7.12,
-        "delta_6m": -1.8,
-        "delta_1y": 6.78,
+        "delta_1d": -1.08,
+        "delta_1w": 7.1,
+        "delta_1m": 9.41,
+        "delta_3m": -8.14,
+        "delta_6m": -2.42,
+        "delta_1y": 5.03,
         "signal": "Buy",
-        "rsi": 56.73,
+        "rsi": 53.83,
         "macd": {
-          "macd": -160.14,
-          "signal": -343.31,
-          "hist": 183.17
+          "macd": -101.36,
+          "signal": -294.92,
+          "hist": 193.57
         },
         "pattern": {
-          "pattern": "Consolidation",
-          "target": 25517.63,
-          "stop_loss": 23766.42,
-          "strength": "Neutral"
+          "pattern": "Cup & Handle",
+          "target": 27220.58,
+          "stop_loss": 22276.08,
+          "strength": "Bullish"
         },
         "forecast_7d": [
-          23735.21,
-          23701.9,
-          23668.59,
-          23635.27,
-          23601.96,
-          23568.65,
-          23535.34
+          23874.82,
+          23851.6,
+          23828.39,
+          23805.17,
+          23781.96,
+          23758.75,
+          23735.53
         ]
       },
       "nikkei": {
-        "current": 61087.02,
+        "current": 60328.25,
         "history_30d": [
           60459.58,
           61248.59,
@@ -351,39 +351,39 @@
           59765.96,
           60482.35,
           61438.76,
-          61087.02
+          60328.25
         ],
-        "delta_1d": -0.57,
-        "delta_1w": 4.96,
-        "delta_1m": 8.24,
-        "delta_3m": -4.75,
-        "delta_6m": -14.03,
-        "delta_1y": 21.2,
+        "delta_1d": -1.81,
+        "delta_1w": 3.66,
+        "delta_1m": 6.9,
+        "delta_3m": -5.94,
+        "delta_6m": -15.09,
+        "delta_1y": 19.67,
         "signal": "Buy",
-        "rsi": 54.34,
+        "rsi": 51.32,
         "macd": {
-          "macd": -153.41,
-          "signal": -530.45,
-          "hist": 377.05
+          "macd": -213.94,
+          "signal": -542.56,
+          "hist": 328.62
         },
         "pattern": {
-          "pattern": "Cup & Handle",
-          "target": 67195.72,
-          "stop_loss": 55131.45,
-          "strength": "Bullish"
+          "pattern": "Bull Flag",
+          "target": 65154.51,
+          "stop_loss": 55307.92,
+          "strength": "Strong Bullish"
         },
         "forecast_7d": [
-          59545.8,
-          59547.38,
-          59548.97,
-          59550.56,
-          59552.14,
-          59553.73,
-          59555.32
+          59444.63,
+          59441.32,
+          59438.01,
+          59434.7,
+          59431.39,
+          59428.08,
+          59424.77
         ]
       },
       "hangseng": {
-        "current": 22293.45,
+        "current": 22707.79,
         "history_30d": [
           24315.92,
           24008.55,
@@ -414,35 +414,35 @@
           21872.67,
           22006.64,
           22214.8,
-          22293.45
+          22707.79
         ],
-        "delta_1d": 0.35,
-        "delta_1w": 0.76,
-        "delta_1m": -0.4,
-        "delta_3m": -10.23,
-        "delta_6m": -3.39,
-        "delta_1y": -13.6,
-        "signal": "Sell",
-        "rsi": 44.04,
+        "delta_1d": 2.22,
+        "delta_1w": 2.63,
+        "delta_1m": 1.45,
+        "delta_3m": -8.56,
+        "delta_6m": -1.6,
+        "delta_1y": -11.9,
+        "signal": "Buy",
+        "rsi": 52.15,
         "macd": {
-          "macd": -296.28,
-          "signal": -330.35,
-          "hist": 34.07
+          "macd": -263.23,
+          "signal": -323.74,
+          "hist": 60.51
         },
         "pattern": {
           "pattern": "Cup & Handle",
-          "target": 24522.8,
+          "target": 24978.57,
           "stop_loss": 20858.97,
           "strength": "Bullish"
         },
         "forecast_7d": [
-          21774.09,
-          21718.13,
-          21662.18,
-          21606.23,
-          21550.27,
-          21494.32,
-          21438.36
+          21829.33,
+          21776.05,
+          21722.77,
+          21669.49,
+          21616.21,
+          21562.93,
+          21509.65
         ]
       },
       "ftse": {
@@ -511,9 +511,8 @@
     },
     "crypto": {
       "btc": {
-        "current": 44854.47,
+        "current": 47185.38,
         "history_30d": [
-          61161.91,
           61210.98,
           59747.77,
           60378.2,
@@ -542,41 +541,41 @@
           45702.83,
           47046.84,
           46406.33,
-          44854.47
+          44984.32,
+          47185.38
         ],
-        "delta_1d": -3.34,
-        "delta_1w": 1.97,
-        "delta_1m": -24.66,
-        "delta_3m": -45.92,
-        "delta_6m": -30.65,
-        "delta_1y": -49.31,
-        "signal": "Strong Sell",
-        "rsi": 33.65,
+        "delta_1d": 4.89,
+        "delta_1w": 5.39,
+        "delta_1m": -20.86,
+        "delta_3m": -43.83,
+        "delta_6m": -31.88,
+        "delta_1y": -46.02,
+        "signal": "Sell",
+        "rsi": 41.15,
         "macd": {
-          "macd": -3861.49,
-          "signal": -4531.71,
-          "hist": 670.22
+          "macd": -3516.93,
+          "signal": -4327.1,
+          "hist": 810.17
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 45751.56,
-          "stop_loss": 42611.75,
+          "target": 48129.09,
+          "stop_loss": 44826.11,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          41046.39,
-          40372.97,
-          39699.55,
-          39026.14,
-          38352.72,
-          37679.3,
-          37005.88
+          41201.52,
+          40567.89,
+          39934.26,
+          39300.62,
+          38666.99,
+          38033.36,
+          37399.73
         ]
       },
       "eth": {
-        "current": 1462.8,
+        "current": 1522.22,
         "history_30d": [
-          1721.08,
           1708.85,
           1677.69,
           1690.77,
@@ -605,41 +604,41 @@
           1514.79,
           1563.36,
           1540.16,
-          1462.8
+          1485.67,
+          1522.22
         ],
-        "delta_1d": -5.02,
-        "delta_1w": 7.65,
-        "delta_1m": -12.04,
-        "delta_3m": -40.21,
-        "delta_6m": -23.67,
-        "delta_1y": -51.34,
+        "delta_1d": 2.46,
+        "delta_1w": 6.06,
+        "delta_1m": -8.39,
+        "delta_3m": -38.39,
+        "delta_6m": -32.39,
+        "delta_1y": -48.63,
         "signal": "Sell",
-        "rsi": 42.8,
+        "rsi": 47.68,
         "macd": {
-          "macd": -63.53,
-          "signal": -92.42,
-          "hist": 28.89
+          "macd": -53.97,
+          "signal": -84.44,
+          "hist": 30.47
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 1492.06,
-          "stop_loss": 1389.66,
+          "target": 1552.66,
+          "stop_loss": 1446.11,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          1378.0,
-          1367.89,
-          1357.77,
-          1347.66,
-          1337.55,
-          1327.43,
-          1317.32
+          1392.93,
+          1384.15,
+          1375.38,
+          1366.61,
+          1357.84,
+          1349.07,
+          1340.3
         ]
       },
       "sol": {
-        "current": 56.83,
+        "current": 58.61,
         "history_30d": [
-          70.57,
           71.98,
           69.64,
           70.39,
@@ -668,41 +667,42 @@
           57.69,
           60.28,
           59.44,
-          56.83
+          58.01,
+          58.61
         ],
-        "delta_1d": -4.39,
-        "delta_1w": 4.95,
-        "delta_1m": -21.58,
-        "delta_3m": -46.6,
-        "delta_6m": -26.22,
-        "delta_1y": -54.83,
-        "signal": "Strong Sell",
-        "rsi": 38.13,
+        "delta_1d": 1.03,
+        "delta_1w": 4.68,
+        "delta_1m": -19.06,
+        "delta_3m": -45.12,
+        "delta_6m": -31.35,
+        "delta_1y": -52.68,
+        "signal": "Sell",
+        "rsi": 41.49,
         "macd": {
-          "macd": -3.92,
-          "signal": -4.84,
-          "hist": 0.92
+          "macd": -3.53,
+          "signal": -4.56,
+          "hist": 1.03
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 57.97,
-          "stop_loss": 53.99,
+          "target": 59.78,
+          "stop_loss": 55.68,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          52.96,
-          52.31,
-          51.66,
-          51.01,
-          50.35,
-          49.7,
-          49.05
+          53.07,
+          52.45,
+          51.82,
+          51.2,
+          50.58,
+          49.96,
+          49.33
         ]
       }
     },
     "sectors": {
       "IT": {
-        "current": 32515.4,
+        "current": 32411.4,
         "history_30d": [
           32468.95,
           32295.6,
@@ -733,39 +733,39 @@
           32258.3,
           32692.7,
           32741.8,
-          32515.4
+          32411.4
         ],
-        "delta_1d": -0.69,
-        "delta_1w": -3.99,
-        "delta_1m": 3.81,
-        "delta_3m": 12.78,
-        "delta_6m": 17.69,
-        "delta_1y": -17.66,
+        "delta_1d": -1.01,
+        "delta_1w": -4.3,
+        "delta_1m": 3.48,
+        "delta_3m": 12.42,
+        "delta_6m": 17.31,
+        "delta_1y": -17.26,
         "signal": "Sell",
-        "rsi": 46.79,
+        "rsi": 46.03,
         "macd": {
-          "macd": 194.49,
-          "signal": 433.43,
-          "hist": -238.94
+          "macd": 186.2,
+          "signal": 431.77,
+          "hist": -245.57
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 33165.71,
-          "stop_loss": 30889.63,
+          "target": 33059.63,
+          "stop_loss": 30790.83,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          33837.59,
-          33903.32,
-          33969.06,
-          34034.79,
-          34100.53,
-          34166.26,
-          34232.0
+          33823.72,
+          33888.78,
+          33953.85,
+          34018.91,
+          34083.98,
+          34149.04,
+          34214.11
         ]
       },
       "Pharma": {
-        "current": 31272.45,
+        "current": 31554.45,
         "history_30d": [
           28896.1,
           28776.45,
@@ -796,39 +796,39 @@
           31231.5,
           31693.9,
           31227.5,
-          31272.45
+          31554.45
         ],
-        "delta_1d": 0.14,
-        "delta_1w": 0.89,
-        "delta_1m": 10.17,
-        "delta_3m": 15.73,
-        "delta_6m": 26.29,
-        "delta_1y": 36.39,
+        "delta_1d": 1.05,
+        "delta_1w": 1.8,
+        "delta_1m": 11.16,
+        "delta_3m": 16.78,
+        "delta_6m": 27.43,
+        "delta_1y": 37.94,
         "signal": "Strong Buy",
-        "rsi": 71.44,
+        "rsi": 73.57,
         "macd": {
-          "macd": 834.67,
-          "signal": 807.38,
-          "hist": 27.29
+          "macd": 857.16,
+          "signal": 811.88,
+          "hist": 45.29
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 31897.9,
-          "stop_loss": 29708.83,
+          "target": 32185.54,
+          "stop_loss": 29976.73,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          31460.59,
-          31577.51,
-          31694.44,
-          31811.36,
-          31928.28,
-          32045.21,
-          32162.13
+          31498.19,
+          31616.93,
+          31735.68,
+          31854.42,
+          31973.16,
+          32091.9,
+          32210.64
         ]
       },
       "FMCG": {
-        "current": 48238.25,
+        "current": 48229.0,
         "history_30d": [
           46660.65,
           47188.55,
@@ -859,39 +859,39 @@
           48883.05,
           49103.9,
           48556.65,
-          48238.25
+          48229.0
         ],
-        "delta_1d": -0.66,
-        "delta_1w": -0.7,
-        "delta_1m": -0.61,
-        "delta_3m": 5.09,
-        "delta_6m": -2.26,
-        "delta_1y": -12.39,
+        "delta_1d": -0.67,
+        "delta_1w": -0.71,
+        "delta_1m": -0.63,
+        "delta_3m": 5.07,
+        "delta_6m": -2.28,
+        "delta_1y": -12.86,
         "signal": "Sell",
-        "rsi": 48.35,
+        "rsi": 48.26,
         "macd": {
-          "macd": 360.96,
-          "signal": 596.5,
-          "hist": -235.54
+          "macd": 360.22,
+          "signal": 596.35,
+          "hist": -236.13
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 49203.01,
-          "stop_loss": 45826.34,
+          "target": 49193.58,
+          "stop_loss": 45817.55,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          49534.46,
-          49593.36,
-          49652.25,
-          49711.15,
-          49770.05,
-          49828.94,
-          49887.84
+          49533.23,
+          49592.06,
+          49650.9,
+          49709.74,
+          49768.57,
+          49827.41,
+          49886.25
         ]
       },
       "Auto": {
-        "current": 28020.2,
+        "current": 28005.4,
         "history_30d": [
           27925.9,
           28523.3,
@@ -922,39 +922,39 @@
           28436.25,
           28396.55,
           28242.4,
-          28020.2
+          28005.4
         ],
-        "delta_1d": -0.79,
-        "delta_1w": -3.07,
-        "delta_1m": -2.67,
-        "delta_3m": 3.2,
-        "delta_6m": 4.93,
-        "delta_1y": 0.48,
+        "delta_1d": -0.84,
+        "delta_1w": -3.12,
+        "delta_1m": -2.72,
+        "delta_3m": 3.15,
+        "delta_6m": 4.88,
+        "delta_1y": 0.41,
         "signal": "Sell",
-        "rsi": 48.58,
+        "rsi": 48.37,
         "macd": {
-          "macd": 218.12,
-          "signal": 323.06,
-          "hist": -104.93
+          "macd": 216.94,
+          "signal": 322.82,
+          "hist": -105.88
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 28580.6,
-          "stop_loss": 26619.19,
+          "target": 28565.51,
+          "stop_loss": 26605.13,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          28493.78,
-          28506.26,
-          28518.75,
-          28531.24,
-          28543.72,
-          28556.21,
-          28568.69
+          28491.81,
+          28504.2,
+          28516.59,
+          28528.98,
+          28541.37,
+          28553.76,
+          28566.15
         ]
       },
       "Realty": {
-        "current": 916.25,
+        "current": 930.35,
         "history_30d": [
           897.7,
           893.95,
@@ -985,39 +985,39 @@
           947.05,
           929.7,
           929.05,
-          916.25
+          930.35
         ],
-        "delta_1d": -1.38,
-        "delta_1w": -3.99,
-        "delta_1m": -2.41,
-        "delta_3m": 7.31,
-        "delta_6m": 12.4,
-        "delta_1y": 3.51,
+        "delta_1d": 0.14,
+        "delta_1w": -2.51,
+        "delta_1m": -0.91,
+        "delta_3m": 8.96,
+        "delta_6m": 14.13,
+        "delta_1y": 5.28,
         "signal": "Sell",
-        "rsi": 44.76,
+        "rsi": 49.42,
         "macd": {
-          "macd": 7.13,
-          "signal": 14.47,
-          "hist": -7.34
+          "macd": 8.25,
+          "signal": 14.7,
+          "hist": -6.44
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 934.58,
-          "stop_loss": 870.44,
+          "target": 948.96,
+          "stop_loss": 883.83,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          954.11,
-          955.02,
-          955.94,
-          956.85,
-          957.76,
-          958.67,
-          959.58
+          955.99,
+          957.0,
+          958.0,
+          959.0,
+          960.0,
+          961.0,
+          962.0
         ]
       },
       "Energy": {
-        "current": 35938.75,
+        "current": 36093.25,
         "history_30d": [
           37164.95,
           37548.05,
@@ -1048,44 +1048,43 @@
           36451.7,
           36566.4,
           36309.1,
-          35938.75
+          36093.25
         ],
-        "delta_1d": -1.02,
-        "delta_1w": -1.13,
-        "delta_1m": -3.7,
-        "delta_3m": -4.97,
-        "delta_6m": -11.86,
-        "delta_1y": 2.61,
+        "delta_1d": -0.59,
+        "delta_1w": -0.7,
+        "delta_1m": -3.29,
+        "delta_3m": -4.56,
+        "delta_6m": -11.48,
+        "delta_1y": 2.5,
         "signal": "Strong Sell",
-        "rsi": 37.2,
+        "rsi": 39.14,
         "macd": {
-          "macd": -159.33,
-          "signal": -46.89,
-          "hist": -112.45
+          "macd": -147.01,
+          "signal": -44.42,
+          "hist": -102.59
         },
         "pattern": {
           "pattern": "Consolidation",
-          "target": 36657.53,
-          "stop_loss": 34141.81,
+          "target": 36815.11,
+          "stop_loss": 34288.59,
           "strength": "Neutral"
         },
         "forecast_7d": [
-          36373.92,
-          36337.16,
-          36300.4,
-          36263.64,
-          36226.88,
-          36190.13,
-          36153.37
+          36394.52,
+          36358.76,
+          36322.99,
+          36287.23,
+          36251.47,
+          36215.71,
+          36179.95
         ]
       }
     }
   },
   "macroData": {
     "usdInr": {
-      "current": 92.45,
+      "current": 92.94,
       "history_30d": [
-        93.93,
         93.7,
         94.03,
         94.24,
@@ -1114,41 +1113,41 @@
         92.1,
         92.3,
         92.3,
-        92.45
+        92.38,
+        92.94
       ],
-      "delta_1d": 0.16,
-      "delta_1w": 0.29,
-      "delta_1m": -0.24,
-      "delta_3m": -3.86,
-      "delta_6m": -2.47,
-      "delta_1y": 3.22,
-      "signal": "Sell",
-      "rsi": 44.3,
+      "delta_1d": 0.61,
+      "delta_1w": 1.01,
+      "delta_1m": 0.02,
+      "delta_3m": -2.98,
+      "delta_6m": -2.09,
+      "delta_1y": 3.73,
+      "signal": "Buy",
+      "rsi": 51.48,
       "macd": {
-        "macd": -0.38,
-        "signal": -0.45,
-        "hist": 0.06
+        "macd": -0.32,
+        "signal": -0.42,
+        "hist": 0.1
       },
       "pattern": {
-        "pattern": "Consolidation",
-        "target": 94.3,
-        "stop_loss": 87.83,
-        "strength": "Neutral"
+        "pattern": "Cup & Handle",
+        "target": 102.23,
+        "stop_loss": 87.49,
+        "strength": "Bullish"
       },
       "forecast_7d": [
-        91.92,
-        91.86,
+        92.01,
+        91.95,
+        91.9,
+        91.85,
         91.8,
-        91.74,
-        91.68,
-        91.62,
-        91.57
+        91.75,
+        91.69
       ]
     },
     "crudeOil": {
-      "current": 88.26,
+      "current": 90.68,
       "history_30d": [
-        91.49,
         92.76,
         95.82,
         95.84,
@@ -1177,35 +1176,36 @@
         89.66,
         90.02,
         90.61,
-        88.26
+        93.9,
+        90.68
       ],
-      "delta_1d": -2.59,
-      "delta_1w": 6.12,
-      "delta_1m": -4.66,
-      "delta_3m": -17.2,
-      "delta_6m": 17.27,
-      "delta_1y": 42.19,
+      "delta_1d": -3.43,
+      "delta_1w": 5.22,
+      "delta_1m": 1.47,
+      "delta_3m": -13.08,
+      "delta_6m": 25.96,
+      "delta_1y": 45.37,
       "signal": "Sell",
-      "rsi": 42.92,
+      "rsi": 47.67,
       "macd": {
-        "macd": -2.35,
-        "signal": -2.8,
-        "hist": 0.44
+        "macd": -1.7,
+        "signal": -2.51,
+        "hist": 0.81
       },
       "pattern": {
         "pattern": "Consolidation",
-        "target": 90.03,
-        "stop_loss": 83.85,
+        "target": 92.49,
+        "stop_loss": 86.15,
         "strength": "Neutral"
       },
       "forecast_7d": [
-        87.5,
-        87.26,
-        87.02,
-        86.78,
-        86.54,
-        86.3,
-        86.06
+        88.16,
+        87.95,
+        87.74,
+        87.53,
+        87.33,
+        87.12,
+        86.91
       ]
     },
     "inflation": {
@@ -1215,184 +1215,184 @@
   },
   "newsData": [
     {
-      "title": "IT stocks mayhem! Infosys, Wipro, LTM tumble up to 31% in 2026. Check full list before year-end ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/it-stocks-mayhem-infosys-wipro-ltm-tumble-up-to-31-in-2026-check-full-list-before-year-end/slideshow/136939524.cms",
-      "time": "Tue, 22 Dec 2026 09:51:01 +0530",
-      "source": "ET Markets"
+      "title": "Trump confirms deal to sell historic property near White House to his library foundation",
+      "link": "https://www.bbc.co.uk/news/articles/ck5yy3p0py7qo?at_medium=RSS&at_campaign=rss",
+      "time": "Wed, 23 Dec 2026 01:08:35 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Titagarh Rail Systems among 4 stocks showing RSI Trending Up. Do you own any? ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/titagarh-rail-systems-among-4-stocks-showing-rsi-trending-up-do-you-own-any/slideshow/136938641.cms",
-      "time": "Tue, 22 Dec 2026 09:25:22 +0530",
-      "source": "ET Markets"
+      "title": "SpaceX makes historic double catch of Starship rocket",
+      "link": "https://www.bbc.co.uk/news/videos/cq988yn96773o?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 20:13:34 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Bank of India among 3 Nifty 500 stocks that closed below VWAP ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/bank-of-india-among-3-nifty-500-stocks-that-closed-below-vwap/slideshow/136937879.cms",
-      "time": "Tue, 22 Dec 2026 08:58:27 +0530",
-      "source": "ET Markets"
+      "title": "What we know about Ukraine's new ballistic missile",
+      "link": "https://www.bbc.co.uk/news/videos/c9lyylzgen4xo?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 20:04:03 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "\u200bNegative Breakout: These 4 stocks closed below their 200-DMAs ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/negative-breakout-these-4-stocks-closed-below-their-200-dmas/slideshow/136937562.cms",
-      "time": "Tue, 22 Dec 2026 08:41:32 +0530",
-      "source": "ET Markets"
+      "title": "Russia and Ukraine step up attacks on bridges ahead of first Christmas ceasefire",
+      "link": "https://www.bbc.co.uk/news/articles/cre33wvjq8qno?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 21:32:03 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Sensex Today | Nifty 50 | Stock Market Live Updates: Sensex falls over 500 points, Nifty below 25,450; small, midcaps take a hit ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-hcl-tech-adani-enterprises-share-price-22-december-2026/liveblog/136936331.cms",
-      "time": "Tue, 22 Dec 2026 07:01:24 +0530",
-      "source": "ET Markets"
+      "title": "Six members of Maradona's medical team guilty of contributing to his death",
+      "link": "https://www.bbc.co.uk/news/articles/cq9vvpgzyl84o?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 17:58:06 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "6 IPOs to open for subscription this week to collectively raise Rs 4,089 crore. Check the list ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/6-ipos-to-open-for-subscription-this-week-to-collectively-raise-rs-4089-crore-check-the-list/slideshow/136922515.cms",
-      "time": "Mon, 21 Dec 2026 17:47:48 +0530",
-      "source": "ET Markets"
+      "title": "China and EU criticise US move to restrict AI chip exports",
+      "link": "https://www.bbc.co.uk/news/articles/ckq66r34m9z0o?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 14:38:28 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Patanjali Foods among 7 stocks that hit 52-week low and slipped up to 24% in a month ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/patanjali-foods-among-7-stocks-that-hit-52-week-low-and-slipped-up-to-24-in-a-month/slideshow/136921105.cms",
-      "time": "Mon, 21 Dec 2026 17:10:56 +0530",
-      "source": "ET Markets"
+      "title": "Serbia blast death toll rises to 20 as Russia continues to deny involvement",
+      "link": "https://www.bbc.co.uk/news/articles/cm5yy961lk41o?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 12:57:35 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Stocks to buy: Jefferies lists HDFC Bank, Groww among its 10 top stock picks for 2027 ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/stocks-to-buy-jefferies-lists-hdfc-bank-groww-among-its-10-top-stock-picks-for-2027/slideshow/136914992.cms",
-      "time": "Mon, 21 Dec 2026 12:54:37 +0530",
-      "source": "ET Markets"
+      "title": "New Israeli PM Eisenkot meets Trump for first time, with Iran high on agenda",
+      "link": "https://www.bbc.co.uk/news/articles/cmn003y2p407o?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 22:17:03 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Stocks to buy in 2027: HDFC Bank, Nestle, and 4 others with up to 36% upside potential. Own any? ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/stocks-to-buy-in-2027-hdfc-bank-nestle-and-4-others-with-up-to-36-upside-potential-own-any/slideshow/136914445.cms",
-      "time": "Mon, 21 Dec 2026 12:43:40 +0530",
-      "source": "ET Markets"
+      "title": "Spain's Supreme Court upholds Luis Rubiales conviction over World Cup kiss",
+      "link": "https://www.bbc.co.uk/news/articles/ck799nqplw8eo?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 16:41:08 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Raymond, KSH International among 5 smallcap stocks that turned every Rs 1 lakh into over Rs 2 lakh in 2026 ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/raymond-ksh-international-among-5-smallcap-stocks-that-turned-every-rs-1-lakh-into-over-rs-2-lakh-in-2026/slideshow/136911119.cms",
-      "time": "Mon, 21 Dec 2026 10:12:55 +0530",
-      "source": "ET Markets"
+      "title": "Houthis and Yemen government trade blame after strike kills 17",
+      "link": "https://www.bbc.co.uk/news/articles/crz99pyd2xn3o?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 17:11:51 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Yes Bank among 5 stocks showing RSI trending up. Do you own any? ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/yes-bank-among-5-stocks-showing-rsi-trending-up-do-you-own-any/slideshow/136910445.cms",
-      "time": "Mon, 21 Dec 2026 09:54:42 +0530",
-      "source": "ET Markets"
+      "title": "Iran blames US for deadly drone strike in Iraq",
+      "link": "https://www.bbc.co.uk/news/articles/cm0rr81n0pn4o?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 12:47:13 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Gold, silver pare gains, slip up to 0.5%; US inflation data, Fed rate outlook in focus: Gold Silver Rates Highlights ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/live-blog/live-updates-gold-rate-today-21-december-24k-22k-20k-18-carat-mcx-gold-silver-price-in-delhi-hyderabad-chennai-bengaluru-citywise/liveblog/136910117.cms",
-      "time": "Mon, 21 Dec 2026 09:46:17 +0530",
-      "source": "ET Markets"
+      "title": "India bans foreigners from joining anti-government protests",
+      "link": "https://www.bbc.co.uk/news/articles/cm9ddyl099qpo?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 07:46:08 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Rajiv Jain\u2019s GQG faces test of conviction after $41 billion exodus ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/rajiv-jains-gqg-faces-test-of-conviction-after-41-billion-exodus/articleshow/136909989.cms",
-      "time": "Mon, 21 Dec 2026 09:45:38 +0530",
-      "source": "ET Markets"
+      "title": "Johannesburg mayor cuts services to Nigerian diplomatic mission over unpaid bill",
+      "link": "https://www.bbc.co.uk/news/articles/c6n88y4lkl92o?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 18:05:19 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Groww among 5 stocks showing White Marubozu Pattern ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/groww-among-5-stocks-showing-white-marubozu-pattern/slideshow/136910157.cms",
-      "time": "Mon, 21 Dec 2026 09:39:55 +0530",
-      "source": "ET Markets"
+      "title": "Singapore jails man who punched passenger for reclining seat on flight",
+      "link": "https://www.bbc.co.uk/news/articles/cq5yy0rmyyddo?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 09:11:43 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Positive Trend: BSE among 6 stocks that closed above VWAP ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/positive-trend-bse-among-6-stocks-that-closed-above-vwap/slideshow/136909608.cms",
-      "time": "Mon, 21 Dec 2026 08:51:30 +0530",
-      "source": "ET Markets"
+      "title": "US Federal Trade Commission sues Roblox and its CEO for 'empty promises' over child safety claims",
+      "link": "https://www.bbc.co.uk/news/articles/c6zxxg4n80wvo?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 11:56:42 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Positive Breakout: These 4 stocks closed above their 200-DMAs ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/positive-breakout-these-4-stocks-closed-above-their-200-dmas/slideshow/136909241.cms",
-      "time": "Mon, 21 Dec 2026 08:28:56 +0530",
-      "source": "ET Markets"
+      "title": "Nigeria shuts border crossings after influx of Arabs expelled from Niger",
+      "link": "https://www.bbc.co.uk/news/articles/cxvgg3pz8zl2o?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 17:38:10 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Stock Market Highlights: Sensex settles 377 pts lower post CAS, Nifty below 25,600 ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/live-blog/bse-sensex-today-nifty50-stock-market-live-updates-gift-nifty-nse-indigo-share-price-21-december-2026/liveblog/136907994.cms",
-      "time": "Mon, 21 Dec 2026 07:11:25 +0530",
-      "source": "ET Markets"
+      "title": "Beirut port blast judge issues new arrest warrants for former senior officials",
+      "link": "https://www.bbc.co.uk/news/articles/cvlyy8xxzl5po?at_medium=RSS&at_campaign=rss",
+      "time": "Mon, 21 Dec 2026 17:38:19 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "5 penny stocks plunge up to 66% in the last 1 year ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/5-penny-stocks-plunge-up-to-66-in-the-last-1-year/slideshow/136889633.cms",
-      "time": "Sun, 20 Dec 2026 10:15:38 +0530",
-      "source": "ET Markets"
+      "title": "US passes bill to ban prediction market bets on death and war",
+      "link": "https://www.bbc.co.uk/news/articles/c6y88941pj2vo?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 02:55:57 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Nifty stuck in 25,000-26,100 range; consolidation may likely continue ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/nifty-stuck-in-25000-26100-range-consolidation-may-likely-continue/articleshow/136873341.cms",
-      "time": "Sat, 19 Dec 2026 15:17:47 +0530",
-      "source": "ET Markets"
+      "title": "Inside the fight to stop Ebola spreading in DR Congo",
+      "link": "https://www.bbc.co.uk/news/videos/cqm22nj0zl2no?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 07:35:32 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "India's future growth hinges on effective mobilisation of savings, investments: NSE CEO ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/indias-future-growth-hinges-on-effective-mobilisation-of-savings-investments-nse-ceo/articleshow/136873324.cms",
-      "time": "Sat, 19 Dec 2026 15:12:07 +0530",
-      "source": "ET Markets"
+      "title": "SpaceX successfully catches booster after Starship rocket launch",
+      "link": "https://www.bbc.co.uk/news/videos/cqg77970yn5lo?at_medium=RSS&at_campaign=rss",
+      "time": "Mon, 21 Dec 2026 22:13:31 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Weight loss drug boom sends these 5 pharma stocks surging up to 145% in 2026. What lies ahead for the sector? ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/weight-loss-drug-boom-sends-these-5-pharma-stocks-surging-up-to-145-in-2026-what-lies-ahead-for-the-sector/slideshow/136873033.cms",
-      "time": "Sat, 19 Dec 2026 14:37:54 +0530",
-      "source": "ET Markets"
+      "title": "When Frankie Valli was awarded a star on Hollywood Walk of Fame",
+      "link": "https://www.bbc.co.uk/news/videos/ckn887pp9090o?at_medium=RSS&at_campaign=rss",
+      "time": "Mon, 21 Dec 2026 12:31:25 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Concurrent Gainers: 9 stocks gained for 5 days in a row ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/concurrent-gainers-9-stocks-gained-for-5-days-in-a-row/slideshow/136871497.cms",
-      "time": "Sat, 19 Dec 2026 12:50:11 +0530",
-      "source": "ET Markets"
+      "title": "'The young are dying': Drones carrying heroin plague skies of India's Punjab",
+      "link": "https://www.bbc.co.uk/news/videos/cke898jj03g8o?at_medium=RSS&at_campaign=rss",
+      "time": "Mon, 21 Dec 2026 06:24:40 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Best smallcap stocks of 2026! HFCL, Honasa Consumer, and 8 others make the list. Own any? ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/best-smallcap-stocks-of-2026-hfcl-honasa-consumer-and-8-others-make-the-list-own-any/slideshow/136871344.cms",
-      "time": "Sat, 19 Dec 2026 12:35:23 +0530",
-      "source": "ET Markets"
+      "title": "Hezbollah supporters protest in Beirut amid stand-off with Lebanese government",
+      "link": "https://www.bbc.co.uk/news/videos/cqkgg2n19l4ro?at_medium=RSS&at_campaign=rss",
+      "time": "Sun, 20 Dec 2026 16:23:27 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "\u200bRadhakishan Damani\u2019s portfolio: Top 5 laggards of 2026 and stocks that bucked the trend ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/radhakishan-damanis-portfolio-top-5-laggards-of-2026-and-stocks-that-bucked-the-trend/slideshow/136871169.cms",
-      "time": "Sat, 19 Dec 2026 12:24:04 +0530",
-      "source": "ET Markets"
+      "title": "Watch: Why thousands of protesters have taken to streets of Tel Aviv",
+      "link": "https://www.bbc.co.uk/news/videos/c6x292zylee7o?at_medium=RSS&at_campaign=rss",
+      "time": "Sun, 20 Dec 2026 00:16:54 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Weekly Winners! These 12 Nifty 500 stocks delivered double-digit returns of up to 22% ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/weekly-winners-these-12-nifty-500-stocks-delivered-double-digit-returns-of-up-to-22/slideshow/136870640.cms",
-      "time": "Sat, 19 Dec 2026 11:46:37 +0530",
-      "source": "ET Markets"
+      "title": "Emotional testimony and an apology: Inside Luigi Mangione\u2019s sentencing",
+      "link": "https://www.bbc.co.uk/news/videos/c68x0x8pp517o?at_medium=RSS&at_campaign=rss",
+      "time": "Sat, 19 Dec 2026 00:16:22 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Stocks to buy in 2027: ICICI Direct lists top 10 stock picks with up to 28% upside potential ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/stocks-to-buy-in-2027-icici-direct-lists-top-10-stock-picks-with-up-to-28-upside-potential/slideshow/136868991.cms",
-      "time": "Sat, 19 Dec 2026 10:07:26 +0530",
-      "source": "ET Markets"
+      "title": "'They want to traumatise a generation': Iranians tell of escalating torture and executions",
+      "link": "https://www.bbc.co.uk/news/articles/c9vg2rj3erdmo?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 06:00:17 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Celebrity endorsements in financial ads to require prior approval under Sebi's common code ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/celebrity-endorsements-in-financial-ads-to-require-prior-approval-under-sebis-common-code/articleshow/136855407.cms",
-      "time": "Fri, 18 Dec 2026 19:56:55 +0530",
-      "source": "ET Markets"
+      "title": "'I outgrew Canada': Some Africans are moving back home - but it's not always easy",
+      "link": "https://www.bbc.co.uk/news/articles/cklywrzy2yqdo?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 00:34:03 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Sun Pharma among 5 stocks that hit 52-week highs and rallied up to 16% in a month ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/sun-pharma-among-5-stocks-that-hit-52-week-highs-and-rallied-up-to-16-in-a-month/slideshow/136852405.cms",
-      "time": "Fri, 18 Dec 2026 17:57:50 +0530",
-      "source": "ET Markets"
+      "title": "Ukrainians in 'tormented city' see life upended by Russian strikes",
+      "link": "https://www.bbc.co.uk/news/articles/cqrkkm5v2038o?at_medium=RSS&at_campaign=rss",
+      "time": "Mon, 21 Dec 2026 18:35:49 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "BSE overhauls transaction and MPS charges from January 2027. All you need to know ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/bse-overhauls-transaction-and-mps-charges-from-january-2027-all-you-need-to-know/slideshow/136846101.cms",
-      "time": "Fri, 18 Dec 2026 14:20:14 +0530",
-      "source": "ET Markets"
+      "title": "Hydropower project threatens one of India's richest biodiversity hotspots",
+      "link": "https://www.bbc.co.uk/news/articles/cqkgr84npymno?at_medium=RSS&at_campaign=rss",
+      "time": "Tue, 22 Dec 2026 12:25:25 GMT",
+      "source": "BBC World"
     },
     {
-      "title": "Multibagger IPOs: 11 stocks deliver up to 200% gains in 2026; do you own any? ",
-      "link": "https://economictimes.indiatimes.com/markets/stocks/news/multibagger-ipos-11-stocks-deliver-up-to-200-gains-in-2026-do-you-own-any/slideshow/136841388.cms",
-      "time": "Fri, 18 Dec 2026 11:28:16 +0530",
-      "source": "ET Markets"
+      "title": "Why Canada is asking citizens to keep cash on hand",
+      "link": "https://www.bbc.co.uk/news/articles/cm3eejk80n51o?at_medium=RSS&at_campaign=rss",
+      "time": "Mon, 21 Dec 2026 23:02:47 GMT",
+      "source": "BBC World"
     }
   ]
 }
