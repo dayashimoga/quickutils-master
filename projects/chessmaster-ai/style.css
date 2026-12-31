@@ -106,7 +106,74 @@ body { background: var(--bg-base); color: var(--text-primary); font-family: 'Int
 .mission-meta { display: flex; gap: 12px; margin-top: 4px; font-size: 0.68rem; color: var(--text-muted); }
 .mission-meta span { display: flex; align-items: center; gap: 3px; }
 
-/* === DUOLINGO JOURNEY PATH === */
+/* === CHESSOS V3.1 POLISH: MISSION ALIGNMENT & COLLAPSIBLE SIDEBAR === */
+.nav-group { margin-bottom: 6px; }
+.nav-group > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 5px 10px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  user-select: none;
+}
+.nav-group > summary::-webkit-details-marker { display: none; }
+.nav-group > summary::after { content: "▾"; font-size: 0.7rem; transition: transform 0.15s; }
+.nav-group:not([open]) > summary::after { transform: rotate(-90deg); }
+.nav-group-body { display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+
+.mission-task {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+}
+.mission-task > div { flex: 1; min-width: 0; }
+.mission-task button,
+.mission-task .hud-btn {
+  width: auto !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  padding: 6px 16px !important;
+  margin-left: auto !important;
+}
+#btnCompleteMission {
+  width: auto !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  padding: 7px 16px !important;
+}
+.mission-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.qu-chess-toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 120;
+  background: #131622;
+  border: 1px solid rgba(139, 92, 246, 0.5);
+  color: #f8fafc;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.qu-chess-toast.show { opacity: 1; transform: translateY(0); }
+
 .journey-path-container { display: flex; flex-direction: column; align-items: center; position: relative; padding: 30px 0; max-width: 600px; margin: 0 auto; }
 .journey-connector-svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
 .journey-node { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; margin-bottom: 50px; cursor: pointer; transition: transform var(--t-fast); }

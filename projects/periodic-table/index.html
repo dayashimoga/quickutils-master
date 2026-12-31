@@ -1,225 +1,158 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Interactive Periodic Table — QuickUtils</title>
-    <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Interactive Periodic Table \u2014 QuickUtils",
-    "url": "https://elements.quickutils.top/",
-    "description": "Free interactive periodic table of elements. Explore chemical properties, electron configurations, and comprehensive data for every element.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://elements.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, periodic, table, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    <meta property="og:url" content="https://quickutils.top/periodic-table/">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Free interactive periodic table of elements. Explore chemical properties, electron configurations, and comprehensive data for every element.">
-    
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
-    <meta property="og:title" content="Interactive Periodic Table">
-    <meta property="og:description" content="Explore elements and their properties interactively.">
-    <meta property="og:type" content="website">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5193703345853377" crossorigin="anonymous"></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QPDP38ZCCV"></script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QPDP38ZCCV');</script>
-    <meta name="theme-color" content="#ffffff">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Interactive Periodic Table — Phase Sim, Heatmaps &amp; Molar Mass | QuickUtils</title>
+  <meta name="description" content="Explore all 118 chemical elements with live temperature phase simulation, continuous property heatmaps, animated SVG Bohr electron-shell diagrams, side-by-side comparison, and a nested Molar Mass calculator.">
+  <link rel="canonical" href="https://elements.quickutils.top/">
+  <meta property="og:title" content="Interactive Periodic Table | QuickUtils">
+  <meta property="og:description" content="118 elements, live phase simulation, heatmaps, Bohr shell diagrams & molar mass calculator.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Interactive Periodic Table","url":"https://elements.quickutils.top/","applicationCategory":"EducationalApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="/" class="brand">🧪 <span>PeriodicTable</span></a>
-        <div class="nav-links">
-            <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-            <a href="https://quickutils.top" target="_blank" rel="noopener">QuickUtils</a>
-            <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">🌙</button>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6"/><path d="M10 9V3"/><path d="M14 9V3"/><path d="M10 9l-4.5 9A2 2 0 0 0 7.3 21h9.4a2 2 0 0 0 1.8-3L14 9"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="M16 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M2 16l3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h18"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    </defs>
+  </svg>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="https://quickutils.top" class="brand">
+        <span class="brand-badge"><svg class="icon"><use href="#i-flask"/></svg></span>
+        <span>Periodic Table</span>
+      </a>
+      <div class="nav-links">
+        <button class="nav-btn" id="openCompareBtn" type="button">
+          <svg class="icon icon-sm"><use href="#i-scale"/></svg>
+          Compare (<span id="compareCount">0</span>/4)
+        </button>
+        <div class="switcher-wrap">
+          <button class="nav-btn" id="switcherBtn" type="button">
+            <svg class="icon icon-sm"><use href="#i-grid"/></svg>
+            Apps
+          </button>
+          <div class="switcher-menu" id="switcherMenu">
+            <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+            <a href="https://chemistry-lab.quickutils.top">Chemistry Lab <small>3D</small></a>
+            <a href="https://subtitlegenerator.quickutils.top">Subtitle Generator <small>Media</small></a>
+            <a href="https://quiz.quickutils.top">Quiz Master <small>Trivia</small></a>
+            <a href="https://quantumsandbox.quickutils.top">Quantum Sandbox <small>3D</small></a>
+            <a href="https://chessmaster.quickutils.top">ChessOS <small>AI</small></a>
+          </div>
         </div>
-    </div></nav>
-
-    <main class="container main-content">
-        <div class="top-controls">
-            <div class="search-wrap" style="position:relative;">
-                <input type="text" id="searchInput" placeholder="Search by name, symbol, or atomic number..." autocomplete="off" style="width:100%;">
-                <div id="searchSuggestions" style="position:absolute; top:100%; left:0; right:0; background:var(--bg-card); border:1px solid var(--border); border-top:none; border-radius:0 0 8px 8px; z-index:1000; display:none; max-height:200px; overflow-y:auto;"></div>
-            </div>
-            
-            <div class="advanced-controls glass-card p-3" style="display:flex; flex-direction:column; gap:1rem; margin-top:1rem; position:relative;">
-                <!-- Slider Area -->
-                <div id="propertySliderArea" style="display:none; flex-direction:column; gap:0.5rem;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span id="sliderLabel" style="font-weight:600; color:var(--text); font-size:0.9rem">Property Range</span>
-                        <div style="display:flex; gap:1rem; align-items:center; font-family:monospace; font-size:0.85rem;">
-                            <span id="sliderMinVal" style="color:var(--text-muted);">Min</span>
-                            <div style="flex:1; height:6px; background:linear-gradient(to right, #6ee7b7, #3b82f6, #f43f5e); border-radius:3px; min-width:150px;"></div>
-                            <span id="sliderMaxVal" style="color:var(--text-muted);">Max</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Old Temperature Slider (Keep for Phase classification) -->
-                <div id="tempSliderArea" style="display:flex; flex-direction:column; gap:0.5rem;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <label for="tempInput" style="font-weight:600; color:var(--text); font-size:0.9rem">🌡️ Temperature</label>
-                        <span id="tempVal" style="font-family:monospace; font-weight:700; color:var(--accent);">298 K</span>
-                    </div>
-                    <input type="range" id="tempInput" min="0" max="6000" step="10" value="298" style="width:100%; outline:none;" class="slider">
-                    <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-muted);">
-                        <span>0 K</span><span>298 K</span><span>5778 K</span>
-                    </div>
-                </div>
-
-                <!-- Dropdowns and Toggles -->
-                <div class="mode-toggles" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
-                    <div style="position:relative;">
-                        <select id="propertySelect" class="input" style="appearance:none; padding-right:30px; cursor:pointer;">
-                            <option value="">-- Select Property --</option>
-                            <option value="melt">Melting Point</option>
-                            <option value="boil">Boiling Point</option>
-                            <option value="density">Density</option>
-                            <option value="electronegativity">Electronegativity</option>
-                            <option value="first_ionization">1st Ionization</option>
-                            <option value="electron_affinity">Electron Affinity</option>
-                            <option value="specific_heat">Specific Heat</option>
-                        </select>
-                        <span style="position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none;">▼</span>
-                    </div>
-                    <div style="position:relative;">
-                        <select id="classificationSelect" class="input" style="appearance:none; padding-right:30px; cursor:pointer;">
-                            <option value="category">Category (Default)</option>
-                            <option value="block">Block (s, p, d, f)</option>
-                            <option value="state">State (Phase)</option>
-                        </select>
-                        <span style="position:absolute; right:10px; top:50%; transform:translateY(-50%); pointer-events:none;">▼</span>
-                    </div>
-                    
-                    <button class="btn btn-secondary btn-sm" id="quizModeBtn">🎓 Quiz Mode</button>
-                    <button class="btn btn-secondary btn-sm" id="sensitivityBtn">☢️ Highlight Sensitivity</button>
-                    <button class="btn btn-secondary btn-sm" id="clearTrendsBtn" style="display:none;">❌ Clear Filter</button>
-                </div>
-            </div>
-            
-            <div class="legend-filter mt-3" id="legendFilter">
-                <!-- Populated by JS -->
-            </div>
-        </div>
-
-        <div class="table-wrapper">
-            <div class="periodic-grid" id="periodicTable">
-                <!-- Elements injected by JS -->
-            </div>
-        </div>
-
-    </main>
-
-    <!-- Side Panel for Element Details -->
-    <div class="element-panel glass-panel" id="elementPanel" style="width: 400px; max-width:90vw; z-index:1005;">
-        <div class="panel-header" style="display:flex; justify-content:space-between; width:100%; align-items:center;">
-            <div class="panel-tabs" style="display:flex; gap:0.5rem;">
-                <button class="btn btn-sm btn-primary" id="tabInfo">Info</button>
-                <button class="btn btn-sm btn-outline" id="tab3D">3D Model</button>
-            </div>
-            <button class="icon-btn" id="closePanelBtn">❌</button>
-        </div>
-        <div class="panel-content" id="panelContent" style="position:relative; min-height:400px; max-height: 60vh; overflow-y:auto;">
-            <div id="infoView">
-                <div class="text-center text-muted" style="padding: 2rem">Select an element to view details.</div>
-            </div>
-            <div id="modelView" class="hidden" style="width:100%; height:350px; background:#000; border-radius:8px; overflow:hidden; position:relative; margin-top:1rem;">
-                <div id="threeContainer" style="width:100%; height:100%;"></div>
-                <div style="position:absolute; bottom:5px; right:5px; font-size:0.7rem; color:var(--text-muted); pointer-events:none;">Drag to rotate, scroll to zoom</div>
-            </div>
-        </div>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support">
+          <svg class="icon icon-sm"><use href="#i-heart"/></svg>
+          Support
+        </a>
+      </div>
     </div>
+  </nav>
 
-    <!-- Alchemy Lab Bottom Panel -->
-    <div class="alchemy-lab glass-card" id="alchemyLab" style="position:fixed; bottom:0; left:0; right:0; height:180px; z-index:100; transform:translateY(100%); transition:transform 0.3s ease; display:flex; flex-direction:column; padding:0;">
-        <div style="display:flex; justify-content:space-between; padding:0.5rem 1rem; background:rgba(0,0,0,0.6); align-items:center; border-bottom:1px solid var(--border);">
-            <h3 style="margin:0; font-size:1.1rem; color:var(--accent);">⚗️ Alchemy Lab Sandbox</h3>
-            <div>
-                <button class="btn btn-sm btn-primary" id="combineBtn">⚡ Combine</button>
-                <button class="btn btn-sm btn-outline" id="clearLabBtn">Clear</button>
-                <button class="icon-btn" id="toggleLabBtn" style="margin-left:1rem;">▼</button>
-            </div>
+  <main class="container">
+    <!-- Unified Toolbar matching 18-col width -->
+    <section class="toolbar">
+      <div class="tool-group">
+        <div class="tool-label"><span>Search &amp; Property Heatmap</span></div>
+        <div class="tool-row">
+          <input class="input" id="searchInput" type="search" placeholder="Name, symbol, or #..." style="flex:1;min-width:130px;">
+          <select class="select" id="heatmapSelect" aria-label="Property heatmap">
+            <option value="">Default Colors</option>
+            <option value="electronegativity">Electronegativity</option>
+            <option value="atomic_radius">Atomic Radius</option>
+            <option value="first_ionization">1st Ionization Energy</option>
+            <option value="density">Density</option>
+            <option value="melt">Melting Point</option>
+            <option value="boil">Boiling Point</option>
+          </select>
         </div>
-        <div id="alchemyDropzone" style="flex:1; padding:1rem; display:flex; gap:1rem; align-items:center; overflow-x:auto; min-width:0; background:rgba(20,20,20,0.8);">
-            <div id="dropText" class="text-muted text-sm w-100 text-center" style="font-style:italic;">Click elements in the table to add them here, then click Combine!</div>
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-label">
+          <span>Temperature Phase Simulator</span>
+          <span class="mono" id="tempVal" style="color:#c4b5fd;">298 K (25°C)</span>
         </div>
-        <div id="alchemyResult" style="position:absolute; bottom:190px; left:50%; transform:translateX(-50%); width:350px; height:400px; background:rgba(10,10,10,0.95); border:1px solid var(--accent); border-radius:12px; display:none; flex-direction:column; z-index:101; box-shadow:0 10px 40px rgba(0,0,0,0.8);">
-            <div style="display:flex; justify-content:space-between; padding:0.75rem; border-bottom:1px solid var(--border); background:rgba(0,0,0,0.5);">
-                <span id="resultTitle" style="font-weight:bold; color:var(--neon-green); font-size:1.1rem;">Reaction Result</span>
-                <button class="icon-btn" id="closeResultBtn" style="font-size:0.8rem;">❌</button>
-            </div>
-            <div id="result3DContainer" style="flex:1; width:100%; position:relative;"></div>
-            <div id="resultDesc" style="padding:0.75rem; font-size:0.85rem; color:var(--text); border-top:1px solid var(--border); background:rgba(0,0,0,0.3); min-height:60px;"></div>
+        <input id="tempSlider" type="range" min="0" max="5778" step="10" value="298" style="width:100%;accent-color:var(--accent);">
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-label"><span>Molar Mass Calculator (Supports Nested Parentheses)</span></div>
+        <div class="tool-row">
+          <input class="input mono" id="formulaInput" type="text" value="Ca(OH)2" placeholder="e.g. H2SO4, Ca(OH)2" style="flex:1;min-width:120px;">
+          <span class="molar-out" id="molarResult">74.093 g/mol</span>
         </div>
+      </div>
+
+      <div class="heatmap-legend" id="heatmapLegend">
+        <span class="mono" id="hmMin">0</span>
+        <div class="heatmap-bar"></div>
+        <span class="mono" id="hmMax">100</span>
+        <button class="btn btn-sm" id="clearHeatmapBtn" type="button">Reset</button>
+      </div>
+    </section>
+
+    <!-- Interactive Family Legend -->
+    <div class="legend-strip" id="legendStrip"></div>
+
+    <!-- 18-Column Grid -->
+    <div class="table-scroll">
+      <div class="periodic-grid" id="periodicGrid"></div>
     </div>
-    
-    <button class="btn btn-primary" id="openLabBtn" style="position:fixed; bottom:20px; right:20px; z-index:90; box-shadow:0 4px 15px rgba(0,0,0,0.4); border-radius:30px; padding:10px 20px;">⚗️ Open Alchemy Lab</button>
+  </main>
 
-    <footer class="footer"><div class="container footer-inner">
-        <div class="footer-brand"><span>🧪 Periodic Table</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-        <p class="copyright">© 2026 QuickUtils.</p>
-    </div></footer>
-
-    <script src="data.js"></script>
-    <script src="script.js"></script>
-    <script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
-    <script>kofiWidgetOverlay.draw('dayatin',{'type':'floating-chat','floating-chat.donateButton.text':'Support Us','floating-chat.donateButton.background-color':'#ff5e5b','floating-chat.donateButton.text-color':'#fff'});</script>
-
-
-  <!-- Substantive Educational Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.75));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.45rem;margin-bottom:0.85rem;color:var(--text,#e8e8ef);">Understanding the Periodic Table, Groups & Electron Shells</h2>
-    <p style="margin-bottom:1.25rem;">The periodic table organizes all 118 confirmed chemical elements by atomic number (number of protons), electron configuration, and recurring chemical properties. Elements in the same vertical group share valence electron counts and therefore exhibit similar bonding behavior.</p>
-    <h3 style="font-size:1.1rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">How to Get the Best Results</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.5rem;">
-          <li style="margin-bottom:0.5rem;">Click any element tile to inspect its atomic mass, category, electron configuration, oxidation states, and physical properties.</li>
-          <li style="margin-bottom:0.5rem;">Filter by element family — alkali metals, alkaline earth metals, transition metals, metalloids, halogens, noble gases, lanthanides, and actinides.</li>
-          <li style="margin-bottom:0.5rem;">Compare trends across periods (left to right): atomic radius generally decreases while ionization energy and electronegativity increase.</li>
-          <li style="margin-bottom:0.5rem;">Use the search bar to locate elements instantly by name, symbol, or atomic number while studying chemistry or balancing equations.</li>
-    </ul>
-    <h3 style="font-size:1.1rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Why are lanthanides and actinides placed below the main table?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Placing the 14-element f-block rows underneath keeps the table compact and readable while preserving column alignment for s-, p-, and d-block elements.</p>
-        </details>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">What is the difference between atomic number and atomic mass?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Atomic number equals the number of protons in the nucleus (defining the element), while standard atomic mass is the weighted average mass of naturally occurring isotopes in atomic mass units (u).</p>
-        </details>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Why are noble gases largely unreactive?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Group 18 noble gases have completely filled outer valence electron shells, making them energetically stable under standard conditions.</p>
-        </details>
-    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border,rgba(255,255,255,0.1));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+  <!-- Right Slide-Over Element Inspector -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="inspector-drawer" id="inspectorDrawer" aria-label="Element inspector">
+    <div class="drawer-head">
+      <span style="font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;font-weight:700;">Element Inspector</span>
+      <button class="btn btn-sm" id="closeDrawerBtn" type="button"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
     </div>
-  </section>
+    <div id="drawerBody"></div>
+  </aside>
 
+  <!-- Compare Modal (2-4 Elements) -->
+  <div class="modal-backdrop" id="compareModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 style="font-size:1.15rem;">Element Comparison (2–4 Elements)</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" id="clearCompareBtn" type="button">Clear</button>
+          <button class="btn btn-sm" id="closeCompareBtn" type="button"><svg class="icon icon-sm"><use href="#i-close"/></svg></button>
+        </div>
+      </div>
+      <div id="compareBody"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>© 2026 QuickUtils. All rights reserved.</div>
+    <div style="margin-top:6px;">
+      <a href="https://quickutils.top/">Home</a>
+      <a href="https://quickutils.top/about.html">About</a>
+      <a href="https://quickutils.top/contact.html">Contact</a>
+      <a href="https://quickutils.top/privacy.html">Privacy</a>
+      <a href="https://quickutils.top/terms.html">Terms</a>
+    </div>
+  </footer>
+
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="data.js?v=2"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>

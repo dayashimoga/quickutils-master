@@ -1,159 +1,153 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Quantum Circuit Sandbox | QuickUtils</title>
-    <meta name="keywords" content="QuickUtils, quantum, sandbox, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    <meta property="og:title" content="Quantum Circuit Sandbox | QuickUtils">
-    <meta property="og:description" content="Build visual quantum circuits and simulate superposition and entanglement.">
-    <meta property="og:url" content="https://quantumsandbox.quickutils.top/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Quantum Circuit Sandbox",
-    "url": "https://quantumsandbox.quickutils.top/",
-    "description": "Build visual quantum circuits and simulate superposition and entanglement.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://quantumsandbox.quickutils.top/">
-    <meta name="description" content="Build visual quantum circuits and simulate superposition and entanglement.">
-    <link rel="stylesheet" href="../../quickutils-core.css">
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <meta name="theme-color" content="#ffffff">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Quantum Circuit Sandbox — Bloch Sphere &amp; Qiskit/QASM | QuickUtils</title>
+  <meta name="description" content="Build quantum circuits with Float64Array statevector simulation, parameterized Rx/Ry/Rz gates, clamped 3D Bloch sphere, complex phase wheels, 1024-shot histogram, and OpenQASM 3.0 / Qiskit export.">
+  <link rel="canonical" href="https://quantumsandbox.quickutils.top/">
+  <meta property="og:title" content="Quantum Circuit Sandbox | QuickUtils">
+  <meta property="og:description" content="Simulate superposition, entanglement, phase wheels, and 3D Bloch vectors directly in your browser.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Quantum Circuit Sandbox","url":"https://quantumsandbox.quickutils.top/","applicationCategory":"EducationalApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+  </script>
 </head>
-<body class="quantum-bg">
-    <div id="cloudContainer" style="position:fixed; top:0; left:0; width:100vw; height:100vh; z-index:-1; pointer-events:none;"></div>
-    <nav class="navbar glass-nav">
-        <div class="container nav-inner">
-            <a href="../../index.html" class="brand holo-text">⚛️ Quantum Sandbox</a>
-            <div id="nav-actions">
-                <button class="btn btn-outline btn-sm" id="resetBtn">Reset Circuit</button>
-            </div>
+<body>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-atom" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><path d="M20.2 20.2c2.04-2.03.02-7.36-4.5-11.9-4.54-4.52-9.87-6.54-11.9-4.5-2.04 2.03-.02 7.36 4.5 11.9 4.54 4.52 9.87 6.54 11.9 4.5Z"/><path d="M15.7 15.7c4.52-4.54 6.54-9.87 4.5-11.9-2.03-2.04-7.36-.02-11.9 4.5-4.52 4.54-6.54 9.87-4.5 11.9 2.03 2.04 7.36.02 11.9-4.5Z"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></symbol>
+    </defs>
+  </svg>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="https://quickutils.top" class="brand">
+        <span class="brand-badge"><svg class="icon"><use href="#i-atom"/></svg></span>
+        <span>Quantum Sandbox</span>
+      </a>
+      <div class="nav-links">
+        <button class="nav-btn" id="resetBtn" type="button"><svg class="icon icon-sm"><use href="#i-reset"/></svg>Reset Circuit</button>
+        <div class="switcher-wrap">
+          <button class="nav-btn" id="switcherBtn" type="button"><svg class="icon icon-sm"><use href="#i-grid"/></svg>Apps</button>
+          <div class="switcher-menu" id="switcherMenu">
+            <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+            <a href="https://elements.quickutils.top">Periodic Table <small>Chem</small></a>
+            <a href="https://subtitlegenerator.quickutils.top">Subtitle Generator <small>Media</small></a>
+            <a href="https://quiz.quickutils.top">Quiz Master <small>Trivia</small></a>
+            <a href="https://chessmaster.quickutils.top">ChessOS <small>AI</small></a>
+          </div>
         </div>
-    </nav>
-    <main class="container py-4">
-        <div class="header-banner glass-card text-center mb-4 p-4">
-            <h1 class="gradient-text neon-pulse">Build Quantum Circuits</h1>
-            <p class="text-muted">Drag and drop gates to manipulate qubits. Visualize superposition and entanglement in real-time.</p>
-        </div>
-
-        <div class="quantum-layout">
-            <!-- Sidebar: Gates Menu -->
-            <div class="gates-panel glass-card p-3">
-                <h3 class="mb-3 text-neon-blue">Logic Gates</h3>
-                <div class="gates-grid" id="gateSource">
-                    <!-- Standard Gates -->
-                    <div class="q-gate gate-h" draggable="true" data-type="H" title="Hadamard: Creates superposition">H</div>
-                    <div class="q-gate gate-x" draggable="true" data-type="X" title="Pauli-X: Quantum NOT (Flip)">X</div>
-                    <div class="q-gate gate-y" draggable="true" data-type="Y" title="Pauli-Y: Y-axis rotation">Y</div>
-                    <div class="q-gate gate-z" draggable="true" data-type="Z" title="Pauli-Z: Phase flip">Z</div>
-                    <div class="q-gate gate-cnot" draggable="true" data-type="CNOT" title="Controlled-NOT (Entanglement)">CX</div>
-                    <div class="q-gate gate-m" draggable="true" data-type="M" title="Measure">M</div>
-                </div>
-                
-                <h3 class="mt-4 mb-3 text-neon-amber">Circuit Config</h3>
-                <div class="d-flex align-items-center justify-content-between mb-2">
-                    <span>Qubits</span>
-                    <div class="d-flex gap-2">
-                        <button class="btn btn-secondary btn-sm px-2" id="remQubitBtn">-</button>
-                        <span id="qubitCount" class="fw-bold">3</span>
-                        <button class="btn btn-secondary btn-sm px-2" id="addQubitBtn">+</button>
-                    </div>
-                </div>
-                <h3 class="mt-4 mb-3 text-neon-amber">Gates</h3>
-                <div class="gates-extra d-flex gap-2 flex-wrap mb-3">
-                    <div class="q-gate gate-s" draggable="true" data-type="S" title="Phase Gate (S)">S</div>
-                    <div class="q-gate gate-t-gate" draggable="true" data-type="TG" title="T Gate (π/8)">T</div>
-                    <div class="q-gate gate-swap" draggable="true" data-type="SWAP" title="SWAP Gate">⇄</div>
-                </div>
-                <h3 class="mt-4 mb-3 text-neon-amber">Demos</h3>
-                <button class="btn btn-outline btn-sm w-100 mb-2 p-2" id="btnDemoEntangle" title="Generate Bell State">Bell State (Entanglement)</button>
-                <button class="btn btn-outline btn-sm w-100 mb-2 p-2" id="btnDemoInterference" title="Interference via H-gate">Interference (Double Slit)</button>
-                <button class="btn btn-outline btn-sm w-100 mb-2 p-2" id="btnDemoGHZ" title="3-qubit GHZ State">GHZ State (3-Qubit)</button>
-                <h3 class="mt-4 mb-3 text-neon-amber">Export</h3>
-                <button class="btn btn-primary btn-sm w-100 mb-2 p-2" id="exportQASM">📋 Copy QASM</button>
-                <pre id="qasmOutput" style="font-size:0.7rem;max-height:150px;overflow-y:auto;background:rgba(0,0,0,0.3);padding:8px;border-radius:8px;color:#7af0c8;margin-top:0.5rem;white-space:pre-wrap;"></pre>
-            </div>
-
-            <!-- Main Circuit Editor -->
-            <div class="circuit-panel glass-card px-3 py-4" style="overflow-x: auto;">
-                <div id="circuitGrid" class="circuit-grid">
-                    <!-- Circuit rows generated by JS -->
-                </div>
-            </div>
-
-            <!-- State Visualizer -->
-            <div class="visualization-panel glass-card p-3" style="overflow-y:auto; max-height: 80vh;">
-                <h3 class="mb-3 text-neon-green">State Probabilities</h3>
-                <div style="position:relative; height:200px; margin-bottom:1rem;">
-                    <canvas id="probChartCanvas"></canvas>
-                </div>
-
-                <h3 class="mb-2 text-neon-purple text-xs text-uppercase">Bloch Sphere (Q0) 3D</h3>
-                <div id="blochContainer" style="width:220px; height:220px; margin:0 auto; background:rgba(0,0,0,0.2); border-radius:50%; margin-bottom:1rem; overflow:hidden; position:relative; cursor:grab;"></div>
-                
-                <div class="mt-2 text-center" id="blochStats" style="font-size:0.75rem; color:#aaccff;"></div>
-
-                <div class="mt-4">
-                    <h4 class="text-muted text-xs text-uppercase">Raw State Vector</h4>
-                    <div id="stateVector" class="state-math text-xs mt-2" style="font-family: 'Space Grotesk', monospace; color: #aaccff; word-break: break-all;">
-                        |0...0⟩ = 1.00
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <script src="../../quickutils-core.js"></script>
-    <script src="script.js"></script>
-    <script src="premium_injection.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Quantum Circuit Sandbox — Interactive Science & Simulation Guide</h2>
-    <p style="margin-bottom:1.1rem;">Build visual quantum circuits and simulate superposition and entanglement. Built as part of the open-source QuickUtils ecosystem, Quantum Circuit Sandbox delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Adjust one parameter at a time and observe how the visual model responds — controlled experiments make underlying physical or mathematical laws intuitive.</li>
-      <li style="margin-bottom:0.45rem;">Use pause, reset, and zoom controls to inspect fine-grained state transitions and boundary conditions.</li>
-      <li style="margin-bottom:0.45rem;">Pair this interactive visualization with classroom notes or textbook formulas to verify real-time behavior against analytical equations.</li>
-      <li style="margin-bottom:0.45rem;">Works on modern desktop and tablet browsers with hardware-accelerated Canvas and WebGL rendering.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Can teachers and students use this interactive simulator in class or homework?</summary>
-      <p style="margin-top:0.45rem;">Yes. It is completely free, requires no student login or installation, and runs directly in any modern school or personal web browser.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Quantum Circuit Sandbox work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon icon-sm"><use href="#i-heart"/></svg>Support</a>
+      </div>
     </div>
-  </section>
+  </nav>
 
+  <main class="container">
+    <header class="hero">
+      <h1>Build Quantum Circuits</h1>
+      <p>Select a gate and click any wire slot — exact statevector simulation, phase wheels, clamped 3D Bloch sphere &amp; QASM 3.0 / Qiskit export</p>
+    </header>
+
+    <div class="q-grid">
+      <!-- Left: Gates & Demos -->
+      <section class="card">
+        <div class="card-title"><span>Select Gate</span><span class="mono" id="activeGateLbl" style="color:#c4b5fd;">H</span></div>
+        <div class="gates-grid" id="gatesGrid">
+          <button class="gate-btn g-h selected" data-gate="H" type="button" title="Hadamard">H</button>
+          <button class="gate-btn g-x" data-gate="X" type="button" title="Pauli-X (NOT)">X</button>
+          <button class="gate-btn g-y" data-gate="Y" type="button" title="Pauli-Y">Y</button>
+          <button class="gate-btn g-z" data-gate="Z" type="button" title="Pauli-Z">Z</button>
+          <button class="gate-btn g-z" data-gate="S" type="button" title="Phase S (π/2)">S</button>
+          <button class="gate-btn g-z" data-gate="T" type="button" title="Phase T (π/4)">T</button>
+          <button class="gate-btn g-h" data-gate="RX" type="button" title="Rotation X">Rx</button>
+          <button class="gate-btn g-y" data-gate="RY" type="button" title="Rotation Y">Ry</button>
+          <button class="gate-btn g-z" data-gate="RZ" type="button" title="Rotation Z">Rz</button>
+          <button class="gate-btn g-cx" data-gate="CX" type="button" title="CNOT (ctrl -> next qubit)">CX</button>
+          <button class="gate-btn g-swap" data-gate="SWAP" type="button" title="SWAP (q <-> next qubit)">SWP</button>
+          <button class="gate-btn g-ccx" data-gate="CCX" type="button" title="Toffoli (q0,q1 -> q2)">CCX</button>
+        </div>
+
+        <div class="angle-box">
+          <div class="card-title" style="margin-bottom:4px;"><span>Rotation Angle (&theta;)</span><span class="mono" id="angleVal">1.57 rad (&pi;/2)</span></div>
+          <input id="angleSlider" type="range" min="0" max="6.283" step="0.05" value="1.571" style="width:100%;accent-color:var(--accent);">
+        </div>
+
+        <div class="card-title"><span>Circuit Demos</span></div>
+        <button class="btn btn-block" id="demoBell" type="button">Bell State (Entanglement)</button>
+        <button class="btn btn-block" id="demoInterf" type="button">Interference (H → Z → H)</button>
+        <button class="btn btn-block" id="demoGHZ" type="button">GHZ State (3-Qubit)</button>
+
+        <div class="card-title" style="margin-top:12px;"><span>Simulation Tools</span></div>
+        <button class="btn btn-primary btn-block" id="runShotsBtn" type="button" style="justify-content:center;">Run 1024 Shots</button>
+      </section>
+
+      <!-- Center: Circuit Grid + Code Export -->
+      <section class="card">
+        <div class="circuit-toolbar">
+          <span style="font-size:0.78rem;color:var(--text-muted);">Click a slot to place/remove gate &middot; Click <strong>Q#</strong> to inspect Bloch sphere</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="btn btn-sm" id="stepPrevBtn" type="button">&lt; Step</button>
+            <span class="mono" id="stepReadout" style="font-size:0.76rem;color:#c4b5fd;">Col 8/8</span>
+            <button class="btn btn-sm" id="stepNextBtn" type="button">Step &gt;</button>
+          </div>
+        </div>
+
+        <div class="circuit-scroll">
+          <div class="circuit-rows" id="circuitRows"></div>
+        </div>
+
+        <div class="tab-row">
+          <button class="tab-btn active" id="tabQasm" type="button">OpenQASM 3.0</button>
+          <button class="tab-btn" id="tabQiskit" type="button">Qiskit Python</button>
+          <button class="btn btn-sm" id="copyCodeBtn" type="button"><svg class="icon icon-sm"><use href="#i-copy"/></svg>Copy</button>
+        </div>
+        <pre class="code-pre" id="codeOutput"></pre>
+
+        <div id="shotsWrap" style="margin-top:14px;display:none;">
+          <div class="card-title"><span>1024-Shot Measurement Histogram</span></div>
+          <div class="shot-list" id="shotList"></div>
+        </div>
+      </section>
+
+      <!-- Right: Probabilities, Phase Wheels, Clamped 3D Bloch Sphere -->
+      <section class="card">
+        <div class="card-title"><span>State Probabilities</span></div>
+        <div class="prob-list" id="probList"></div>
+
+        <div class="card-title"><span>Amplitude &amp; Phase Wheels</span></div>
+        <div class="phase-grid" id="phaseGrid"></div>
+
+        <div class="card-title"><span>Bloch Sphere (<span id="blochQLabel">Q0</span>) 3D</span></div>
+        <div class="bloch-frame" id="blochContainer"></div>
+        <div class="bloch-readout" id="blochStats">x: 0.00  y: 0.00  z: 1.00</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div>© 2026 QuickUtils. All rights reserved.</div>
+    <div style="margin-top:6px;">
+      <a href="https://quickutils.top/">Home</a>
+      <a href="https://quickutils.top/about.html">About</a>
+      <a href="https://quickutils.top/contact.html">Contact</a>
+      <a href="https://quickutils.top/privacy.html">Privacy</a>
+      <a href="https://quickutils.top/terms.html">Terms</a>
+    </div>
+  </footer>
+
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=2"></script>
 </body>
 </html>

@@ -1,623 +1,421 @@
-'use strict';
-(function() {
-    const $ = s => document.querySelector(s);
-    const $$ = s => document.querySelectorAll(s);
+(() => {
+  'use strict';
 
-    if(typeof QU !== 'undefined') QU.init({ kofi: true, theme: true });
+  const $ = s => document.querySelector(s);
+  const NUM_Q = 3;
+  const COLS = 8;
+  const DIM = 1 << NUM_Q; // 8
 
-    // --- Complex Math & Quantum Simulation ---
-    class C {
-        constructor(r, i=0) { this.r = r; this.i = i; }
-        add(c) { return new C(this.r + c.r, this.i + c.i); }
-        sub(c) { return new C(this.r - c.r, this.i - c.i); }
-        mul(c) { return new C(this.r*c.r - this.i*c.i, this.r*c.i + this.i*c.r); }
-        scale(s) { return new C(this.r*s, this.i*s); }
-        mag() { return Math.sqrt(this.r*this.r + this.i*this.i); }
-        magSq() { return this.r*this.r + this.i*this.i; }
-        toString() { 
-            let rr = this.r.toFixed(2), ii = this.i.toFixed(2);
-            if(Math.abs(this.r)<1e-10) rr='0.00'; if(Math.abs(this.i)<1e-10) ii='0.00';
-            if (parseFloat(ii) === 0) return `${rr}`;
-            return `${rr} ${this.i >= 0 ? '+' : '-'} ${Math.abs(parseFloat(ii)).toFixed(2)}i`;
-        }
+  let grid = Array.from({ length: COLS }, () => Array(NUM_Q).fill(null));
+  let selectedGate = 'H';
+  let theta = Math.PI / 2;
+  let inspectQ = 0;
+  let maxStep = COLS;
+  let codeMode = 'qasm';
+  let lastProbs = new Float64Array(DIM);
+  let toastTimer = null;
+
+  function showToast(msg, type = 'info') {
+    const el = $('#quToast');
+    el.textContent = msg;
+    el.className = `qu-toast show ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  // --- Interleaved Float64Array Statevector [re0, im0, re1, im1, ...] ---
+  function applySingle(sv, q, m00r, m00i, m01r, m01i, m10r, m10i, m11r, m11i) {
+    const bit = 1 << (NUM_Q - 1 - q);
+    for (let i = 0; i < DIM; i++) {
+      if ((i & bit) === 0) {
+        const j = i | bit;
+        const aR = sv[i * 2], aI = sv[i * 2 + 1];
+        const bR = sv[j * 2], bI = sv[j * 2 + 1];
+        sv[i * 2]     = (m00r * aR - m00i * aI) + (m01r * bR - m01i * bI);
+        sv[i * 2 + 1] = (m00r * aI + m00i * aR) + (m01r * bI + m01i * bR);
+        sv[j * 2]     = (m10r * aR - m10i * aI) + (m11r * bR - m11i * bI);
+        sv[j * 2 + 1] = (m10r * aI + m10i * aR) + (m11r * bI + m11i * bR);
+      }
     }
-    const c0 = new C(0), c1 = new C(1), ci = new C(0,1), cni = new C(0,-1);
-    const SQRT2_INV = 1 / Math.sqrt(2);
+  }
 
-    // Basic 1-qubit Gates (2x2 matrices of Complex)
-    const GATES = {
-        I: [[c1, c0], [c0, c1]],
-        X: [[c0, c1], [c1, c0]],
-        Y: [[c0, cni], [ci, c0]],
-        Z: [[c1, c0], [c0, new C(-1)]],
-        H: [[new C(SQRT2_INV), new C(SQRT2_INV)], [new C(SQRT2_INV), new C(-SQRT2_INV)]],
-        S: [[c1, c0], [c0, ci]],
-        TG: [[c1, c0], [c0, new C(Math.cos(Math.PI/4), Math.sin(Math.PI/4))]]
+  function applyCNOT(sv, ctrl, targ) {
+    const cBit = 1 << (NUM_Q - 1 - ctrl);
+    const tBit = 1 << (NUM_Q - 1 - targ);
+    for (let i = 0; i < DIM; i++) {
+      if ((i & cBit) !== 0 && (i & tBit) === 0) {
+        const j = i | tBit;
+        const r = sv[i * 2], im = sv[i * 2 + 1];
+        sv[i * 2] = sv[j * 2]; sv[i * 2 + 1] = sv[j * 2 + 1];
+        sv[j * 2] = r; sv[j * 2 + 1] = im;
+      }
+    }
+  }
+
+  function applySWAP(sv, a, b) {
+    const bA = 1 << (NUM_Q - 1 - a);
+    const bB = 1 << (NUM_Q - 1 - b);
+    for (let i = 0; i < DIM; i++) {
+      const hasA = (i & bA) !== 0;
+      const hasB = (i & bB) !== 0;
+      if (hasA && !hasB) {
+        const j = (i ^ bA) | bB;
+        const r = sv[i * 2], im = sv[i * 2 + 1];
+        sv[i * 2] = sv[j * 2]; sv[i * 2 + 1] = sv[j * 2 + 1];
+        sv[j * 2] = r; sv[j * 2 + 1] = im;
+      }
+    }
+  }
+
+  function applyCCX(sv, c1, c2, targ) {
+    const b1 = 1 << (NUM_Q - 1 - c1);
+    const b2 = 1 << (NUM_Q - 1 - c2);
+    const bt = 1 << (NUM_Q - 1 - targ);
+    for (let i = 0; i < DIM; i++) {
+      if ((i & b1) && (i & b2) && !(i & bt)) {
+        const j = i | bt;
+        const r = sv[i * 2], im = sv[i * 2 + 1];
+        sv[i * 2] = sv[j * 2]; sv[i * 2 + 1] = sv[j * 2 + 1];
+        sv[j * 2] = r; sv[j * 2 + 1] = im;
+      }
+    }
+  }
+
+  function simulate() {
+    const sv = new Float64Array(DIM * 2);
+    sv[0] = 1; // |000>
+    const s2 = Math.SQRT1_2;
+
+    for (let col = 0; col < maxStep; col++) {
+      for (let q = 0; q < NUM_Q; q++) {
+        const cell = grid[col][q];
+        if (!cell) continue;
+        const { type, angle } = cell;
+        const a = angle != null ? angle : Math.PI / 2;
+        if (type === 'H') applySingle(sv, q, s2, 0, s2, 0, s2, 0, -s2, 0);
+        else if (type === 'X') applySingle(sv, q, 0, 0, 1, 0, 1, 0, 0, 0);
+        else if (type === 'Y') applySingle(sv, q, 0, 0, 0, -1, 0, 1, 0, 0);
+        else if (type === 'Z') applySingle(sv, q, 1, 0, 0, 0, 0, 0, -1, 0);
+        else if (type === 'S') applySingle(sv, q, 1, 0, 0, 0, 0, 0, 0, 1);
+        else if (type === 'T') applySingle(sv, q, 1, 0, 0, 0, 0, 0, Math.cos(Math.PI/4), Math.sin(Math.PI/4));
+        else if (type === 'RX') {
+          const c = Math.cos(a/2), s = Math.sin(a/2);
+          applySingle(sv, q, c, 0, 0, -s, 0, -s, c, 0);
+        } else if (type === 'RY') {
+          const c = Math.cos(a/2), s = Math.sin(a/2);
+          applySingle(sv, q, c, 0, -s, 0, s, 0, c, 0);
+        } else if (type === 'RZ') {
+          applySingle(sv, q, Math.cos(-a/2), Math.sin(-a/2), 0, 0, 0, 0, Math.cos(a/2), Math.sin(a/2));
+        } else if (type === 'CX') applyCNOT(sv, q, (q + 1) % NUM_Q);
+        else if (type === 'SWAP') applySWAP(sv, q, (q + 1) % NUM_Q);
+        else if (type === 'CCX') applyCCX(sv, 0, 1, 2);
+      }
+    }
+    renderVisuals(sv);
+    renderCode();
+  }
+
+  // Single-qubit reduced density matrix Bloch vector
+  function computeBloch(sv, q) {
+    const bit = 1 << (NUM_Q - 1 - q);
+    let rho00 = 0, rho11 = 0, rho01R = 0, rho01I = 0;
+    for (let i = 0; i < DIM; i++) {
+      if ((i & bit) === 0) {
+        const j = i | bit;
+        const aR = sv[i*2], aI = sv[i*2+1];
+        const bR = sv[j*2], bI = sv[j*2+1];
+        rho00 += aR*aR + aI*aI;
+        rho11 += bR*bR + bI*bI;
+        rho01R += aR*bR + aI*bI;
+        rho01I += aI*bR - aR*bI;
+      }
+    }
+    return { x: 2 * rho01R, y: -2 * rho01I, z: rho00 - rho11 };
+  }
+
+  function renderVisuals(sv) {
+    const probList = $('#probList');
+    const phaseGrid = $('#phaseGrid');
+    let pHtml = '';
+    let phHtml = '';
+    for (let i = 0; i < DIM; i++) {
+      const re = sv[i*2], im = sv[i*2+1];
+      const prob = re*re + im*im;
+      lastProbs[i] = prob;
+      const mag = Math.sqrt(prob);
+      const phase = Math.atan2(im, re); // -PI..PI
+      const hue = ((phase * 180 / Math.PI) + 360) % 360;
+      const bin = i.toString(2).padStart(NUM_Q, '0');
+      pHtml += `
+        <div class="prob-row">
+          <span>|${bin}&#10217;</span>
+          <div class="prob-track"><div class="prob-fill" style="width:${(prob*100).toFixed(1)}%"></div></div>
+          <span style="text-align:right">${(prob*100).toFixed(0)}%</span>
+        </div>
+      `;
+      const x2 = 22 + Math.cos(phase) * (mag * 16);
+      const y2 = 22 - Math.sin(phase) * (mag * 16);
+      phHtml += `
+        <div class="phase-cell">
+          <svg viewBox="0 0 44 44" width="40" height="40">
+            <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <line x1="22" y1="22" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="hsl(${hue.toFixed(0)},85%,62%)" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="22" cy="22" r="2" fill="#fff"/>
+          </svg>
+          <div>|${bin}&#10217;</div>
+        </div>
+      `;
+    }
+    probList.innerHTML = pHtml;
+    phaseGrid.innerHTML = phHtml;
+
+    const b = computeBloch(sv, inspectQ);
+    $('#blochQLabel').textContent = `Q${inspectQ}`;
+    $('#blochStats').textContent = `x: ${b.x.toFixed(2)}  y: ${b.y.toFixed(2)}  z: ${b.z.toFixed(2)}`;
+    updateBloch3D(b.x, b.y, b.z);
+  }
+
+  // --- Clamped Three.js Bloch Sphere (NO external overflow cloud!) ---
+  let blochScene, blochCamera, blochRenderer, blochArrow, blochTip;
+  function initBloch() {
+    const container = $('#blochContainer');
+    if (!container || typeof THREE === 'undefined') return;
+    blochScene = new THREE.Scene();
+    blochCamera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+    blochCamera.position.set(2.3, 1.7, 2.5);
+    blochCamera.lookAt(0, 0, 0);
+
+    blochRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    blochRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    container.appendChild(blochRenderer.domElement);
+
+    // Strictly unit sphere (radius <= 1.0)
+    const sphere = new THREE.Mesh(
+      new THREE.SphereGeometry(0.98, 24, 20),
+      new THREE.MeshBasicMaterial({ color: 0x6366f1, wireframe: true, transparent: true, opacity: 0.16 })
+    );
+    blochScene.add(sphere);
+
+    const eq = new THREE.Mesh(
+      new THREE.RingGeometry(0.96, 0.985, 64),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+    );
+    eq.rotation.x = Math.PI / 2;
+    blochScene.add(eq);
+
+    // Axes clamped inside unit sphere
+    const mkLine = (p1, p2, col) => {
+      const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(...p1), new THREE.Vector3(...p2)]);
+      return new THREE.Line(geo, new THREE.LineBasicMaterial({ color: col, transparent: true, opacity: 0.55 }));
     };
+    blochScene.add(mkLine([-1,0,0],[1,0,0], 0xf59e0b)); // Y
+    blochScene.add(mkLine([0,-1,0],[0,1,0], 0x10b981)); // Z (up)
+    blochScene.add(mkLine([0,0,-1],[0,0,1], 0xef4444)); // X
 
-    let numQubits = 3;
-    const maxSteps = 8;
-    let circuit = []; // Array of steps, each step is an array of gates for each qubit [gateType, ...]. CNOT is a special string 'CNOT:target' on the control qubit, 'T' on target.
+    blochArrow = new THREE.ArrowHelper(new THREE.Vector3(0,1,0), new THREE.Vector3(0,0,0), 0.95, 0x38bdf8, 0.18, 0.12);
+    blochScene.add(blochArrow);
+    blochTip = new THREE.Mesh(
+      new THREE.SphereGeometry(0.06, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+    );
+    blochTip.position.set(0, 0.95, 0);
+    blochScene.add(blochTip);
 
-    function initCircuit() {
-        circuit = Array.from({length: maxSteps}, () => Array(numQubits).fill('I'));
-        const qc = $('#qubitCount');
-        if (qc) qc.textContent = numQubits;
+    const resize = () => {
+      const w = container.clientWidth || 220;
+      const h = container.clientHeight || 220;
+      blochRenderer.setSize(w, h, false);
+      blochCamera.aspect = w / h;
+      blochCamera.updateProjectionMatrix();
+    };
+    new ResizeObserver(resize).observe(container);
+    resize();
+
+    let ang = 0.7;
+    const animate = () => {
+      requestAnimationFrame(animate);
+      ang += 0.004;
+      blochCamera.position.x = Math.cos(ang) * 3.1;
+      blochCamera.position.z = Math.sin(ang) * 3.1;
+      blochCamera.lookAt(0, 0, 0);
+      blochRenderer.render(blochScene, blochCamera);
+    };
+    animate();
+  }
+
+  function updateBloch3D(x, y, z) {
+    if (!blochArrow || !blochTip) return;
+    // Clamp magnitude strictly <= 0.95
+    const v = new THREE.Vector3(y, z, x);
+    const len = Math.min(0.95, v.length());
+    if (len < 0.02) {
+      blochArrow.visible = false;
+      blochTip.position.set(0, 0, 0);
+    } else {
+      blochArrow.visible = true;
+      blochArrow.setDirection(v.clone().normalize());
+      blochArrow.setLength(len, 0.16, 0.1);
+      blochTip.position.copy(v.normalize().multiplyScalar(len));
+    }
+  }
+
+  // --- Circuit Rendering ---
+  function renderCircuit() {
+    const rows = $('#circuitRows');
+    let html = `<div class="step-header"><div></div>`;
+    for (let c = 0; c < COLS; c++) {
+      html += `<div class="step-col-lbl ${c === maxStep - 1 ? 'active' : ''}" data-col="${c}">C${c+1}</div>`;
+    }
+    html += `</div>`;
+
+    for (let q = 0; q < NUM_Q; q++) {
+      html += `<div class="qubit-row"><div class="qubit-label ${q === inspectQ ? 'active' : ''}" data-q="${q}">Q${q}</div>`;
+      for (let c = 0; c < COLS; c++) {
+        const cell = grid[c][q];
+        const cls = `slot ${cell ? 'filled g-' + cell.type.toLowerCase() : ''} ${c >= maxStep ? 'beyond' : ''} ${c === maxStep - 1 ? 'step-active' : ''}`;
+        const label = cell ? (cell.type === 'SWAP' ? 'SWP' : cell.type) : '';
+        html += `<div class="${cls}" data-q="${q}" data-c="${c}" title="${cell ? cell.type + (cell.angle != null ? '('+cell.angle.toFixed(2)+')' : '') + ' — click to remove' : 'Click to place ' + selectedGate}">${label}</div>`;
+      }
+      html += `</div>`;
+    }
+    rows.innerHTML = html;
+
+    rows.querySelectorAll('.qubit-label').forEach(el => {
+      el.addEventListener('click', () => { inspectQ = +el.dataset.q; renderCircuit(); simulate(); });
+    });
+    rows.querySelectorAll('.step-col-lbl').forEach(el => {
+      el.addEventListener('click', () => { maxStep = +el.dataset.col + 1; $('#stepReadout').textContent = `Col ${maxStep}/${COLS}`; renderCircuit(); simulate(); });
+    });
+    rows.querySelectorAll('.slot').forEach(el => {
+      el.addEventListener('click', () => {
+        const q = +el.dataset.q, c = +el.dataset.c;
+        if (grid[c][q]) grid[c][q] = null;
+        else grid[c][q] = { type: selectedGate, angle: ['RX','RY','RZ'].includes(selectedGate) ? theta : undefined };
         renderCircuit();
         simulate();
-        generateQASM();
-    }
+      });
+    });
+  }
 
-    // Apply 1-qubit gate to state vector
-    function applyGate(state, gateMatrix, targetQubit) {
-        const n = state.length;
-        const newState = Array(n).fill(0).map(()=>new C(0));
-        const bit = 1 << targetQubit;
-        
-        for (let i = 0; i < n; i++) {
-            if ((i & bit) === 0) {
-                const i0 = i;
-                const i1 = i | bit;
-                const a = state[i0];
-                const b = state[i1];
-                
-                newState[i0] = a.mul(gateMatrix[0][0]).add(b.mul(gateMatrix[0][1]));
-                newState[i1] = a.mul(gateMatrix[1][0]).add(b.mul(gateMatrix[1][1]));
-            }
-        }
-        return newState;
-    }
-
-    // Apply CNOT gate
-    function applyCNOT(state, ctrl, targ) {
-        const n = state.length;
-        const newState = Array(n).fill(0).map(()=>new C(0));
-        const ctrlBit = 1 << ctrl;
-        const targBit = 1 << targ;
-        
-        for (let i = 0; i < n; i++) {
-            if ((i & ctrlBit) === 0) {
-                // Control is 0, nothing happens
-                newState[i] = state[i];
-                newState[i | ctrlBit] = state[i | ctrlBit]; // wait, will be handled in loop?
-            } else {
-                // Control is 1, flip target
-                // Since we iterate all i, we must check if we already handled it to avoid double swap.
-            }
-        }
-        
-        // Safer way: map every basis state directly
-        for(let i=0; i<n; i++) {
-            if ((i & ctrlBit) !== 0) {
-                let flipped = i ^ targBit;
-                newState[flipped] = state[i];
-            } else {
-                newState[i] = state[i];
-            }
-        }
-        return newState;
-    }
-
-    function simulate() {
-        let nStates = 1 << numQubits;
-        let state = Array(nStates).fill(0).map(()=>new C(0));
-        state[0] = new C(1); // Start in |0...0>
-
-        for (let step = 0; step < maxSteps; step++) {
-            // Find CNOTs first
-            for (let q = 0; q < numQubits; q++) {
-                if (circuit[step][q].startsWith('CNOT:')) {
-                    const targ = parseInt(circuit[step][q].split(':')[1]);
-                    // apply CNOT
-                    state = applyCNOT(state, numQubits - 1 - q, numQubits - 1 - targ); // Reverse bit order so q=0 is MSB
-                }
-            }
-            // Apply single qubit gates
-            for (let q = 0; q < numQubits; q++) {
-                const g = circuit[step][q];
-                if (g !== 'I' && !g.startsWith('CNOT') && g !== 'T' && g !== 'M') { // skip CNOT parts and measure (Measure is just visual here)
-                    state = applyGate(state, GATES[g], numQubits - 1 - q);
-                }
-            }
-        }
-
-        renderVis(state);
-    }
-
-    function getBinaryString(num, padding) {
-        return num.toString(2).padStart(padding, '0');
-    }
-
-    let probChartInstance = null;
-    function renderVis(state) {
-        let vecStr = '';
-        const labels = [];
-        const probs = [];
-        const barColors = [];
-
-        state.forEach((amp, idx) => {
-            const prob = amp.magSq();
-            const bin = getBinaryString(idx, numQubits);
-            labels.push(`|${bin}⟩`);
-            probs.push(parseFloat((prob * 100).toFixed(2)));
-            // Neon gradient: green to purple based on index
-            const hue = 140 + (idx / state.length) * 180;
-            barColors.push(`hsla(${hue}, 80%, 55%, 0.75)`);
-
-            if (prob > 0.0001) {
-                vecStr += `|${bin}⟩: ${amp.toString()} <br>`;
-            }
-        });
-
-        // Chart.js
-        const canvas = document.getElementById('probChartCanvas');
-        if (canvas && typeof Chart !== 'undefined') {
-            const ctx = canvas.getContext('2d');
-            if (probChartInstance) probChartInstance.destroy();
-            probChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels,
-                    datasets: [{
-                        label: 'Probability (%)',
-                        data: probs,
-                        backgroundColor: barColors,
-                        borderColor: barColors.map(c => c.replace('0.75', '1')),
-                        borderWidth: 1,
-                        borderRadius: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    animation: { duration: 400, easing: 'easeOutQuart' },
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(10,10,30,0.9)',
-                            titleColor: '#7af0c8',
-                            bodyColor: '#ccc',
-                            bodyFont: { family: 'Space Grotesk', size: 12 },
-                            cornerRadius: 6,
-                            callbacks: { label: ctx => `${ctx.parsed.y.toFixed(1)}%` }
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            max: 100,
-                            ticks: { color: '#64748b', font: { family: 'Space Grotesk', size: 10 }, callback: v => v + '%' },
-                            grid: { color: 'rgba(255,255,255,0.04)' }
-                        },
-                        x: {
-                            ticks: { color: '#7af0c8', font: { family: 'Space Grotesk', size: 10, weight: 'bold' } },
-                            grid: { display: false }
-                        }
-                    }
-                }
-            });
-        }
-
-        $('#stateVector').innerHTML = vecStr || "Invalid State";
-        
-        // Compute Bloch Vector for Q0
-        const bit = 1 << (numQubits - 1); // Q0 is MSB in our loop
-        let r00 = 0, r11 = 0;
-        let r01 = new C(0);
-        for(let i=0; i< (1<<numQubits); i++) {
-            if((i & bit) === 0) {
-                const amp0 = state[i];
-                const amp1 = state[i | bit];
-                r00 += amp0.magSq();
-                r11 += amp1.magSq();
-                const c_amp1_conj = new C(amp1.r, -amp1.i);
-                r01 = r01.add(amp0.mul(c_amp1_conj));
-            }
-        }
-        const x = 2 * r01.r;
-        const y = -2 * r01.i;
-        const z = r00 - r11;
-        updateBloch3D(x, y, z);
-        updateProbabilityClouds(state);
-    }
-
-    // --- Three.js Setup (Bloch Sphere & Probability Clouds) ---
-    let blochScene, blochCamera, blochRenderer, blochVector;
-    function initBloch3D() {
-        const container = $('#blochContainer');
-        if(!container || typeof THREE === 'undefined') return;
-        blochScene = new THREE.Scene();
-        blochCamera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-        blochCamera.position.set(2, 1.5, 3);
-        
-        blochRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        blochRenderer.setSize(container.clientWidth, container.clientHeight);
-        blochRenderer.setPixelRatio(window.devicePixelRatio);
-        container.appendChild(blochRenderer.domElement);
-        
-        const controls = new THREE.OrbitControls(blochCamera, blochRenderer.domElement);
-        controls.enablePan = false;
-        controls.enableZoom = false;
-
-        // Sphere
-        const geometry = new THREE.SphereGeometry(1, 32, 32);
-        const material = new THREE.MeshBasicMaterial({ color: 0x44aa88, wireframe: true, transparent: true, opacity: 0.15 });
-        blochScene.add(new THREE.Mesh(geometry, material));
-
-        // Axes (X, Y, Z in Three.js terms)
-        const axesHelper = new THREE.AxesHelper(1.2);
-        blochScene.add(axesHelper);
-
-        // Vector
-        const dir = new THREE.Vector3(0, 1, 0); // pointing up
-        const origin = new THREE.Vector3(0, 0, 0);
-        blochVector = new THREE.ArrowHelper(dir, origin, 1, 0x00ffcc, 0.2, 0.15);
-        blochScene.add(blochVector);
-
-        const animate = function () {
-            requestAnimationFrame(animate);
-            controls.update();
-            blochRenderer.render(blochScene, blochCamera);
-        };
-        animate();
-    }
-
-    function updateBloch3D(x, y, z) {
-        if(!blochVector) return;
-        // Bloch standard: Z is Up, X is front, Y is right
-        // Three.js: Y is Up, Z is front, X is right
-        const dir = new THREE.Vector3(y, z, x).normalize();
-        
-        if (Math.abs(x)<0.01 && Math.abs(y)<0.01 && Math.abs(z)<0.01) {
-            blochVector.visible = false;
+  // --- OpenQASM 3.0 / Qiskit Exporter ---
+  function renderCode() {
+    let lines = codeMode === 'qasm'
+      ? ['OPENQASM 3.0;', 'include "stdgates.inc";', `qubit[${NUM_Q}] q;`, `bit[${NUM_Q}] c;`, '']
+      : ['from qiskit import QuantumCircuit', '', `qc = QuantumCircuit(${NUM_Q}, ${NUM_Q})`, ''];
+    for (let c = 0; c < COLS; c++) {
+      for (let q = 0; q < NUM_Q; q++) {
+        const cell = grid[c][q];
+        if (!cell) continue;
+        const t = cell.type.toLowerCase();
+        const nxt = (q + 1) % NUM_Q;
+        const ang = (cell.angle != null ? cell.angle : Math.PI/2).toFixed(3);
+        if (codeMode === 'qasm') {
+          if (['rx','ry','rz'].includes(t)) lines.push(`${t}(${ang}) q[${q}];`);
+          else if (t === 'cx') lines.push(`cx q[${q}], q[${nxt}];`);
+          else if (t === 'swap') lines.push(`swap q[${q}], q[${nxt}];`);
+          else if (t === 'ccx') lines.push(`ccx q[0], q[1], q[2];`);
+          else lines.push(`${t} q[${q}];`);
         } else {
-            blochVector.visible = true;
-            blochVector.setDirection(dir);
-            blochVector.setLength(Math.sqrt(x*x + y*y + z*z));
+          if (['rx','ry','rz'].includes(t)) lines.push(`qc.${t}(${ang}, ${q})`);
+          else if (t === 'cx') lines.push(`qc.cx(${q}, ${nxt})`);
+          else if (t === 'swap') lines.push(`qc.swap(${q}, ${nxt})`);
+          else if (t === 'ccx') lines.push(`qc.ccx(0, 1, 2)`);
+          else lines.push(`qc.${t}(${q})`);
         }
-        const st = $('#blochStats');
-        if(st) st.textContent = `x: ${x.toFixed(2)}  y: ${y.toFixed(2)}  z: ${z.toFixed(2)}`;
+      }
     }
+    if (codeMode === 'qasm') lines.push('', 'c = measure q;');
+    else lines.push('', 'qc.measure_all()');
+    $('#codeOutput').textContent = lines.join('\n');
+  }
 
-    let cloudScene, cloudCamera, cloudRenderer, particles;
-    let cloudGeo;
-    function initProbabilityClouds() {
-        const container = $('#cloudContainer');
-        if(!container || typeof THREE === 'undefined') return;
-        cloudScene = new THREE.Scene();
-        cloudCamera = new THREE.PerspectiveCamera(60, window.innerWidth/window.innerHeight, 0.1, 1000);
-        cloudCamera.position.z = 60;
-
-        cloudRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        cloudRenderer.setSize(window.innerWidth, window.innerHeight);
-        cloudRenderer.setPixelRatio(window.devicePixelRatio);
-        container.appendChild(cloudRenderer.domElement);
-
-        cloudGeo = new THREE.BufferGeometry();
-        const count = 6000;
-        const positions = new Float32Array(count * 3);
-        const colors = new Float32Array(count * 3);
-        
-        cloudGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        cloudGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-
-        const mat = new THREE.PointsMaterial({ 
-            size: 1.5, 
-            vertexColors: true, 
-            transparent: true, 
-            opacity: 0.6, 
-            blending: THREE.AdditiveBlending 
-        });
-        particles = new THREE.Points(cloudGeo, mat);
-        cloudScene.add(particles);
-
-        function animate() {
-            requestAnimationFrame(animate);
-            particles.rotation.y += 0.001;
-            particles.rotation.x += 0.0005;
-            cloudRenderer.render(cloudScene, cloudCamera);
-        }
-        animate();
-
-        window.addEventListener('resize', () => {
-            if(!cloudRenderer) return;
-            cloudCamera.aspect = window.innerWidth/window.innerHeight;
-            cloudCamera.updateProjectionMatrix();
-            cloudRenderer.setSize(window.innerWidth, window.innerHeight);
-        });
+  // --- 1024-Shot Inverse-CDF Sampler ---
+  function runShots() {
+    const counts = new Array(DIM).fill(0);
+    const totalShots = 1024;
+    for (let s = 0; s < totalShots; s++) {
+      const r = Math.random();
+      let acc = 0;
+      let picked = DIM - 1;
+      for (let i = 0; i < DIM; i++) {
+        acc += lastProbs[i];
+        if (r <= acc) { picked = i; break; }
+      }
+      counts[picked]++;
     }
+    const maxC = Math.max(1, ...counts);
+    $('#shotsWrap').style.display = 'block';
+    $('#shotList').innerHTML = counts.map((cnt, i) => `
+      <div class="shot-row">
+        <span>|${i.toString(2).padStart(NUM_Q, '0')}&#10217;</span>
+        <div class="prob-track"><div class="shot-fill" style="width:${(cnt/maxC*100).toFixed(1)}%"></div></div>
+        <span style="text-align:right">${cnt}</span>
+      </div>
+    `).join('');
+    showToast('Sampled 1024 measurement shots', 'success');
+  }
 
-    function updateProbabilityClouds(state) {
-        if(!cloudGeo) return;
-        const count = 6000;
-        const positions = cloudGeo.attributes.position.array;
-        const colors = cloudGeo.attributes.color.array;
-
-        let pIdx = 0;
-        const nBasis = state.length;
-        
-        state.forEach((amp, idx) => {
-            const prob = amp.magSq();
-            const alloc = Math.floor(prob * count);
-            if(alloc <= 0) return;
-            
-            // Assign color based on basis state
-            const hue = (idx / nBasis) * 0.8 + 0.1; // spread across spectrum
-            const color = new THREE.Color().setHSL(hue, 1, 0.6);
-
-            // Assign a cluster center
-            // Random fixed angle per index for stability
-            const angle1 = idx * Math.PI * 0.6180339887 * 2; 
-            const angle2 = idx * Math.PI * 1.41421356 * 2;
-            const radius = 25;
-            const cx = radius * Math.cos(angle1) * Math.sin(angle2);
-            const cy = radius * Math.sin(angle1) * Math.sin(angle2);
-            const cz = radius * Math.cos(angle2);
-
-            for(let i=0; i<alloc; i++) {
-                if(pIdx >= count) break;
-                // Add noise
-                positions[pIdx*3] = cx + (Math.random()-0.5)*20;
-                positions[pIdx*3+1] = cy + (Math.random()-0.5)*20;
-                positions[pIdx*3+2] = cz + (Math.random()-0.5)*20;
-                
-                colors[pIdx*3] = color.r;
-                colors[pIdx*3+1] = color.g;
-                colors[pIdx*3+2] = color.b;
-                pIdx++;
-            }
-        });
-        
-        // Hide unused
-        for(; pIdx < count; pIdx++) {
-            positions[pIdx*3] = 0;
-            positions[pIdx*3+1] = 0;
-            positions[pIdx*3+2] = 0;
-            colors[pIdx*3] = 0;
-            colors[pIdx*3+1] = 0;
-            colors[pIdx*3+2] = 0;
-        }
-
-        cloudGeo.attributes.position.needsUpdate = true;
-        cloudGeo.attributes.color.needsUpdate = true;
-    }
-
-    // --- UI & Drag-Drop Logic ---
-    let draggedGate = null;
-    let pendingCnotCtrl = null; // {step, q}
-
-    function renderCircuit() {
-        const grid = $('#circuitGrid');
-        grid.innerHTML = '';
-
-        for (let q = 0; q < numQubits; q++) {
-            const row = document.createElement('div');
-            row.className = 'qubit-row';
-            row.innerHTML = `<div class="qubit-label">Q${q}</div><div class="qubit-wire"></div>`;
-            
-            const cont = document.createElement('div');
-            cont.className = 'slots-container';
-            
-            for (let step = 0; step < maxSteps; step++) {
-                const slot = document.createElement('div');
-                slot.className = 'gate-slot';
-                slot.dataset.q = q;
-                slot.dataset.step = step;
-
-                const val = circuit[step][q];
-                if (val !== 'I') {
-                    slot.classList.add('has-gate');
-                    const inst = document.createElement('div');
-                    let displayVal = val;
-                    if (val.startsWith('CNOT:')) displayVal = '●';
-                    if (val === 'T') displayVal = '⊕';
-
-                    inst.className = `gate-instance gate-${val.split(':')[0].toLowerCase()}`;
-                    if(val === 'T') inst.style.borderColor = 'var(--gate-cx-color)';
-                    if(val.startsWith('CNOT:')) inst.style.borderColor = 'var(--gate-cx-color)';
-                    
-                    inst.textContent = displayVal;
-                    
-                    // Click to remove
-                    inst.addEventListener('click', () => {
-                        if (val.startsWith('CNOT:')) {
-                            const tg = parseInt(val.split(':')[1]);
-                            circuit[step][tg] = 'I';
-                        }
-                        if (val === 'T') {
-                            // Find control and remove it
-                            for(let i=0; i<numQubits; i++) {
-                                if(circuit[step][i] === `CNOT:${q}`) circuit[step][i] = 'I';
-                            }
-                        }
-                        circuit[step][q] = 'I';
-                        renderCircuit();
-                        simulate();
-                    });
-                    
-                    // Draw lines for CNOT
-                    if (val.startsWith('CNOT:')) {
-                        const tg = parseInt(val.split(':')[1]);
-                        const line = document.createElement('div');
-                        line.className = 'cnot-line';
-                        const dist = Math.abs(tg - q);
-                        line.style.height = `${dist * 70}px`; // approximate gap height
-                        // adjust position depending on if target is above or below
-                        if (tg > q) {
-                            line.style.top = '25px';
-                        } else {
-                            line.style.bottom = '25px';
-                        }
-                        slot.appendChild(line);
-                    }
-
-                    slot.appendChild(inst);
-                }
-
-                // Drag and drop events
-                slot.addEventListener('dragover', e => {
-                    e.preventDefault();
-                    if(pendingCnotCtrl && pendingCnotCtrl.step !== step) return; // Must be same step
-                    slot.classList.add('drag-over');
-                });
-                slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
-                slot.addEventListener('drop', e => {
-                    e.preventDefault();
-                    slot.classList.remove('drag-over');
-                    
-                    const qIdx = parseInt(slot.dataset.q);
-                    const sIdx = parseInt(slot.dataset.step);
-
-                    if (pendingCnotCtrl) {
-                        if (pendingCnotCtrl.step === sIdx && pendingCnotCtrl.q !== qIdx) {
-                            circuit[sIdx][pendingCnotCtrl.q] = `CNOT:${qIdx}`;
-                            circuit[sIdx][qIdx] = 'T';
-                        }
-                        pendingCnotCtrl = null;
-                        $$('.gate-slot').forEach(s => s.classList.remove('drag-over'));
-                    } else if (draggedGate) {
-                        if (draggedGate === 'CNOT') {
-                            pendingCnotCtrl = {q: qIdx, step: sIdx};
-                            // Hint to select target
-                            alert("Select target qubit in the same column.");
-                            return; // wait for next click 
-                        } else {
-                            // ensure clean CNOT replacement
-                            if (circuit[sIdx][qIdx].startsWith('CNOT:')) {
-                                const tg = parseInt(circuit[sIdx][qIdx].split(':')[1]);
-                                circuit[sIdx][tg] = 'I';
-                            }
-                            if (circuit[sIdx][qIdx] === 'T') {
-                                for(let i=0; i<numQubits; i++) {
-                                    if(circuit[sIdx][i] === `CNOT:${qIdx}`) circuit[sIdx][i] = 'I';
-                                }
-                            }
-                            circuit[sIdx][qIdx] = draggedGate;
-                        }
-                    }
-                    renderCircuit();
-                    simulate();
-                });
-
-                // In case user clicks to place CNOT target
-                slot.addEventListener('click', () => {
-                    if (pendingCnotCtrl) {
-                        const qIdx = parseInt(slot.dataset.q);
-                        const sIdx = parseInt(slot.dataset.step);
-                        if (pendingCnotCtrl.step === sIdx && pendingCnotCtrl.q !== qIdx) {
-                            circuit[sIdx][pendingCnotCtrl.q] = `CNOT:${qIdx}`;
-                            circuit[sIdx][qIdx] = 'T';
-                            pendingCnotCtrl = null;
-                            renderCircuit();
-                            simulate();
-                        }
-                    }
-                });
-
-                cont.appendChild(slot);
-            }
-            row.appendChild(cont);
-            grid.appendChild(row);
-        }
-    }
-
-    // Drag source setup
-    $$('.q-gate').forEach(gt => {
-        gt.addEventListener('dragstart', (e) => {
-            draggedGate = gt.dataset.type;
-            pendingCnotCtrl = null;
-        });
-        gt.addEventListener('dragend', () => draggedGate = null);
+  // --- Wiring ---
+  document.querySelectorAll('#gatesGrid .gate-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedGate = btn.dataset.gate;
+      $('#activeGateLbl').textContent = selectedGate;
+      document.querySelectorAll('#gatesGrid .gate-btn').forEach(b => b.classList.toggle('selected', b === btn));
     });
+  });
 
-    $('#addQubitBtn').onclick = () => { if(numQubits<5) {numQubits++; initCircuit();} };
-    $('#remQubitBtn').onclick = () => { if(numQubits>1) {numQubits--; initCircuit();} };
-    $('#resetBtn').onclick = () => initCircuit();
+  $('#angleSlider').addEventListener('input', e => {
+    theta = parseFloat(e.target.value);
+    $('#angleVal').textContent = `${theta.toFixed(2)} rad (${(theta / Math.PI).toFixed(2)}π)`;
+  });
 
-    const dEnt = $('#btnDemoEntangle');
-    if(dEnt) dEnt.onclick = () => {
-        numQubits = 2;
-        circuit = Array.from({length: maxSteps}, () => Array(numQubits).fill('I'));
-        circuit[0][0] = 'H';
-        circuit[1][0] = 'CNOT:1';
-        circuit[1][1] = 'T';
-        renderCircuit();
-        simulate();
-    };
+  $('#stepPrevBtn').addEventListener('click', () => { maxStep = Math.max(0, maxStep - 1); $('#stepReadout').textContent = `Col ${maxStep}/${COLS}`; renderCircuit(); simulate(); });
+  $('#stepNextBtn').addEventListener('click', () => { maxStep = Math.min(COLS, maxStep + 1); $('#stepReadout').textContent = `Col ${maxStep}/${COLS}`; renderCircuit(); simulate(); });
 
-    const dInt = $('#btnDemoInterference');
-    if(dInt) dInt.onclick = () => {
-        numQubits = 1;
-        circuit = Array.from({length: maxSteps}, () => Array(1).fill('I'));
-        circuit[0][0] = 'H';
-        circuit[1][0] = 'H';
-        renderCircuit();
-        simulate();
-        generateQASM();
-    };
+  $('#resetBtn').addEventListener('click', () => {
+    grid = Array.from({ length: COLS }, () => Array(NUM_Q).fill(null));
+    maxStep = COLS;
+    $('#stepReadout').textContent = `Col ${maxStep}/${COLS}`;
+    $('#shotsWrap').style.display = 'none';
+    renderCircuit(); simulate();
+    showToast('Circuit reset', 'info');
+  });
 
-    const dGHZ = $('#btnDemoGHZ');
-    if(dGHZ) dGHZ.onclick = () => {
-        numQubits = 3;
-        circuit = Array.from({length: maxSteps}, () => Array(numQubits).fill('I'));
-        circuit[0][0] = 'H';
-        circuit[1][0] = 'CNOT:1';
-        circuit[1][1] = 'T';
-        circuit[2][1] = 'CNOT:2';
-        circuit[2][2] = 'T';
-        renderCircuit();
-        simulate();
-        generateQASM();
-    };
+  $('#demoBell').addEventListener('click', () => {
+    grid = Array.from({ length: COLS }, () => Array(NUM_Q).fill(null));
+    grid[0][0] = { type: 'H' };
+    grid[1][0] = { type: 'CX' };
+    maxStep = COLS; renderCircuit(); simulate();
+    showToast('Loaded Bell State (|000⟩ + |110⟩)/√2', 'success');
+  });
+  $('#demoInterf').addEventListener('click', () => {
+    grid = Array.from({ length: COLS }, () => Array(NUM_Q).fill(null));
+    grid[0][0] = { type: 'H' };
+    grid[1][0] = { type: 'Z' };
+    grid[2][0] = { type: 'H' };
+    maxStep = COLS; renderCircuit(); simulate();
+    showToast('Loaded Interference demo (Q0 → |1⟩)', 'success');
+  });
+  $('#demoGHZ').addEventListener('click', () => {
+    grid = Array.from({ length: COLS }, () => Array(NUM_Q).fill(null));
+    grid[0][0] = { type: 'H' };
+    grid[1][0] = { type: 'CX' };
+    grid[2][1] = { type: 'CX' };
+    maxStep = COLS; renderCircuit(); simulate();
+    showToast('Loaded 3-Qubit GHZ State', 'success');
+  });
 
-    // QASM Export
-    function generateQASM() {
-        const qasmEl = $('#qasmOutput');
-        if (!qasmEl) return;
-        let qasm = `OPENQASM 2.0;\ninclude "qelib1.inc";\nqreg q[${numQubits}];\ncreg c[${numQubits}];\n`;
-        for (let step = 0; step < maxSteps; step++) {
-            for (let q = 0; q < numQubits; q++) {
-                const g = circuit[step][q];
-                if (g === 'I' || g === 'T') continue;
-                if (g === 'H') qasm += `h q[${q}];\n`;
-                else if (g === 'X') qasm += `x q[${q}];\n`;
-                else if (g === 'Y') qasm += `y q[${q}];\n`;
-                else if (g === 'Z') qasm += `z q[${q}];\n`;
-                else if (g === 'S') qasm += `s q[${q}];\n`;
-                else if (g === 'TG') qasm += `t q[${q}];\n`;
-                else if (g === 'M') qasm += `measure q[${q}] -> c[${q}];\n`;
-                else if (g.startsWith('CNOT:')) {
-                    const targ = parseInt(g.split(':')[1]);
-                    qasm += `cx q[${q}],q[${targ}];\n`;
-                }
-            }
-        }
-        qasmEl.textContent = qasm;
-    }
+  $('#runShotsBtn').addEventListener('click', runShots);
+  $('#tabQasm').addEventListener('click', () => { codeMode = 'qasm'; $('#tabQasm').classList.add('active'); $('#tabQiskit').classList.remove('active'); renderCode(); });
+  $('#tabQiskit').addEventListener('click', () => { codeMode = 'qiskit'; $('#tabQiskit').classList.add('active'); $('#tabQasm').classList.remove('active'); renderCode(); });
+  $('#copyCodeBtn').addEventListener('click', () => {
+    navigator.clipboard.writeText($('#codeOutput').textContent).then(() => showToast('Code copied!', 'success'));
+  });
 
-    const exportBtn = $('#exportQASM');
-    if (exportBtn) exportBtn.onclick = () => {
-        generateQASM();
-        const qasmEl = $('#qasmOutput');
-        if (qasmEl && qasmEl.textContent) {
-            navigator.clipboard.writeText(qasmEl.textContent).then(() => {
-                exportBtn.textContent = '✅ Copied!';
-                setTimeout(() => { exportBtn.textContent = '📋 Copy QASM'; }, 2000);
-            }).catch(() => {});
-        }
-    };
+  $('#switcherBtn').addEventListener('click', e => { e.stopPropagation(); $('#switcherMenu').classList.toggle('open'); });
+  document.addEventListener('click', () => $('#switcherMenu').classList.remove('open'));
 
-    initBloch3D();
-    initProbabilityClouds();
-    initCircuit();
-
-    // Re-bind drag events for new gate elements added in HTML
-    $$('.q-gate').forEach(gt => {
-        gt.addEventListener('dragstart', (e) => {
-            draggedGate = gt.dataset.type;
-            pendingCnotCtrl = null;
-        });
-        gt.addEventListener('dragend', () => draggedGate = null);
-    });
-
+  initBloch();
+  renderCircuit();
+  simulate();
 })();
