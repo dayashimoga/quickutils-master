@@ -1,193 +1,125 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Habit Tracker — Build Better Habits | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Habit Tracker — Streaks, Freeze Days &amp; 52-Week Heatmap | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Habit Tracker \u2014 Build Better Habits",
+    "name": "Habit Tracker",
     "url": "https://habits.quickutils.top/",
-    "description": "Free local habit tracker. Track daily habits, view heatmap progress, and build streaks. 100% private and stored locally in your browser.",
+    "description": "Local-first habit tracker with boolean & numeric goals, streak freeze rest days, daily notes, 52-week heatmap, weekly analytics, and JSON backup/restore.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://habits.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, habit, tracker, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    <meta property="og:url" content="https://quickutils.top/habit-tracker/">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Free local habit tracker. Track daily habits, view heatmap progress, and build streaks. 100% private and stored locally in your browser.">
-    
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>">
-    <meta property="og:title" content="Daily Habit Tracker">
-    <meta property="og:description" content="Build better habits with streak tracking and heatmaps.">
-    <meta property="og:type" content="website">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5193703345853377" crossorigin="anonymous"></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QPDP38ZCCV"></script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QPDP38ZCCV');</script>
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://habits.quickutils.top/">
+  <meta name="description" content="Build consistent daily habits with numeric steppers, streak freezes, daily notes, 52-week activity heatmap, and JSON backup/restore.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Habit Tracker | QuickUtils">
+  <meta property="og:url" content="https://habits.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="/" class="brand">📅 <span>HabitTracker</span></a>
-        <div class="nav-links">
-            <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-            <a href="https://quickutils.top" target="_blank" rel="noopener">QuickUtils</a>
+  <nav class="qu-navbar">
+    <a href="https://quickutils.top" class="brand"><i data-lucide="check-square"></i><span>Habit Tracker</span></a>
+    <div class="nav-right">
+      <button class="btn btn-sm" id="exportJsonBtn"><i data-lucide="download"></i> Export</button>
+      <button class="btn btn-sm" id="importJsonBtn"><i data-lucide="upload"></i> Import</button>
+      <input type="file" id="importJsonFile" accept=".json" hidden>
+      <button class="btn btn-icon" id="helpBtn" title="Science of Habits (?)"><i data-lucide="help-circle"></i></button>
+      <div class="switcher-wrap">
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://dna.quickutils.top"><i data-lucide="dna"></i> Genetic Code Studio</a>
+          <a class="switcher-item" href="https://mindmap.quickutils.top"><i data-lucide="git-fork"></i> Mind Map</a>
+          <a class="switcher-item" href="https://focus.quickutils.top"><i data-lucide="timer"></i> Focus Timer</a>
+          <a class="switcher-item" href="https://music.quickutils.top"><i data-lucide="music"></i> Music Maker</a>
         </div>
-        <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">🌙</button>
-    </div></nav>
-
-    <main class="container">
-        <div class="dashboard-header">
-            <div>
-                <h1>Daily Habits</h1>
-                <p class="text-muted" id="currentDateStr">Today</p>
-            </div>
-            <button class="btn btn-primary" id="newHabitBtn">+ New Habit</button>
-        </div>
-
-        <div class="stats-row mb-4">
-            <div class="stat-card">
-                <div class="stat-val" id="totalHabits">0</div>
-                <div class="stat-lbl">Active Habits</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-val text-accent" id="perfectDays">0</div>
-                <div class="stat-lbl">Perfect Days</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-val text-primary" id="bestStreak">0</div>
-                <div class="stat-lbl">Best Streak</div>
-            </div>
-        </div>
-
-        
-        <div class="stats-row mb-4" id="milestonesRow" style="display:none; justify-content:flex-start; gap:10px; overflow-x:auto; padding-bottom:5px;">
-            <!-- Rendered by JS -->
-        </div>
-
-        <div class="habits-container" id="habitsList">
-            <!-- Rendered by JS -->
-        </div>
-
-        <div class="glass-card heatmap-card mt-4">
-            <div class="flex-bw">
-                <h3>Activity Heatmap</h3>
-                <div class="heatmap-legend">
-                    Less <span class="h-box l0"></span><span class="h-box l1"></span><span class="h-box l2"></span><span class="h-box l3"></span><span class="h-box l4"></span> More
-                </div>
-            </div>
-            <div class="heatmap-scroll">
-                <div class="heatmap-grid" id="heatmapGrid"></div>
-            </div>
-        </div>
-    </main>
-
-    <!-- Modal -->
-    <div class="modal-overlay" id="habitModal">
-        <div class="glass-card modal-content" style="max-width: 400px; width: 90%;">
-            <div class="modal-header">
-                <h2>Create Habit</h2>
-                <button class="icon-btn" id="closeModal">❌</button>
-            </div>
-            <form id="habitForm">
-                <div class="form-group">
-                    <label>Habit Name</label>
-                    <input type="text" id="habitName" placeholder="e.g. Read 10 pages" required autofocus>
-                </div>
-                
-                <div class="form-group">
-                    <label>Category</label>
-                    <select id="habitCategory" required>
-                        <option value="Health">Health 🍎</option>
-                        <option value="Productivity">Productivity 💼</option>
-                        <option value="Learning">Learning 📚</option>
-                        <option value="Mindfulness">Mindfulness 🧘</option>
-                        <option value="Other">Other ✨</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Color</label>
-                    <div class="color-picker" id="colorPicker">
-                        <div class="color-opt active" data-color="#3b82f6" style="background:#3b82f6"></div>
-                        <div class="color-opt" data-color="#10b981" style="background:#10b981"></div>
-                        <div class="color-opt" data-color="#8b5cf6" style="background:#8b5cf6"></div>
-                        <div class="color-opt" data-color="#f43f5e" style="background:#f43f5e"></div>
-                        <div class="color-opt" data-color="#f59e0b" style="background:#f59e0b"></div>
-                        <div class="color-opt" data-color="#06b6d4" style="background:#06b6d4"></div>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-primary w-100 mt-2">Add Habit</button>
-            </form>
-        </div>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-sm"><i data-lucide="heart"></i> Support</a>
     </div>
+  </nav>
 
-    <footer class="footer"><div class="container footer-inner">
-        <div class="footer-brand"><span>📅 Habit Tracker</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-        <div class="footer-links-grid">
-            <a href="https://budget.quickutils.top">Budget Tracker</a>
-            <a href="https://focus.quickutils.top">Focus Timer</a>
+  <main class="container">
+    <!-- Left Column (col-span-7): Daily Habits -->
+    <section class="col-7">
+      <div class="kpi-row">
+        <div class="kpi-box"><div class="kpi-num" id="kpiTotal">0</div><div class="kpi-lbl">Active Habits</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiDone" style="color:#34d399;">0%</div><div class="kpi-lbl">Today Done</div></div>
+        <div class="kpi-box"><div class="kpi-num" id="kpiBest" style="color:#38bdf8;">0</div><div class="kpi-lbl">Best Streak</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h1 style="font-size:1.15rem;">Daily Habits</h1>
+            <div style="font-size:0.78rem;color:var(--text-muted);" id="todayLabel"></div>
+          </div>
+          <div style="display:flex;gap:0.4rem;">
+            <button class="btn btn-sm" id="remindBtn"><i data-lucide="bell"></i> Remind</button>
+            <button class="btn btn-primary btn-sm" id="newHabitBtn"><i data-lucide="plus"></i> New Habit</button>
+          </div>
         </div>
-        <p class="copyright">© 2026 QuickUtils.</p>
-    </div></footer>
+        <div id="habitsList"></div>
+      </div>
+    </section>
 
-    <script src="script.js"></script>
-    <script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
-    <script>kofiWidgetOverlay.draw('dayatin',{'type':'floating-chat','floating-chat.donateButton.text':'Support Us','floating-chat.donateButton.background-color':'#ff5e5b','floating-chat.donateButton.text-color':'#fff'});</script>
+    <!-- Right Column (col-span-5): Heatmap & Analytics -->
+    <aside class="col-5">
+      <div class="card">
+        <div class="card-head"><h2 style="font-size:0.95rem;">52-Week Activity Heatmap</h2><span style="font-size:0.7rem;color:var(--text-muted);">Blue = Freeze</span></div>
+        <div class="heatmap-wrap"><div class="heatmap-grid" id="heatmapGrid"></div></div>
+        <div class="mono" id="hmHoverInfo" style="font-size:0.74rem;color:var(--text-muted);margin-top:0.5rem;">Hover any cell to inspect daily completion.</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 style="font-size:0.95rem;">7-Day Completion %</h2></div>
+        <svg id="weeklyChart" viewBox="0 0 360 150" style="width:100%;height:150px;"></svg>
+      </div>
+    </aside>
+  </main>
 
-
-  <!-- Substantive Educational Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.75));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.45rem;margin-bottom:0.85rem;color:var(--text,#e8e8ef);">Science of Habit Formation & Streak Tracking</h2>
-    <p style="margin-bottom:1.25rem;">Consistent daily habits compound over months into major health, learning, and career outcomes. Behavioral research shows that visual cues and immediate feedback loops dramatically increase adherence compared to relying on willpower alone.</p>
-    <h3 style="font-size:1.1rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">How to Get the Best Results</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.5rem;">
-          <li style="margin-bottom:0.5rem;">Start with 2–4 tiny, concrete habits (for example, "Read 10 pages" or "Walk 15 minutes") rather than vague resolutions.</li>
-          <li style="margin-bottom:0.5rem;">Check off completed habits at the same anchor time each day — such as right after morning coffee or before closing your laptop.</li>
-          <li style="margin-bottom:0.5rem;">Use the activity heatmap to spot weekly patterns (for example, Friday or Sunday drop-offs) and adjust your schedule accordingly.</li>
-          <li style="margin-bottom:0.5rem;">Follow the "never miss twice" rule: one missed day is an accident, while resuming immediately preserves long-term identity and momentum.</li>
-    </ul>
-    <h3 style="font-size:1.1rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Where is my habit history stored?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Your habits and completion streaks are saved locally in your browser storage. No account is required and no personal routine data is transmitted to a server.</p>
-        </details>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">How many days does it take to form a habit?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Research from University College London found automaticity takes anywhere from 18 to 254 days depending on complexity, with a median around 66 days.</p>
-        </details>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">What happens if I break a streak?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Missing a single day does not erase prior progress. Focus on total monthly consistency percentage alongside consecutive streaks.</p>
-        </details>
-    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border,rgba(255,255,255,0.1));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+  <!-- Add / Edit Habit Modal -->
+  <div class="modal-overlay hidden" id="habitModal">
+    <div class="modal-card">
+      <div class="card-head"><h2 id="habitModalTitle" style="font-size:1.05rem;">New Habit</h2><button class="btn btn-icon" id="closeHabitModal"><i data-lucide="x"></i></button></div>
+      <label class="fl">Name</label><input type="text" id="hName" placeholder="e.g. Drink Water">
+      <label class="fl">Time of Day</label>
+      <select id="hTime"><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option><option value="anytime" selected>Anytime</option></select>
+      <label class="fl">Goal Type</label>
+      <select id="hType"><option value="boolean">Yes / No Checkoff</option><option value="numeric">Numeric Counter (e.g. 8 glasses)</option></select>
+      <div id="numFields" class="hidden" style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+        <div><label class="fl">Daily Target</label><input type="number" id="hTarget" min="1" value="8"></div>
+        <div><label class="fl">Unit</label><input type="text" id="hUnit" value="glasses"></div>
+      </div>
+      <label class="fl">Color</label><input type="color" id="hColor" value="#8b5cf6" style="width:48px;height:30px;padding:0;border:none;background:none;">
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;margin-top:0.75rem;">
+        <button class="btn" id="cancelHabitBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveHabitBtn">Save Habit</button>
+      </div>
     </div>
-  </section>
+  </div>
 
+  <!-- Help Modal -->
+  <div class="modal-overlay hidden" id="helpModal">
+    <div class="modal-card">
+      <div class="card-head"><h2 style="font-size:1.05rem;">Science of Habit Formation</h2><button class="btn btn-icon" id="closeHelpBtn"><i data-lucide="x"></i></button></div>
+      <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.65;">Consistent cues, small numeric targets, and streak forgiveness ("Never miss twice") drive long-term adherence. Use the <strong>Freeze</strong> button on rest days to protect your streak without inflating your count. All data stays 100% locally in your browser.</p>
+    </div>
+  </div>
+
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils Habit Tracker. Local-first storage (`qu_habits_v2`).</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
-
-<!-- redeploy retry -->

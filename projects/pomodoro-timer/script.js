@@ -1,452 +1,235 @@
-(() => {
-'use strict';
-const $ = s => document.querySelector(s);
-const $$ = s => document.querySelectorAll(s);
+/* Focus Timer — Clean SVG Ring, Multi-Track Web Audio Ambient Mixer, PiP & CSV Log */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+function refreshIcons() { if (typeof window.lucide !== 'undefined') window.lucide.createIcons(); }
+function showToast(msg) {
+  let c = $('#qu-toast-container');
+  if (!c) { c = document.createElement('div'); c.id = 'qu-toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div'); t.className = 'qu-toast'; t.textContent = msg;
+  c.appendChild(t); setTimeout(() => t.remove(), 2000);
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
-// State
-let s = {
-    mode: 'pomodoro', // pomodoro, shortBreak, longBreak
-    timeLeft: 25 * 60,
-    isRunning: false,
-    timer: null,
-    settings: {
-        pomodoro: parseInt(localStorage.getItem('focus_set_pomo')) || 25,
-        shortBreak: parseInt(localStorage.getItem('focus_set_sb')) || 5,
-        longBreak: parseInt(localStorage.getItem('focus_set_lb')) || 15,
-        interval: parseInt(localStorage.getItem('focus_set_int')) || 4,
-        autoStartBreak: localStorage.getItem('focus_set_ab') === 'true',
-        autoStartPomodoro: localStorage.getItem('focus_set_ap') === 'true',
-        strictMode: localStorage.getItem('focus_strict') === 'true'
-    },
-    stats: {
-        pomodoros: parseInt(localStorage.getItem('focus_pomodoros') || '0'),
-        focusTimeSecs: parseInt(localStorage.getItem('focus_time') || '0'),
-        streak: parseInt(localStorage.getItem('focus_streak') || '0'),
-        lastDate: localStorage.getItem('focus_last_date') || '',
-        dailyPomos: parseInt(localStorage.getItem('focus_daily_pomos') || '0'),
-        history: JSON.parse(localStorage.getItem('focus_history') || '{}'),
-        achievements: JSON.parse(localStorage.getItem('focus_achievements') || '[]')
-    },
-    tasks: JSON.parse(localStorage.getItem('focus_tasks') || '[]'),
-    activeTaskId: null,
-    pomodoroCount: 0, // session count for long break logic
-    activeSound: null
-};
+const CIRC = 2 * Math.PI * 108;
+let settings = { focus: 25, short: 5, long: 15, autoBreak: false };
+try { settings = { ...settings, ...JSON.parse(localStorage.getItem('qu_pomo_settings') || '{}') }; } catch { /* ignore */ }
+let tasks = [{ id: 't1', name: 'Deep Work Sprint', done: 0, est: 4, completed: false }];
+try { const st = JSON.parse(localStorage.getItem('qu_pomo_tasks') || 'null'); if (Array.isArray(st)) tasks = st; } catch { /* ignore */ }
+let logs = [];
+try { const sl = JSON.parse(localStorage.getItem('qu_pomo_logs') || 'null'); if (Array.isArray(sl)) logs = sl; } catch { /* ignore */ }
 
-const circle = $('#progressRing');
-const radius = circle.r.baseVal.value;
-const circumference = radius * 2 * Math.PI;
-circle.style.strokeDasharray = `${circumference} ${circumference}`;
-circle.style.strokeDashoffset = circumference;
+let mode = 'focus', activeTaskId = tasks[0]?.id || null;
+let totalSec = settings.focus * 60, remainSec = totalSec, interval = null, running = false;
 
-// Elements
-const timeDisplay = $('#timeDisplay');
-const startBtn = $('#startBtn');
-const resetBtn = $('#resetBtn');
-const modeBtns = $$('.mode-btn');
-const alarmSound = $('#alarm-sound');
-
-function setProgress(percent) {
-    const offset = circumference - (percent / 100) * circumference;
-    circle.style.strokeDashoffset = offset;
+function saveAll() {
+  localStorage.setItem('qu_pomo_settings', JSON.stringify(settings));
+  localStorage.setItem('qu_pomo_tasks', JSON.stringify(tasks));
+  localStorage.setItem('qu_pomo_logs', JSON.stringify(logs));
 }
 
-function updateDisplay() {
-    const mins = Math.floor(s.timeLeft / 60);
-    const secs = s.timeLeft % 60;
-    const timeStr = `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
-    timeDisplay.textContent = timeStr;
-    document.title = `${timeStr} — ${s.mode === 'pomodoro' ? 'Focus' : 'Break'} | FocusTimer`;
-    
-    const total = s.settings[s.mode] * 60;
-    const percent = ((total - s.timeLeft) / total) * 100;
-    setProgress(percent);
+function fmtTime(s) { return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+
+function renderTimer() {
+  const txt = fmtTime(remainSec);
+  $('#timerDisplay').textContent = txt;
+  document.title = running ? `${txt} · ${mode === 'focus' ? 'Focus' : 'Break'}` : 'Focus Timer | QuickUtils';
+  const prog = $('#ringProgress');
+  prog.style.strokeDashoffset = String(CIRC * (1 - remainSec / Math.max(1, totalSec)));
+  prog.style.stroke = mode === 'focus' ? '#ef4444' : '#10b981';
+  const activeTask = tasks.find((t) => t.id === activeTaskId);
+  $('#activeTaskLabel').textContent = activeTask ? activeTask.name : 'Select a task';
+  if (window.__pipDoc) {
+    const pd = window.__pipDoc.getElementById('pipDigits');
+    if (pd) pd.textContent = txt;
+  }
 }
 
-function switchMode(mode) {
-    s.mode = mode;
-    s.timeLeft = s.settings[mode] * 60;
-    
-    document.body.className = `theme-${mode}`;
-    modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
-    
-    if (s.isRunning) {
-        clearInterval(s.timer);
-        s.isRunning = false;
-        startBtn.innerHTML = '▶ Start';
-    }
-    updateDisplay();
-}
-
-function completeSession() {
-    alarmSound.play();
-    if (s.mode === 'pomodoro') {
-        s.pomodoroCount++;
-        s.stats.pomodoros++;
-
-    // Update Gamification & History
-    const today = new Date().toISOString().split('T')[0];
-    if (s.stats.lastDate !== today) {
-        s.stats.dailyPomos = 0; // Reset daily
-    }
-    s.stats.dailyPomos++;
-    if (!s.stats.history[today]) s.stats.history[today] = 0;
-    s.stats.history[today]++;
-
-        s.stats.focusTimeSecs += s.settings.pomodoro * 60;
-        updateStats();
-        
-        if (s.activeTaskId) {
-            const t = s.tasks.find(x => x.id === s.activeTaskId);
-            if (t) { t.act++; saveTasks(); renderTasks(); }
-        }
-        
-        if (s.pomodoroCount % s.settings.interval === 0) {
-            switchMode('longBreak');
-        } else {
-            switchMode('shortBreak');
-        }
-        if (s.settings.autoStartBreak) toggleTimer();
-    } else {
-        switchMode('pomodoro');
-        if (s.settings.autoStartPomodoro) toggleTimer();
-    }
-}
-
-function toggleTimer() {
-    if (s.isRunning) {
-        clearInterval(s.timer);
-        startBtn.innerHTML = '▶ Start';
-        if (document.fullscreenElement) {
-            document.exitFullscreen().catch(e => console.log(e));
-        }
-    } else {
-        startBtn.innerHTML = '⏸ Pause';
-        
-        if (s.mode === 'pomodoro' && s.settings.strictMode) {
-            if (Notification.permission !== "granted") {
-                Notification.requestPermission();
-            }
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(e => console.log(e));
-            }
-        }
-
-        s.timer = setInterval(() => {
-            s.timeLeft--;
-            if (s.timeLeft <= 0) completeSession();
-            else updateDisplay();
-        }, 1000);
-    }
-    s.isRunning = !s.isRunning;
-}
-
-startBtn.addEventListener('click', toggleTimer);
-resetBtn.addEventListener('click', () => switchMode(s.mode));
-
-modeBtns.forEach(btn => btn.addEventListener('click', () => switchMode(btn.dataset.mode)));
-
-// Tasks
-const taskForm = $('#taskForm'), taskInput = $('#taskInput'), estPomodoros = $('#estPomodoros'), taskList = $('#taskList');
-
-function saveTasks() { localStorage.setItem('focus_tasks', JSON.stringify(s.tasks)); }
-
-function renderTasks() {
-    taskList.innerHTML = '';
-    let totalEst = 0, totalAct = 0;
-    s.tasks.forEach(t => {
-        totalEst += t.est; totalAct += t.act;
-        const li = document.createElement('li');
-        li.className = `task-item ${t.completed ? 'completed' : ''} ${s.activeTaskId === t.id ? 'active' : ''}`;
-        li.innerHTML = `
-            <div class="task-check" onclick="toggleTask(${t.id}, event)">${t.completed ? '&#10003;' : ''}</div>
-            <div class="task-content" onclick="setActiveTask(${t.id})">
-                <div class="task-title">${t.title}</div>
-                <div class="task-pomo">
-                    ${Array(t.est).fill(0).map((_, i) => `<span class="pomo-dot ${i < t.act ? 'done' : ''}"></span>`).join('')}
-                </div>
-            </div>
-            <div class="task-actions"><button onclick="deleteTask(${t.id}, event)">🗑️</button></div>
-        `;
-        taskList.appendChild(li);
+function playChime() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [523.25, 659.25, 783.99].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.14);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.45);
+      o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + i * 0.14); o.stop(ctx.currentTime + i * 0.14 + 0.46);
     });
-    $('#pomodorosTotal').textContent = `${totalAct} / ${totalEst}`;
-    
-    if (s.activeTaskId) {
-        const activeT = s.tasks.find(x => x.id === s.activeTaskId);
-        $('#currentTaskDisplay').innerHTML = `Focus on: <span>${activeT ? activeT.title : 'Deleted task'}</span>`;
-    } else {
-        $('#currentTaskDisplay').innerHTML = `Focus on: <span>Select a task</span>`;
-    }
+  } catch { /* ignore */ }
 }
 
-taskForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!taskInput.value.trim()) return;
-    const newTask = { id: Date.now(), title: taskInput.value.trim(), est: parseInt(estPomodoros.value)||1, act: 0, completed: false };
-    s.tasks.push(newTask);
-    if (!s.activeTaskId) s.activeTaskId = newTask.id;
-    taskInput.value = ''; estPomodoros.value = 1;
-    saveTasks(); renderTasks();
-});
-
-window.toggleTask = (id, e) => {
-    e.stopPropagation();
-    const t = s.tasks.find(x => x.id === id);
-    if (t) { t.completed = !t.completed; saveTasks(); renderTasks(); }
-};
-window.setActiveTask = (id) => { s.activeTaskId = id; renderTasks(); };
-window.deleteTask = (id, e) => {
-    e.stopPropagation();
-    s.tasks = s.tasks.filter(x => x.id !== id);
-    if (s.activeTaskId === id) s.activeTaskId = null;
-    saveTasks(); renderTasks();
-};
-
-// Sound
-$$('.sound-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        const sound = btn.dataset.sound;
-        const audio = $(`#audio-${sound}`);
-        if (!audio) return;
-        
-        if (s.activeSound === sound) {
-            audio.pause();
-            btn.classList.remove('active');
-            s.activeSound = null;
-        } else {
-            if (s.activeSound) {
-                $(`#audio-${s.activeSound}`).pause();
-                $$('.sound-btn').forEach(b => b.classList.remove('active'));
-            }
-            audio.volume = $('#masterVol').value / 100;
-            audio.play();
-            btn.classList.add('active');
-            s.activeSound = sound;
-        }
-    });
-});
-
-$('#masterVol').addEventListener('input', (e) => {
-    if (s.activeSound) $(`#audio-${s.activeSound}`).volume = e.target.value / 100;
-    alarmSound.volume = e.target.value / 100;
-});
-
-// Stats
-function checkStreak() {
-    const today = new Date().toDateString();
-    if (s.stats.lastDate !== today) {
-        const yesterday = new Date(Date.now() - 86400000).toDateString();
-        if (s.stats.lastDate === yesterday && s.stats.pomodoros > parseInt(localStorage.getItem('focus_pomodoros') || '0')) {
-            s.stats.streak++;
-        } else if (s.stats.pomodoros > parseInt(localStorage.getItem('focus_pomodoros') || '0')) {
-            s.stats.streak = 1;
-        }
-        s.stats.lastDate = today;
-    }
+function onComplete() {
+  clearInterval(interval); interval = null; running = false;
+  playChime();
+  if ('Notification' in window && Notification.permission === 'granted') {
+    new Notification('Session Complete', { body: mode === 'focus' ? 'Great focus! Time for a break.' : 'Break finished — ready to focus?' });
+  }
+  const activeTask = tasks.find((t) => t.id === activeTaskId);
+  if (mode === 'focus' && activeTask) activeTask.done++;
+  logs.unshift({ ts: new Date().toLocaleString(), mode, mins: settings[mode], task: activeTask?.name || 'General' });
+  logs = logs.slice(0, 100);
+  saveAll(); renderTasks(); renderLogs();
+  showToast('Session complete!');
+  if (mode === 'focus' && settings.autoBreak) { setMode('short'); toggleStart(); }
+  else { $('#startBtn').innerHTML = '<i data-lucide="play"></i> Start'; refreshIcons(); }
 }
 
+function toggleStart() {
+  if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission();
+  if (running) {
+    clearInterval(interval); interval = null; running = false;
+    $('#startBtn').innerHTML = '<i data-lucide="play"></i> Resume';
+  } else {
+    running = true;
+    $('#startBtn').innerHTML = '<i data-lucide="pause"></i> Pause';
+    interval = setInterval(() => {
+      remainSec--;
+      if (remainSec <= 0) { remainSec = 0; renderTimer(); onComplete(); return; }
+      renderTimer();
+    }, 1000);
+  }
+  refreshIcons();
+}
 
-// ── Achievements & Gamification ──
-const ACH_DEFS = [
-    { id: 'first_blood', icon: '🍅', title: 'First Tomato', desc: 'Complete 1 Pomodoro', check: (c) => c.pomodoros >= 1 },
-    { id: 'marathon', icon: '🏃', title: 'Marathon', desc: 'Complete 4 Pomodoros in a day', check: (c) => c.dailyPomos >= 4 },
-    { id: 'streak_3', icon: '🔥', title: 'On Fire', desc: '3 day streak', check: (c) => c.streak >= 3 },
-    { id: 'streak_7', icon: '🚀', title: 'Unstoppable', desc: '7 day streak', check: (c) => c.streak >= 7 },
-    { id: 'hours_10', icon: '⏳', title: 'Dedicated', desc: '10 hours total focus', check: (c) => c.focusTimeSecs >= 36000 },
-    { id: 'hours_50', icon: '👑', title: 'Master', desc: '50 hours total focus', check: (c) => c.focusTimeSecs >= 180000 },
+function setMode(m) {
+  mode = m;
+  clearInterval(interval); interval = null; running = false;
+  totalSec = settings[m] * 60; remainSec = totalSec;
+  $$('#modePills .btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === m));
+  $('#startBtn').innerHTML = `<i data-lucide="play"></i> Start ${m === 'focus' ? 'Focus' : 'Break'}`;
+  renderTimer(); refreshIcons();
+}
+
+$('#startBtn').addEventListener('click', toggleStart);
+$('#resetBtn').addEventListener('click', () => setMode(mode));
+$$('#modePills .btn').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+// ── MULTI-TRACK WEB AUDIO AMBIENT MIXER ──
+const AMBIENT = [
+  { id: 'rain', label: 'Rain', freq: 1200, type: 'lowpass' },
+  { id: 'cafe', label: 'Cafe Murmur', freq: 650, type: 'bandpass' },
+  { id: 'fire', label: 'Campfire', freq: 380, type: 'lowpass' },
+  { id: 'forest', label: 'Forest Wind', freq: 900, type: 'bandpass' },
+  { id: 'lofi', label: 'Lo-Fi Drone', freq: 240, type: 'drone' }
 ];
+let ambCtx = null, ambMaster = null, ambTracks = {}, masterMuted = false;
+function ensureAmb() {
+  if (!ambCtx) {
+    ambCtx = new (window.AudioContext || window.webkitAudioContext)();
+    ambMaster = ambCtx.createGain(); ambMaster.gain.value = 1; ambMaster.connect(ambCtx.destination);
+  }
+  if (ambCtx.state === 'suspended') ambCtx.resume();
+}
+function toggleTrack(tr, on) {
+  ensureAmb();
+  if (on && !ambTracks[tr.id]) {
+    const g = ambCtx.createGain(); g.gain.value = (parseInt($(`#vol-${tr.id}`).value, 10) || 40) / 100 * 0.28;
+    if (tr.type === 'drone') {
+      const o = ambCtx.createOscillator(); o.type = 'sine'; o.frequency.value = 110;
+      o.connect(g).connect(ambMaster); o.start();
+      ambTracks[tr.id] = { src: o, gain: g };
+    } else {
+      const len = ambCtx.sampleRate * 2;
+      const buf = ambCtx.createBuffer(1, len, ambCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = ambCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+      const f = ambCtx.createBiquadFilter(); f.type = tr.type; f.frequency.value = tr.freq;
+      src.connect(f).connect(g).connect(ambMaster); src.start();
+      ambTracks[tr.id] = { src, gain: g };
+    }
+  } else if (!on && ambTracks[tr.id]) {
+    try { ambTracks[tr.id].src.stop(); } catch { /* ignore */ }
+    delete ambTracks[tr.id];
+  }
+}
 
-function evaluateAchievements() {
-    let newAch = false;
-    ACH_DEFS.forEach(a => {
-        if (!s.stats.achievements.includes(a.id) && a.check(s.stats)) {
-            s.stats.achievements.push(a.id);
-            newAch = true;
-            // Optionally could trigger a toast here
-        }
+$('#mixerTracks').innerHTML = AMBIENT.map((t) => `
+  <div class="mixer-row">
+    <button class="btn btn-sm" data-amb="${t.id}">${t.label}</button>
+    <input type="range" id="vol-${t.id}" min="0" max="100" value="40">
+    <span class="mono" id="vtxt-${t.id}" style="font-size:0.7rem;color:var(--text-muted);text-align:right;">40%</span>
+  </div>`).join('');
+AMBIENT.forEach((t) => {
+  const btn = document.querySelector(`[data-amb="${t.id}"]`);
+  btn.addEventListener('click', () => {
+    const on = !btn.classList.contains('active');
+    btn.classList.toggle('active', on);
+    toggleTrack(t, on);
+  });
+  $(`#vol-${t.id}`).addEventListener('input', (e) => {
+    $(`#vtxt-${t.id}`).textContent = e.target.value + '%';
+    if (ambTracks[t.id]) ambTracks[t.id].gain.gain.value = (e.target.value / 100) * 0.28;
+  });
+});
+$('#masterMuteBtn').addEventListener('click', () => {
+  masterMuted = !masterMuted;
+  if (ambMaster) ambMaster.gain.value = masterMuted ? 0 : 1;
+  $('#masterMuteBtn').classList.toggle('active', masterMuted);
+});
+
+// ── TASKS (Drag Reorder + Bind Active) ──
+function renderTasks() {
+  let dragIdx = -1;
+  $('#taskList').innerHTML = tasks.map((t, i) => `
+    <div class="task-item ${t.id === activeTaskId ? 'active' : ''} ${t.completed ? 'done' : ''}" draggable="true" data-ti="${i}" data-id="${t.id}">
+      <span class="task-name" style="font-size:0.86rem;font-weight:600;">${esc(t.name)}</span>
+      <span style="display:flex;align-items:center;gap:0.4rem;">
+        <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">${t.done}/${t.est}</span>
+        <button class="btn btn-icon" data-tdel="${t.id}"><i data-lucide="trash-2"></i></button>
+      </span>
+    </div>`).join('');
+  $$('.task-item').forEach((el) => {
+    const idx = parseInt(el.dataset.ti, 10);
+    el.addEventListener('click', (e) => { if (e.target.closest('button')) return; activeTaskId = el.dataset.id; renderTasks(); renderTimer(); });
+    el.addEventListener('dragstart', () => { dragIdx = idx; });
+    el.addEventListener('dragover', (e) => e.preventDefault());
+    el.addEventListener('drop', (e) => {
+      e.preventDefault(); if (dragIdx === idx || dragIdx < 0) return;
+      const [mv] = tasks.splice(dragIdx, 1); tasks.splice(idx, 0, mv); saveAll(); renderTasks();
     });
-    if (newAch) {
-        localStorage.setItem('focus_achievements', JSON.stringify(s.stats.achievements));
-    }
+  });
+  $$('[data-tdel]').forEach((b) => b.addEventListener('click', () => {
+    tasks = tasks.filter((x) => x.id !== b.dataset.tdel); saveAll(); renderTasks(); renderTimer();
+  }));
+  refreshIcons();
 }
-
-function renderGamification() {
-    // Render progress bar
-    const goal = 4; // Hardcoded daily goal for now
-    const pct = Math.min(100, (s.stats.dailyPomos / goal) * 100);
-    $('#dailyGoalProgress').style.width = pct + '%';
-    
-    // Render chart via Chart.js
-    const historyLabels = [];
-    const historyVals = [];
-    for (let i=6; i>=0; i--) {
-        const d = new Date();
-        d.setDate(d.getDate() - i);
-        const dStr = d.toISOString().split('T')[0];
-        const val = s.stats.history[dStr] || 0;
-        historyLabels.push(d.toLocaleDateString('en-US',{weekday:'short'}));
-        historyVals.push(val);
-    }
-
-    const canvas = document.getElementById('weeklyChartCanvas');
-    if (canvas && typeof Chart !== 'undefined') {
-        const ctx = canvas.getContext('2d');
-        if (window._weeklyChartInst) window._weeklyChartInst.destroy();
-        window._weeklyChartInst = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: historyLabels,
-                datasets: [{
-                    label: 'Pomodoros',
-                    data: historyVals,
-                    backgroundColor: historyVals.map((v,i) => i === 6 ? 'rgba(239,68,68,0.7)' : 'rgba(99,102,241,0.5)'),
-                    borderColor: historyVals.map((v,i) => i === 6 ? '#ef4444' : '#6366f1'),
-                    borderWidth: 1,
-                    borderRadius: 6,
-                    borderSkipped: false
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: { duration: 600, easing: 'easeOutQuart' },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: 'rgba(15,23,42,0.9)',
-                        titleColor: '#e2e8f0',
-                        bodyColor: '#94a3b8',
-                        cornerRadius: 8,
-                        bodyFont: { family: 'Inter', size: 12 },
-                        callbacks: { label: ctx => `${ctx.parsed.y} pomodoro${ctx.parsed.y !== 1 ? 's' : ''}` }
-                    }
-                },
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        ticks: { color: '#64748b', font: { family: 'Inter', size: 10 }, stepSize: 1 },
-                        grid: { color: 'rgba(255,255,255,0.04)' }
-                    },
-                    x: {
-                        ticks: { color: '#94a3b8', font: { family: 'Inter', size: 11 } },
-                        grid: { display: false }
-                    }
-                }
-            }
-        });
-    }
-    
-    // Render achievements
-    const achGrid = $('#achGrid');
-    achGrid.innerHTML = '';
-    ACH_DEFS.forEach(a => {
-        const unlocked = s.stats.achievements.includes(a.id);
-        achGrid.innerHTML += `
-            <div style="background:var(--bg-elevated); padding:0.5rem; border-radius:6px; display:flex; align-items:center; gap:0.5rem; opacity:${unlocked?1:0.4}">
-                <div style="font-size:1.5rem; filter:${unlocked?'none':'grayscale(1)'}">${a.icon}</div>
-                <div>
-                    <div style="font-size:0.8rem; font-weight:600;">${a.title}</div>
-                    <div style="font-size:0.6rem; color:var(--text-muted);">${a.desc}</div>
-                </div>
-            </div>
-        `;
-    });
-    
-    $('#statAchs').textContent = `${s.stats.achievements.length}/${ACH_DEFS.length}`;
-}
-
-function updateStats() {
-    
-    const today = new Date().toISOString().split('T')[0];
-    if (s.stats.lastDate !== today) {
-        const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
-        if (s.stats.lastDate === yesterday && s.stats.history[yesterday] > 0) {
-            s.stats.streak++;
-        } else if (s.stats.lastDate !== today && s.stats.history[today] > 0) {
-            s.stats.streak = 1;
-        } else if (s.stats.lastDate !== today) {
-            s.stats.streak = 0; // Lost streak
-        }
-    }
-    s.stats.lastDate = today;
-
-    evaluateAchievements();
-    localStorage.setItem('focus_history', JSON.stringify(s.stats.history));
-    localStorage.setItem('focus_daily_pomos', s.stats.dailyPomos);
-    
-    renderGamification();
-
-    localStorage.setItem('focus_pomodoros', s.stats.pomodoros);
-    localStorage.setItem('focus_time', s.stats.focusTimeSecs);
-    localStorage.setItem('focus_streak', s.stats.streak);
-    localStorage.setItem('focus_last_date', s.stats.lastDate);
-    
-    $('#statPomodoros').textContent = s.stats.pomodoros;
-    $('#statStreak').textContent = `${s.stats.streak} Days`;
-    const hrs = (s.stats.focusTimeSecs / 3600).toFixed(1);
-    $('#statFocusTime').textContent = `${hrs}h`;
-}
-
-// Settings
-$('#settingsBtn').addEventListener('click', () => $('#settingsModal').classList.add('active'));
-$('#closeSettings').addEventListener('click', () => $('#settingsModal').classList.remove('active'));
-$('#saveSettings').addEventListener('click', () => {
-    s.settings.pomodoro = parseInt($('#setPomodoro').value) || 25;
-    s.settings.shortBreak = parseInt($('#setShortBreak').value) || 5;
-    s.settings.longBreak = parseInt($('#setLongBreak').value) || 15;
-    s.settings.interval = parseInt($('#setInterval').value) || 4;
-    s.settings.autoStartBreak = $('#setAutoBreak').checked;
-    s.settings.autoStartPomodoro = $('#setAutoPomodoro').checked;
-    s.settings.strictMode = $('#setStrictMode').checked;
-    
-    localStorage.setItem('focus_set_pomo', s.settings.pomodoro);
-    localStorage.setItem('focus_set_sb', s.settings.shortBreak);
-    localStorage.setItem('focus_set_lb', s.settings.longBreak);
-    localStorage.setItem('focus_set_int', s.settings.interval);
-    localStorage.setItem('focus_set_ab', s.settings.autoStartBreak);
-    localStorage.setItem('focus_set_ap', s.settings.autoStartPomodoro);
-    localStorage.setItem('focus_strict', s.settings.strictMode);
-
-    $('#settingsModal').classList.remove('active');
-    switchMode(s.mode); // Reset timer with new settings
+$('#addTaskBtn').addEventListener('click', () => {
+  const n = $('#taskInput').value.trim(); if (!n) return;
+  const t = { id: 't' + Date.now(), name: n, done: 0, est: parseInt($('#taskEst').value, 10) || 2, completed: false };
+  tasks.push(t); if (!activeTaskId) activeTaskId = t.id;
+  $('#taskInput').value = ''; saveAll(); renderTasks(); renderTimer();
 });
 
-$('#themeBtn').addEventListener('click', () => {
-    const html = document.documentElement;
-    const isDark = html.dataset.theme === 'dark';
-    html.dataset.theme = isDark ? 'light' : 'dark';
-    $('#themeBtn').textContent = isDark ? '☀️' : '🌙';
-    localStorage.setItem('theme', html.dataset.theme);
-});
-
-// Strict Mode Tab Switching Interceptor
-document.addEventListener("visibilitychange", () => {
-    if (document.hidden && s.isRunning && s.mode === 'pomodoro' && s.settings.strictMode) {
-        if (Notification.permission === "granted") {
-            new Notification("🚨 Get back to work!", {
-                body: "Strict Mode is enabled. Don't switch tabs while the Pomodoro is running!"
-            });
-        }
-        alarmSound.currentTime = 0;
-        alarmSound.play().catch(e=>console.log("Audio play failed on hidden:", e));
-    }
-});
-
-// Init
-if (localStorage.getItem('theme') === 'light') {
-    document.documentElement.dataset.theme = 'light';
-    $('#themeBtn').textContent = '☀️';
+function renderLogs() {
+  $('#sessionLog').innerHTML = logs.length ? logs.map((l) => `<div style="padding:0.35rem 0;border-bottom:1px solid var(--border);"><strong>${l.mode.toUpperCase()}</strong> · ${l.mins}m · ${esc(l.task)} <span style="opacity:0.65;">(${l.ts})</span></div>`).join('') : 'No completed sessions yet.';
 }
-$('#setPomodoro').value = s.settings.pomodoro;
-$('#setShortBreak').value = s.settings.shortBreak;
-$('#setLongBreak').value = s.settings.longBreak;
-$('#setInterval').value = s.settings.interval;
-$('#setAutoBreak').checked = s.settings.autoStartBreak;
-$('#setAutoPomodoro').checked = s.settings.autoStartPomodoro;
-$('#setStrictMode').checked = s.settings.strictMode;
+$('#exportCsvBtn').addEventListener('click', () => {
+  const csv = ['Timestamp,Mode,Minutes,Task', ...logs.map((l) => `"${l.ts}",${l.mode},${l.mins},"${l.task}"`)].join('\n');
+  const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  const a = document.createElement('a'); a.href = u; a.download = 'focus-sessions.csv'; a.click(); URL.revokeObjectURL(u);
+});
 
-switchMode('pomodoro');
-renderTasks();
-updateStats();
-})();
+// Zen, PiP & Settings
+$('#zenBtn').addEventListener('click', () => { document.body.classList.add('zen-mode'); $('#exitZenBtn').classList.remove('hidden'); });
+$('#exitZenBtn').addEventListener('click', () => { document.body.classList.remove('zen-mode'); $('#exitZenBtn').classList.add('hidden'); });
+$('#pipBtn').addEventListener('click', async () => {
+  if ('documentPictureInPicture' in window) {
+    const win = await window.documentPictureInPicture.requestWindow({ width: 220, height: 110 });
+    win.document.body.style.cssText = 'margin:0;background:#0b0d14;color:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;font-family:monospace;font-size:2rem;font-weight:800;';
+    win.document.body.innerHTML = `<div id="pipDigits">${fmtTime(remainSec)}</div>`;
+    window.__pipDoc = win.document;
+  } else showToast('Document PiP unavailable in this browser');
+});
+$('#settingsBtn').addEventListener('click', () => {
+  $('#setFocus').value = settings.focus; $('#setShort').value = settings.short; $('#setLong').value = settings.long; $('#setAutoBreak').checked = settings.autoBreak;
+  $('#settingsModal').classList.remove('hidden');
+});
+$('#closeSettingsBtn').addEventListener('click', () => $('#settingsModal').classList.add('hidden'));
+$('#saveSettingsBtn').addEventListener('click', () => {
+  settings = { focus: parseInt($('#setFocus').value, 10) || 25, short: parseInt($('#setShort').value, 10) || 5, long: parseInt($('#setLong').value, 10) || 15, autoBreak: $('#setAutoBreak').checked };
+  saveAll(); $('#settingsModal').classList.add('hidden'); setMode(mode); showToast('Settings saved');
+});
+$('#appSwitcherBtn').addEventListener('click', (e) => { e.stopPropagation(); $('#appSwitcherMenu').classList.toggle('hidden'); });
+document.addEventListener('click', () => $('#appSwitcherMenu')?.classList.add('hidden'));
+
+renderTimer(); renderTasks(); renderLogs(); refreshIcons();
+window.addEventListener('load', refreshIcons);

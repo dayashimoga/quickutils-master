@@ -1,399 +1,133 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Music Maker — Create Beats & Melodies Online | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Music Maker — Drum Sequencer, Piano Roll, Synth, WAV &amp; MIDI | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Music Maker \u2014 Create Beats & Melodies Online",
+    "name": "Music Maker Studio",
     "url": "https://music.quickutils.top/",
-    "description": "Free professional online music maker. Create beats with drum machine, play virtual piano, design synth sounds, add effects, and export your tracks.",
+    "description": "Browser DAW with lookahead 16-step drum sequencer, per-step velocity, pattern chain arranger, synthesizer with live oscilloscope/spectrum, scale-highlighted piano roll, Web MIDI, WAV and MIDI export.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://music.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, music, maker, code, design, productivity, online tools">
-    <meta name="description" content="Free professional online music maker. Create beats with drum machine, play virtual piano, design synth sounds, add effects, and export your tracks.">
-    <meta name="robots" content="index, follow">
-    
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎵</text></svg>">
-    <meta property="og:title" content="Music Maker — Create Beats & Melodies Online">
-    <meta property="og:description" content="Free browser-based music creation studio with drum machine, synth, piano, effects, and recording.">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://music.quickutils.top">
-    <meta name="twitter:card" content="summary_large_image">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5193703345853377" crossorigin="anonymous"></script>
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://music.quickutils.top/">
+  <meta name="description" content="Make beats in your browser with a lookahead drum machine, velocity steps, pattern chaining, synth piano roll, Web MIDI, offline WAV render, and .mid export.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Music Maker Studio | QuickUtils">
+  <meta property="og:url" content="https://music.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-    <nav class="navbar">
-        <div class="container nav-inner">
-            <a href="/" class="brand">🎵 <span>MusicMaker</span></a>
-            <div class="nav-links">
-                <button class="btn btn-sm btn-record" id="recordBtn" title="Record">⏺ Rec</button>
-                <button class="btn btn-sm btn-export" id="exportBtn" title="Export WAV">💾 Export</button>
-                <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-                <a href="https://quickutils.top" target="_blank" rel="noopener">QuickUtils</a>
-            </div>
-            <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">🌙</button>
+  <nav class="qu-navbar">
+    <a href="https://quickutils.top" class="brand"><i data-lucide="music"></i><span>Music Maker</span></a>
+    <div class="nav-right">
+      <button class="btn btn-sm" id="midiConnectBtn"><i data-lucide="cable"></i> Web MIDI</button>
+      <button class="btn btn-sm" id="exportWavBtn"><i data-lucide="download"></i> WAV</button>
+      <button class="btn btn-sm" id="exportMidBtn"><i data-lucide="file-music"></i> .MID</button>
+      <button class="btn btn-sm" id="shareBtn"><i data-lucide="share-2"></i> Share</button>
+      <div class="switcher-wrap">
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://dna.quickutils.top"><i data-lucide="dna"></i> Genetic Code Studio</a>
+          <a class="switcher-item" href="https://mindmap.quickutils.top"><i data-lucide="git-fork"></i> Mind Map</a>
+          <a class="switcher-item" href="https://habits.quickutils.top"><i data-lucide="check-square"></i> Habit Tracker</a>
+          <a class="switcher-item" href="https://focus.quickutils.top"><i data-lucide="timer"></i> Focus Timer</a>
         </div>
-    </nav>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-sm"><i data-lucide="heart"></i> Support</a>
+    </div>
+  </nav>
 
-    <main class="studio-layout">
-        <!-- Transport Bar -->
-        <section class="transport-bar glass-panel">
-            <div class="transport-controls">
-                <button class="transport-btn" id="playBtn" title="Play (Space)">▶</button>
-                <button class="transport-btn" id="stopBtn" title="Stop">⏹</button>
-            </div>
-            <div class="tempo-control">
-                <label>BPM</label>
-                <input type="range" id="tempoSlider" min="40" max="240" value="120" class="slider">
-                <input type="number" id="tempoInput" min="40" max="240" value="120" class="tempo-num">
-            </div>
-            <div class="master-volume">
-                <label>🔊 Master</label>
-                <input type="range" id="masterVolume" min="0" max="100" value="75" class="slider">
-            </div>
-            <div class="swing-control">
-                <label>Swing</label>
-                <input type="range" id="swingSlider" min="0" max="100" value="0" class="slider">
-                <span id="swingReadout">0%</span>
-            </div>
-            
-            <div class="transport-controls">
-                <button class="btn btn-sm btn-secondary" id="saveSongBtn" title="Save Song">💾 Save</button>
-                <button class="btn btn-sm btn-secondary" id="loadSongBtn" title="Load Song">📂 Load</button>
-            </div>
-
-            <div class="transport-info">
-                <span class="beat-display" id="beatDisplay">1.1</span>
-                <span class="time-display" id="timeDisplay">0:00</span>
-            </div>
-        </section>
-
-        <!-- Main Workspace -->
-        <div class="workspace">
-            <!-- Step Sequencer -->
-            <section class="sequencer-panel glass-panel" id="sequencerPanel">
-                <div class="panel-header">
-                    <h2>🥁 Drum Machine</h2>
-                    <div class="panel-actions">
-                        <select id="drumPresetSelect" class="select-sm" title="Load Preset">
-                            <option value="" disabled selected>Load Preset...</option>
-                            <option value="house">House</option>
-                            <option value="hiphop">Hip Hop</option>
-                            <option value="techno">Techno</option>
-                        </select>
-                        <select id="patternSelect" class="select-sm">
-                            <option value="0">Pattern 1</option>
-                            <option value="1">Pattern 2</option>
-                            <option value="2">Pattern 3</option>
-                            <option value="3">Pattern 4</option>
-                        </select>
-                        <button class="btn btn-sm" id="undoBtn" title="Undo (Ctrl+Z)">↩️</button>
-                        <button class="btn btn-sm" id="redoBtn" title="Redo (Ctrl+Y)">↪️</button>
-                        <button class="btn btn-sm" id="rotateBtn" title="Rotate Pattern">🔄</button>
-                        <button class="btn btn-sm" id="clearPattern" title="Clear Pattern">🗑️</button>
-                        <button class="btn btn-sm" id="randomPattern" title="Random Pattern">🎲</button>
-                    </div>
-                </div>
-                <div class="sequencer-grid" id="sequencerGrid">
-                    <!-- Generated by JS -->
-                </div>
-            </section>
-
-            <!-- Piano + Synth -->
-            <section class="synth-panel glass-panel" id="synthPanel">
-                <div class="panel-header">
-                    <h2>🎹 Synthesizer</h2>
-                    <div class="panel-actions">
-                        <select id="synthPresetSelect" class="select-sm" title="Load Synth Patch">
-                            <option value="" disabled selected>Preset...</option>
-                            <option value="default">Default</option>
-                            <option value="fatbass">Fat Bass</option>
-                            <option value="leady">Lead</option>
-                            <option value="pad">Pad</option>
-                            <option value="pluck">Pluck</option>
-                        </select>
-                        <select id="octaveSelect" class="select-sm">
-                            <option value="2">Octave 2</option>
-                            <option value="3">Octave 3</option>
-                            <option value="4" selected>Octave 4</option>
-                            <option value="5">Octave 5</option>
-                            <option value="6">Octave 6</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="synth-controls">
-                    <div class="control-group">
-                        <label>Waveform</label>
-                        <div class="wave-select" id="waveSelect">
-                            <button class="wave-btn active" data-wave="sine" title="Sine">∿</button>
-                            <button class="wave-btn" data-wave="square" title="Square">⊓</button>
-                            <button class="wave-btn" data-wave="sawtooth" title="Saw">⩘</button>
-                            <button class="wave-btn" data-wave="triangle" title="Triangle">△</button>
-                        </div>
-                    </div>
-                    <div class="knob-row">
-                        <div class="knob-group">
-                            <label>Attack</label>
-                            <input type="range" id="attackKnob" min="0" max="2000" value="10" class="knob-slider">
-                            <span class="knob-val" id="attackVal">10ms</span>
-                        </div>
-                        <div class="knob-group">
-                            <label>Decay</label>
-                            <input type="range" id="decayKnob" min="0" max="2000" value="200" class="knob-slider">
-                            <span class="knob-val" id="decayVal">200ms</span>
-                        </div>
-                        <div class="knob-group">
-                            <label>Sustain</label>
-                            <input type="range" id="sustainKnob" min="0" max="100" value="60" class="knob-slider">
-                            <span class="knob-val" id="sustainVal">60%</span>
-                        </div>
-                        <div class="knob-group">
-                            <label>Release</label>
-                            <input type="range" id="releaseKnob" min="0" max="3000" value="300" class="knob-slider">
-                            <span class="knob-val" id="releaseVal">300ms</span>
-                        </div>
-                    </div>
-                    <div class="knob-row">
-                        <div class="knob-group">
-                            <label>Filter</label>
-                            <input type="range" id="filterKnob" min="100" max="10000" value="5000" class="knob-slider">
-                            <span class="knob-val" id="filterVal">5kHz</span>
-                        </div>
-                        <div class="knob-group">
-                            <label>Resonance</label>
-                            <input type="range" id="resonanceKnob" min="0" max="30" value="1" class="knob-slider">
-                            <span class="knob-val" id="resonanceVal">1</span>
-                        </div>
-                        <div class="knob-group">
-                            <label>Detune</label>
-                            <input type="range" id="detuneKnob" min="-100" max="100" value="0" class="knob-slider">
-                            <span class="knob-val" id="detuneVal">0¢</span>
-                        </div>
-                        <div class="knob-group">
-                            <label>Volume</label>
-                            <input type="range" id="synthVolume" min="0" max="100" value="70" class="knob-slider">
-                            <span class="knob-val" id="synthVolVal">70%</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="piano-container" id="pianoContainer">
-                    <div class="piano-keyboard" id="pianoKeyboard">
-                        <!-- Generated by JS -->
-                    </div>
-                </div>
-            </section>
-
-            <!-- Effects Rack -->
-            <section class="effects-panel glass-panel" id="effectsPanel">
-                <div class="panel-header">
-                    <h2>🎛️ Effects</h2>
-                    <button class="btn btn-sm btn-secondary" id="openSoundboardBtn">Soundboard Mode</button>
-                    <button class="btn btn-sm btn-secondary" id="openSoundboardBtn">Soundboard Mode</button>
-                </div>
-                <div class="effects-rack">
-                    <div class="effect-unit">
-                        <div class="effect-header">
-                            <span>Reverb</span>
-                            <label class="toggle-switch"><input type="checkbox" id="reverbToggle"><span class="toggle-slider"></span></label>
-                        </div>
-                        <div class="effect-controls">
-                            <div class="knob-group-sm">
-                                <label>Decay</label>
-                                <input type="range" id="reverbDecay" min="1" max="80" value="20" class="knob-slider">
-                            </div>
-                            <div class="knob-group-sm">
-                                <label>Mix</label>
-                                <input type="range" id="reverbMix" min="0" max="100" value="30" class="knob-slider">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="effect-unit">
-                        <div class="effect-header">
-                            <span>Delay</span>
-                            <label class="toggle-switch"><input type="checkbox" id="delayToggle"><span class="toggle-slider"></span></label>
-                        </div>
-                        <div class="effect-controls">
-                            <div class="knob-group-sm">
-                                <label>Time</label>
-                                <input type="range" id="delayTime" min="50" max="1000" value="300" class="knob-slider">
-                            </div>
-                            <div class="knob-group-sm">
-                                <label>Feedback</label>
-                                <input type="range" id="delayFeedback" min="0" max="90" value="40" class="knob-slider">
-                            </div>
-                            <div class="knob-group-sm">
-                                <label>Mix</label>
-                                <input type="range" id="delayMix" min="0" max="100" value="25" class="knob-slider">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="effect-unit">
-                        <div class="effect-header">
-                            <span>Distortion</span>
-                            <label class="toggle-switch"><input type="checkbox" id="distortionToggle"><span class="toggle-slider"></span></label>
-                        </div>
-                        <div class="effect-controls">
-                            <div class="knob-group-sm">
-                                <label>Drive</label>
-                                <input type="range" id="distortionDrive" min="0" max="100" value="20" class="knob-slider">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="effect-unit">
-                        <div class="effect-header">
-                            <span>Compressor</span>
-                            <label class="toggle-switch"><input type="checkbox" id="compressorToggle" checked><span class="toggle-slider"></span></label>
-                        </div>
-                        <div class="effect-controls">
-                            <div class="knob-group-sm">
-                                <label>Thresh</label>
-                                <input type="range" id="compThreshold" min="-60" max="0" value="-24" class="knob-slider">
-                            </div>
-                            <div class="knob-group-sm">
-                                <label>Ratio</label>
-                                <input type="range" id="compRatio" min="1" max="20" value="4" class="knob-slider">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            
-            <section class="soundboard-panel glass-panel" id="soundboardPanel" style="display:none">
-                <div class="panel-header">
-                    <h2>🎛️ Soundboard</h2>
-                    <button class="btn btn-sm btn-secondary" id="closeSoundboardBtn">Back to Effects</button>
-                </div>
-                <div class="pad-grid">
-                    <button class="drum-pad" data-drum="kick">Kick (Q)</button>
-                    <button class="drum-pad" data-drum="snare">Snare (W)</button>
-                    <button class="drum-pad" data-drum="hihat">Hi-Hat (E)</button>
-                    <button class="drum-pad" data-drum="openhat">Open Hat (R)</button>
-                    
-                    <button class="drum-pad" data-drum="clap">Clap (T)</button>
-                    <button class="drum-pad" data-drum="tom">Tom (Y)</button>
-                    <button class="drum-pad" data-drum="ride">Ride (U)</button>
-                    <button class="drum-pad" data-drum="crash">Crash (I)</button>
-                </div>
-            </section>
-
-            <!-- Visualizer -->
-            <section class="visualizer-panel glass-panel">
-                <div class="panel-header">
-                    <h2>📊 Visualizer</h2>
-                    <div class="panel-actions">
-                        <select id="vizMode" class="select-sm">
-                            <option value="waveform">Waveform</option>
-                            <option value="frequency">Spectrum</option>
-                            <option value="circular">Circular</option>
-                        </select>
-                    </div>
-                </div>
-                <canvas id="visualizer" width="800" height="200"></canvas>
-            </section>
-        </div>
-    </main>
-
-    <!-- Keyboard Shortcuts Modal -->
-    <div class="modal-overlay" id="shortcutsModal" style="display:none">
-        <div class="modal glass-panel">
-            <h3>⌨️ Keyboard Shortcuts</h3>
-            <div class="shortcut-grid">
-                <div><kbd>Space</kbd> Play / Pause</div>
-                <div><kbd>Esc</kbd> Stop</div>
-                <div><kbd>A-L</kbd> Piano keys (white)</div>
-                <div><kbd>W,E,T,Y,U</kbd> Piano keys (black)</div>
-                <div><kbd>Z / X</kbd> Octave down / up</div>
-                <div><kbd>R</kbd> Toggle recording</div>
-                <div><kbd>?</kbd> This help</div>
-            </div>
-            <button class="btn btn-primary" onclick="document.getElementById('shortcutsModal').style.display='none'">Close</button>
-        </div>
+  <main class="daw-wrap">
+    <!-- Transport Bar -->
+    <div class="transport-bar">
+      <div class="t-group">
+        <button class="btn btn-primary" id="playBtn"><i data-lucide="play"></i> Play</button>
+        <button class="btn" id="stopBtn"><i data-lucide="square"></i> Stop</button>
+        <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">BPM</span>
+        <input type="range" id="bpmSlider" min="60" max="200" value="120" style="width:90px;">
+        <span class="mono" id="bpmVal" style="font-size:0.8rem;min-width:30px;">120</span>
+        <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">SWING</span>
+        <input type="range" id="swingSlider" min="0" max="50" value="0" style="width:80px;">
+        <span class="mono" id="swingVal" style="font-size:0.8rem;min-width:34px;">0%</span>
+      </div>
+      <div class="t-group">
+        <span class="mono" style="font-size:0.72rem;color:var(--text-muted);">CHAIN:</span>
+        <div class="chain-bar" id="chainBar"></div>
+        <button class="btn btn-sm" id="addChainBtn">+ Slot</button>
+      </div>
     </div>
 
-    <footer class="footer">
-        <div class="container footer-inner">
-            <div class="footer-brand"><span>🎵 Music Maker</span><p>Part of the <a href="https://quickutils.top">QuickUtils</a> network.</p></div>
-            <div class="footer-links-grid">
-                <div><h4>QuickUtils Network</h4>
-                    <a href="https://quickutils.top">Home</a>
-                    <a href="https://tools.quickutils.top">Tools</a>
-                    <a href="https://dailyfacts.quickutils.top">Daily Facts</a>
-                    <a href="https://typing.quickutils.top">Typing Test</a>
-                    <a href="https://focus.quickutils.top">Pomodoro</a>
-                </div>
-                <div><h4>Legal</h4>
-                    <a href="https://quickutils.top/privacy.html">Privacy</a>
-                    <a href="https://quickutils.top/terms.html">Terms</a>
-                    <a href="https://ko-fi.com/dayatin" target="_blank">☕ Support Us</a>
-                </div>
-            </div>
-            <p class="copyright">© 2026 QuickUtils. All rights reserved.</p>
+    <!-- Full-width 16-Step Drum Machine -->
+    <section class="card">
+      <div class="card-head">
+        <h2><i data-lucide="grid"></i> 16-Step Drum Sequencer (Right-click step for velocity)</h2>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+          <select id="patternSelect"><option value="0">Pattern 1 (P1)</option><option value="1">Pattern 2 (P2)</option><option value="2">Pattern 3 (P3)</option><option value="3">Pattern 4 (P4)</option></select>
+          <button class="btn btn-sm" id="clearPatBtn"><i data-lucide="trash-2"></i> Clear</button>
         </div>
-    </footer>
+      </div>
+      <div class="seq-scroll"><div class="seq-grid" id="drumGrid"></div></div>
+    </section>
 
-    <script type="module" src="script.js"></script>
-    <script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
-    <script>kofiWidgetOverlay.draw('dayatin',{'type':'floating-chat','floating-chat.donateButton.text':'Support Us','floating-chat.donateButton.background-color':'#ff5e5b','floating-chat.donateButton.text-color':'#fff'});</script>
+    <!-- Synthesizer + Live Analyser Visualizer -->
+    <section class="card">
+      <div class="synth-grid">
+        <div>
+          <div class="card-head">
+            <h2><i data-lucide="sliders"></i> Synthesizer &amp; Keyboard (A–K / W–U)</h2>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <select id="waveSelect"><option value="sawtooth">Sawtooth</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="sine">Sine</option></select>
+              <select id="scaleSelect">
+                <option value="chromatic">Chromatic</option>
+                <option value="cminor" selected>C Minor</option>
+                <option value="cmajor">C Major</option>
+                <option value="pentatonic">C Pentatonic</option>
+                <option value="dorian">C Dorian</option>
+              </select>
+            </div>
+          </div>
+          <div class="piano-keys" id="pianoKeys"></div>
+        </div>
+        <div class="viz-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:0.4rem 0.6rem;border-bottom:1px solid var(--border);">
+            <span class="mono" style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Live Analyser (fftSize 256)</span>
+            <div style="display:flex;gap:3px;">
+              <button class="btn btn-sm active" id="vizWaveBtn" style="padding:2px 6px;font-size:0.66rem;">Wave</button>
+              <button class="btn btn-sm" id="vizSpecBtn" style="padding:2px 6px;font-size:0.66rem;">Spec</button>
+            </div>
+          </div>
+          <canvas id="vizCanvas" width="420" height="145"></canvas>
+        </div>
+      </div>
+    </section>
 
+    <!-- Collapsible 16-Step Melody Piano Roll -->
+    <section class="card">
+      <div class="card-head" style="margin-bottom:0;">
+        <h2><i data-lucide="music-2"></i> 16-Step Melody Piano Roll</h2>
+        <button class="btn btn-sm" id="toggleRollBtn">Toggle Roll</button>
+      </div>
+      <div id="rollWrap" class="seq-scroll" style="margin-top:0.75rem;"><div class="seq-grid" id="melodyGrid"></div></div>
+    </section>
+  </main>
 
-  <!-- Substantive Educational Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.75));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.45rem;margin-bottom:0.85rem;color:var(--text,#e8e8ef);">Browser Beat Making, Step Sequencing & Web Audio Synthesis</h2>
-    <p style="margin-bottom:1.25rem;">Modern browsers include a full low-latency audio synthesis engine via the Web Audio API. With a 16-step drum sequencer, playable synth keyboard, and tempo controls, you can sketch musical grooves, chord progressions, and sound design ideas anywhere without installing a desktop DAW.</p>
-    <h3 style="font-size:1.1rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">How to Get the Best Results</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.5rem;">
-          <li style="margin-bottom:0.5rem;">Set your target BPM (90–100 BPM for hip-hop/lo-fi, 120–128 BPM for house/electronic, 140+ BPM for trap or drum-and-bass).</li>
-          <li style="margin-bottom:0.5rem;">Program a foundational drum pattern: place kicks on beats 1 and 3 (steps 1 and 9), snares on 2 and 4 (steps 5 and 13), and hi-hats on eighth notes.</li>
-          <li style="margin-bottom:0.5rem;">Layer melodies or basslines using the virtual keyboard or synth waveform selectors (sine, triangle, sawtooth, square).</li>
-          <li style="margin-bottom:0.5rem;">Experiment with filter cutoff, envelope release, and mute/solo toggles to arrange dynamic sections.</li>
-    </ul>
-    <h3 style="font-size:1.1rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Why do I need to click a button before audio plays?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Web browsers enforce an autoplay policy that requires a user gesture before unlocking the Web Audio AudioContext.</p>
-        </details>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Can I play notes using my computer keyboard?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Yes. Most synth controls respond directly to mouse clicks and keyboard input for fast sketching.</p>
-        </details>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this require plugins or Flash?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">No. All oscillators, drum synthesis, and timing run natively using standard HTML5 Web Audio APIs.</p>
-        </details>
-    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border,rgba(255,255,255,0.1));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
-
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils Music Maker. Lookahead Web Audio API, Web MIDI, Offline WAV &amp; SMF MIDI Export.</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
-
-<!-- redeploy retry -->

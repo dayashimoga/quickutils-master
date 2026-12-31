@@ -1,429 +1,302 @@
-/* Mind Map - Full Implementation */
-'use strict';
-(function(){
-const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-const canvas=$('#mapCanvas'),ctx=canvas.getContext('2d'),nodeLayer=$('#nodeLayer');
-const COLORS=['#6366f1','#ec4899','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#f97316','#14b8a6','#e11d48'];
-let nodes=[],selectedId=null,dragId=null,dragOff={x:0,y:0};
-let zoom=1,panX=0,panY=0,isPanning=false,panStart={x:0,y:0};
-let idCounter=1;
-
-function resize(){canvas.width=canvas.parentElement.clientWidth;canvas.height=canvas.parentElement.clientHeight;draw();}
-window.addEventListener('resize',resize);
-
-function createNode(text,x,y,parentId=null,color=null){
-  const id=idCounter++;
-  nodes.push({id,text,x,y,parentId,color:color||COLORS[id%COLORS.length],collapsed:false});
-  renderNodes();draw();saveState();return id;
+/* Mind Map — Bézier SVG Engine, 3 Deterministic Layouts, Camera & Undo Stack */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+function refreshIcons() { if (typeof window.lucide !== 'undefined') window.lucide.createIcons(); }
+function showToast(msg) {
+  let c = $('#qu-toast-container');
+  if (!c) { c = document.createElement('div'); c.id = 'qu-toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div'); t.className = 'qu-toast'; t.textContent = msg;
+  c.appendChild(t); setTimeout(() => t.remove(), 2000);
 }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
-function getChildren(id){return nodes.filter(n=>n.parentId===id);}
-function getDescendants(id){const ch=getChildren(id);let all=[...ch];ch.forEach(c=>all=all.concat(getDescendants(c.id)));return all;}
-
-function renderNodes(){
-  nodeLayer.innerHTML='';
-  nodes.forEach(n=>{
-    // Skip if parent is collapsed
-    if(n.parentId){
-      let p=nodes.find(x=>x.id===n.parentId);
-      while(p){if(p.collapsed)return;p=p.parentId?nodes.find(x=>x.id===p.parentId):null;}
-    }
-    const div=document.createElement('div');
-    div.className='mind-node'+(n.id===selectedId?' selected':'')+(n.parentId===null?' root':'');
-    div.style.left=(n.x*zoom+panX)+'px';div.style.top=(n.y*zoom+panY)+'px';
-    div.style.background=n.color;div.style.color='#fff';
-    div.textContent=n.text;div.dataset.id=n.id;
-    const children=getChildren(n.id);
-    if(children.length>0){
-      const exp=document.createElement('div');
-      exp.className='node-expand';exp.textContent=n.collapsed?'+':'−';
-      exp.addEventListener('click',e=>{e.stopPropagation();n.collapsed=!n.collapsed;renderNodes();draw();});
-      div.appendChild(exp);
-    }
-    // Add child button
-    const addBtn=document.createElement('div');
-    addBtn.className='node-expand';addBtn.style.right='-8px';addBtn.style.top=children.length>0?'calc(50% + 14px)':'50%';
-    if(children.length===0){addBtn.style.top='50%';}else{addBtn.style.bottom='-8px';addBtn.style.top='auto';addBtn.style.right='50%';addBtn.style.transform='translateX(50%)';}
-    addBtn.textContent='+';addBtn.style.background='#10b981';
-    addBtn.addEventListener('click',e=>{e.stopPropagation();
-      const angle=Math.random()*Math.PI*0.5-Math.PI*0.25;
-      createNode('New Idea',n.x+180*Math.cos(angle),n.y+100+Math.random()*50,n.id);
-    });
-    // Only show on hover via CSS already handled
-
-    div.addEventListener('mousedown',e=>{
-      if(e.target.classList.contains('node-expand'))return;
-      e.stopPropagation();selectNode(n.id);
-      dragId=n.id;dragOff={x:e.clientX-n.x*zoom-panX,y:e.clientY-n.y*zoom-panY};
-    });
-    div.addEventListener('dblclick',e=>{e.stopPropagation();editNode(n.id);});
-    nodeLayer.appendChild(div);
-  });
-}
-
-function draw(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  ctx.save();
-  // Draw connections
-  nodes.forEach(n=>{
-    if(!n.parentId)return;
-    const parent=nodes.find(x=>x.id===n.parentId);
-    if(!parent)return;
-    // Check if parent chain has collapsed
-    let p=parent;let hidden=false;
-    while(p){if(p.collapsed){hidden=true;break;}p=p.parentId?nodes.find(x=>x.id===p.parentId):null;}
-    if(hidden)return;
-    const x1=parent.x*zoom+panX+40,y1=parent.y*zoom+panY+16;
-    const x2=n.x*zoom+panX+40,y2=n.y*zoom+panY+16;
-    ctx.beginPath();
-    ctx.moveTo(x1,y1);
-    const cpx=(x1+x2)/2,cpy1=y1,cpy2=y2;
-    ctx.bezierCurveTo(cpx,cpy1,cpx,cpy2,x2,y2);
-    ctx.strokeStyle=n.color+'80';ctx.lineWidth=2*zoom;ctx.stroke();
-  });
-  ctx.restore();
-}
-
-function selectNode(id){
-  selectedId=id;renderNodes();
-  const n=nodes.find(x=>x.id===id);
-  if(n){
-    $('#nodeText').value=n.text;
-    renderColorPicker(n.color);
-    $('#nodeEditor').style.display='block';
-  }
-}
-
-function editNode(id){
-  const n=nodes.find(x=>x.id===id);if(!n)return;
-  const text=prompt('Edit node text:',n.text);
-  if(text!==null){n.text=text;renderNodes();draw();saveState();}
-}
-
-function renderColorPicker(activeColor){
-  $('#colorPicker').innerHTML=COLORS.map(c=>`<div class="color-swatch${c===activeColor?' active':''}" style="background:${c}" data-color="${c}"></div>`).join('');
-  $$('.color-swatch').forEach(s=>s.addEventListener('click',()=>{
-    $$('.color-swatch').forEach(x=>x.classList.remove('active'));
-    s.classList.add('active');
-  }));
-}
-
-$('#applyNodeBtn').addEventListener('click',()=>{
-  if(selectedId===null)return;
-  const n=nodes.find(x=>x.id===selectedId);if(!n)return;
-  n.text=$('#nodeText').value||'Node';
-  const activeSwatch=$('.color-swatch.active');
-  if(activeSwatch)n.color=activeSwatch.dataset.color;
-  renderNodes();draw();saveState();
-});
-
-// Canvas interactions
-const container=$('#mapContainer');
-container.addEventListener('mousedown',e=>{
-  if(e.target===canvas){isPanning=true;panStart={x:e.clientX-panX,y:e.clientY-panY};canvas.style.cursor='grabbing';}
-});
-
-window.addEventListener('mousemove',e=>{
-  if(dragId!==null){
-    const n=nodes.find(x=>x.id===dragId);if(!n)return;
-    n.x=(e.clientX-dragOff.x-panX)/zoom;n.y=(e.clientY-dragOff.y-panY)/zoom;
-    renderNodes();draw();
-  }
-  if(isPanning){panX=e.clientX-panStart.x;panY=e.clientY-panStart.y;renderNodes();draw();}
-});
-
-window.addEventListener('mouseup',()=>{
-  if(dragId!==null){saveState();}
-  dragId=null;isPanning=false;canvas.style.cursor='default';
-});
-
-container.addEventListener('wheel',e=>{
-  e.preventDefault();
-  const delta=e.deltaY>0?0.9:1.1;
-  zoom=Math.max(0.3,Math.min(3,zoom*delta));
-  $('#zoomLevel').textContent=Math.round(zoom*100)+'%';
-  renderNodes();draw();
-});
-
-container.addEventListener('dblclick',e=>{
-  if(e.target===canvas){
-    const x=(e.clientX-panX)/zoom,y=(e.clientY-panY)/zoom;
-    createNode('New Idea',x-40,y-16);
-  }
-});
-
-// Buttons
-$('#addNodeBtn').addEventListener('click',()=>{
-  const parentId=selectedId;
-  const parent=parentId?nodes.find(n=>n.id===parentId):null;
-  const x=parent?parent.x+180:canvas.width/2/zoom-40;
-  const y=parent?parent.y+80:canvas.height/2/zoom-16;
-  createNode('New Idea',x,y,parentId);
-});
-
-$('#deleteNodeBtn').addEventListener('click',()=>{
-  if(selectedId===null)return;
-  const desc=getDescendants(selectedId);
-  const toRemove=new Set([selectedId,...desc.map(d=>d.id)]);
-  nodes=nodes.filter(n=>!toRemove.has(n.id));
-  selectedId=null;$('#nodeEditor').style.display='none';
-  renderNodes();draw();saveState();
-});
-
-$('#zoomInBtn').addEventListener('click',()=>{zoom=Math.min(3,zoom*1.2);$('#zoomLevel').textContent=Math.round(zoom*100)+'%';renderNodes();draw();});
-$('#zoomOutBtn').addEventListener('click',()=>{zoom=Math.max(0.3,zoom/1.2);$('#zoomLevel').textContent=Math.round(zoom*100)+'%';renderNodes();draw();});
-$('#fitBtn').addEventListener('click',()=>{
-  if(!nodes.length)return;
-  const xs=nodes.map(n=>n.x),ys=nodes.map(n=>n.y);
-  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
-  const w=maxX-minX+200,h=maxY-minY+200;
-  zoom=Math.min(canvas.width/w,canvas.height/h,2);
-  panX=canvas.width/2-((minX+maxX)/2)*zoom;panY=canvas.height/2-((minY+maxY)/2)*zoom;
-  $('#zoomLevel').textContent=Math.round(zoom*100)+'%';renderNodes();draw();
-});
-
-$('#clearBtn').addEventListener('click',()=>{
-  if(!confirm('Clear all nodes?'))return;
-  nodes=[];selectedId=null;$('#nodeEditor').style.display='none';renderNodes();draw();saveState();
-});
-
-// Export
-$('#exportPngBtn').addEventListener('click',()=>{
-  const tmpCanvas=document.createElement('canvas');tmpCanvas.width=canvas.width;tmpCanvas.height=canvas.height;
-  const tmpCtx=tmpCanvas.getContext('2d');
-  tmpCtx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg-base')||'#111';
-  tmpCtx.fillRect(0,0,tmpCanvas.width,tmpCanvas.height);
-  tmpCtx.drawImage(canvas,0,0);
-  // Draw node text on canvas
-  nodes.forEach(n=>{
-    const x=n.x*zoom+panX,y=n.y*zoom+panY;
-    tmpCtx.fillStyle=n.color;tmpCtx.beginPath();
-    tmpCtx.roundRect(x,y,Math.max(80,n.text.length*9),32,12);tmpCtx.fill();
-    tmpCtx.fillStyle='#fff';tmpCtx.font='bold 13px sans-serif';tmpCtx.textAlign='center';
-    tmpCtx.fillText(n.text,x+Math.max(40,n.text.length*4.5),y+20);
-  });
-  const a=document.createElement('a');a.href=tmpCanvas.toDataURL('image/png');a.download='mindmap.png';a.click();
-});
-
-$('#exportJsonBtn').addEventListener('click',()=>{
-  const blob=new Blob([JSON.stringify({nodes,zoom,panX,panY},null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mindmap.json';a.click();
-});
-
-$('#importJsonBtn').addEventListener('click',()=>$('#importFile').click());
-$('#importFile').addEventListener('change',e=>{
-  const file=e.target.files[0];if(!file)return;
-  const reader=new FileReader();
-  reader.onload=ev=>{
-    try{const d=JSON.parse(ev.target.result);nodes=d.nodes||[];
-      idCounter=Math.max(...nodes.map(n=>n.id),0)+1;
-      if(d.zoom)zoom=d.zoom;if(d.panX!=null)panX=d.panX;if(d.panY!=null)panY=d.panY;
-      renderNodes();draw();saveState();
-      if(typeof QU!=='undefined')QU.showToast('Mind map imported!','success');
-    }catch{if(typeof QU!=='undefined')QU.showToast('Invalid JSON file','error');}
-  };reader.readAsText(file);
-});
-
-// Keyboard shortcuts
-document.addEventListener('keydown',e=>{
-  if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
-  if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();$('#deleteNodeBtn').click();}
-  if(e.key==='Tab'){e.preventDefault();$('#addNodeBtn').click();}
-  if(e.key==='Escape'){selectedId=null;$('#nodeEditor').style.display='none';renderNodes();}
-  if(e.ctrlKey&&e.key==='z'){e.preventDefault();undo();}
-  if(e.ctrlKey&&e.key==='y'){e.preventDefault();redo();}
-  if(e.ctrlKey&&e.key==='a'){e.preventDefault();autoLayout();}
-  if(e.ctrlKey&&e.key==='e'){e.preventDefault();exportSVG();}
-});
-
-// ─── Undo/Redo ───
-let undoStack = [], redoStack = [];
-function pushUndo() {
-  undoStack.push(JSON.stringify(nodes));
-  if (undoStack.length > 50) undoStack.shift();
-  redoStack = [];
-}
-function undo() {
-  if (!undoStack.length) return;
-  redoStack.push(JSON.stringify(nodes));
-  nodes = JSON.parse(undoStack.pop());
-  idCounter = Math.max(...nodes.map(n=>n.id), 0) + 1;
-  renderNodes(); draw();
-}
-function redo() {
-  if (!redoStack.length) return;
-  undoStack.push(JSON.stringify(nodes));
-  nodes = JSON.parse(redoStack.pop());
-  idCounter = Math.max(...nodes.map(n=>n.id), 0) + 1;
-  renderNodes(); draw();
-}
-
-function saveState(){pushUndo();localStorage.setItem('qu_mindmap_v1',JSON.stringify({nodes,idCounter}));}
-function loadState(){
-  try{const d=JSON.parse(localStorage.getItem('qu_mindmap_v1'));
-    if(d&&d.nodes){nodes=d.nodes;idCounter=d.idCounter||1;return true;}
-  }catch{}return false;
-}
-
-// ─── Auto Layout (Tree Algorithm) ───
-function autoLayout() {
-  if (!nodes.length) return;
-  pushUndo();
-  const roots = nodes.filter(n => !n.parentId);
-  let startY = 100;
-  roots.forEach(root => {
-    const subtreeHeight = layoutSubtree(root, 100, startY, 0);
-    startY += subtreeHeight + 60;
-  });
-  renderNodes(); draw(); saveState();
-  if(typeof QU!=='undefined')QU.showToast('Auto-layout applied!','success');
-}
-
-function layoutSubtree(node, x, y, depth) {
-  node.x = x + depth * 200;
-  node.y = y;
-  const children = getChildren(node.id);
-  if (children.length === 0) return 40;
-  let totalHeight = 0;
-  children.forEach((child, i) => {
-    const childHeight = layoutSubtree(child, x, y + totalHeight, depth + 1);
-    totalHeight += childHeight + 20;
-  });
-  // Center parent vertically relative to children
-  const firstChild = children[0], lastChild = children[children.length - 1];
-  node.y = (firstChild.y + lastChild.y) / 2;
-  return Math.max(40, totalHeight - 20);
-}
-
-// ─── SVG Export ───
-function exportSVG() {
-  const padding = 50;
-  const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y);
-  const minX = Math.min(...xs) - padding, minY = Math.min(...ys) - padding;
-  const maxX = Math.max(...xs) + 200, maxY = Math.max(...ys) + 60;
-  const w = maxX - minX + padding, h = maxY - minY + padding;
-
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${minX} ${minY} ${w} ${h}">`;
-  svg += `<rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="#0a0a0f"/>`;
-
-  // Draw connections
-  nodes.forEach(n => {
-    if (!n.parentId) return;
-    const parent = nodes.find(x => x.id === n.parentId);
-    if (!parent) return;
-    const x1 = parent.x + 40, y1 = parent.y + 16;
-    const x2 = n.x + 40, y2 = n.y + 16;
-    const cpx = (x1 + x2) / 2;
-    svg += `<path d="M${x1},${y1} C${cpx},${y1} ${cpx},${y2} ${x2},${y2}" fill="none" stroke="${n.color}80" stroke-width="2"/>`;
-  });
-
-  // Draw nodes
-  nodes.forEach(n => {
-    const nw = Math.max(80, n.text.length * 9);
-    svg += `<rect x="${n.x}" y="${n.y}" width="${nw}" height="32" rx="12" fill="${n.color}"/>`;
-    svg += `<text x="${n.x + nw/2}" y="${n.y + 20}" fill="#fff" font-family="Inter,sans-serif" font-size="13" font-weight="bold" text-anchor="middle">${n.text}</text>`;
-  });
-
-  svg += '</svg>';
-  const blob = new Blob([svg], { type: 'image/svg+xml' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'mindmap.svg';
-  a.click();
-  if(typeof QU!=='undefined')QU.showToast('SVG exported!','success');
-}
-
-// ─── Templates ───
-const TEMPLATES = {
-  project: {
-    name: '📋 Project Planning',
-    nodes: [
-      {text:'Project Name',x:400,y:250,parentId:null},
-      {text:'Goals',x:650,y:100,parentId:1},
-      {text:'Timeline',x:650,y:200,parentId:1},
-      {text:'Resources',x:650,y:300,parentId:1},
-      {text:'Risks',x:650,y:400,parentId:1},
-      {text:'Deliverables',x:150,y:150,parentId:1},
-      {text:'Stakeholders',x:150,y:350,parentId:1}
-    ]
-  },
-  swot: {
-    name: '📊 SWOT Analysis',
-    nodes: [
-      {text:'SWOT Analysis',x:400,y:250,parentId:null},
-      {text:'Strengths',x:650,y:100,parentId:1},
-      {text:'Weaknesses',x:650,y:250,parentId:1},
-      {text:'Opportunities',x:150,y:100,parentId:1},
-      {text:'Threats',x:150,y:250,parentId:1}
-    ]
-  },
-  brainstorm: {
-    name: '💡 Brainstorm',
-    nodes: [
-      {text:'Topic',x:400,y:250,parentId:null},
-      {text:'Idea 1',x:600,y:100,parentId:1},
-      {text:'Idea 2',x:650,y:250,parentId:1},
-      {text:'Idea 3',x:600,y:400,parentId:1},
-      {text:'Idea 4',x:200,y:100,parentId:1},
-      {text:'Idea 5',x:150,y:250,parentId:1},
-      {text:'Idea 6',x:200,y:400,parentId:1}
-    ]
-  },
-  meeting: {
-    name: '📝 Meeting Notes',
-    nodes: [
-      {text:'Meeting',x:400,y:250,parentId:null},
-      {text:'Agenda',x:650,y:100,parentId:1},
-      {text:'Action Items',x:650,y:250,parentId:1},
-      {text:'Decisions',x:650,y:400,parentId:1},
-      {text:'Attendees',x:150,y:200,parentId:1},
-      {text:'Follow-ups',x:150,y:350,parentId:1}
-    ]
-  },
-  learning: {
-    name: '🎓 Learning Path',
-    nodes: [
-      {text:'Subject',x:100,y:250,parentId:null},
-      {text:'Basics',x:300,y:100,parentId:1},
-      {text:'Intermediate',x:300,y:250,parentId:1},
-      {text:'Advanced',x:300,y:400,parentId:1},
-      {text:'Sub-topic 1',x:520,y:60,parentId:2},
-      {text:'Sub-topic 2',x:520,y:140,parentId:2},
-      {text:'Sub-topic 3',x:520,y:210,parentId:3},
-      {text:'Sub-topic 4',x:520,y:290,parentId:3}
-    ]
-  }
+const DEFAULT_TREE = {
+  id: 'n1', label: 'Central Idea', color: '#8b5cf6', notes: 'Press Tab to add a child node!', collapsed: false,
+  children: [
+    { id: 'n2', label: 'Research', color: '#10b981', notes: '', collapsed: false, children: [
+      { id: 'n5', label: 'User Interviews', color: '#10b981', notes: '', collapsed: false, children: [] }
+    ]},
+    { id: 'n3', label: 'Design', color: '#f59e0b', notes: '', collapsed: false, children: [] },
+    { id: 'n4', label: 'Launch', color: '#38bdf8', notes: '', collapsed: false, children: [] }
+  ]
 };
 
-function loadTemplate(key) {
-  const t = TEMPLATES[key];
-  if (!t) return;
-  if (nodes.length && !confirm('Load template? This will replace your current map.')) return;
-  pushUndo();
-  nodes = [];
-  idCounter = 1;
-  t.nodes.forEach(n => {
-    createNode(n.text, n.x, n.y, n.parentId);
+let tree = structuredClone(DEFAULT_TREE);
+let layoutMode = 'radial';
+let selectedId = 'n1';
+let focusMode = false;
+let cam = { scale: 1, tx: 0, ty: 0 };
+let seq = 10;
+let undoStack = [], redoStack = [];
+let positions = new Map();
+
+function pushUndo() { undoStack.push(JSON.stringify(tree)); if (undoStack.length > 50) undoStack.shift(); redoStack = []; }
+function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify(tree)); tree = JSON.parse(undoStack.pop()); render(); }
+function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify(tree)); tree = JSON.parse(redoStack.pop()); render(); }
+
+function findNode(root, id, parent = null) {
+  if (root.id === id) return { node: root, parent };
+  for (const ch of root.children || []) {
+    const res = findNode(ch, id, root);
+    if (res) return res;
+  }
+  return null;
+}
+function countDesc(node) { return (node.children || []).reduce((s, c) => s + 1 + countDesc(c), 0); }
+
+function getFocusSet(root, targetId) {
+  const keep = new Set();
+  function walk(n, path) {
+    if (n.id === targetId) {
+      path.forEach((p) => keep.add(p));
+      const addSub = (x) => { keep.add(x.id); (x.children || []).forEach(addSub); };
+      addSub(n);
+    }
+    (n.children || []).forEach((c) => walk(c, [...path, n.id]));
+  }
+  walk(root, []);
+  return keep;
+}
+
+function computeLayout() {
+  positions.clear();
+  const dx = 210, dy = 68;
+  function placeSubtree(node, x, yStart, dir) {
+    const visibleChildren = node.collapsed ? [] : (node.children || []);
+    if (!visibleChildren.length) { positions.set(node.id, { x, y: yStart, dir }); return yStart + dy; }
+    let curY = yStart;
+    const ys = [];
+    for (const ch of visibleChildren) {
+      const nextY = placeSubtree(ch, x + dir * dx, curY, dir);
+      ys.push(positions.get(ch.id).y);
+      curY = nextY;
+    }
+    const midY = (ys[0] + ys[ys.length - 1]) / 2;
+    positions.set(node.id, { x, y: midY, dir });
+    return curY;
+  }
+
+  if (layoutMode === 'topdown') {
+    let curX = 0;
+    function placeTD(node, depth) {
+      const vis = node.collapsed ? [] : (node.children || []);
+      if (!vis.length) { const x = curX; curX += 170; positions.set(node.id, { x, y: depth * 110, dir: 1 }); return x; }
+      const xs = vis.map((c) => placeTD(c, depth + 1));
+      const mx = (xs[0] + xs[xs.length - 1]) / 2;
+      positions.set(node.id, { x: mx, y: depth * 110, dir: 1 });
+      return mx;
+    }
+    placeTD(tree, 0);
+  } else if (layoutMode === 'right') {
+    placeSubtree(tree, 0, 0, 1);
+  } else {
+    // Radial balanced left/right
+    const vis = tree.collapsed ? [] : (tree.children || []);
+    const right = vis.filter((_, i) => i % 2 === 0);
+    const left = vis.filter((_, i) => i % 2 === 1);
+    let ry = 0, ly = 0;
+    right.forEach((c) => { ry = placeSubtree(c, dx, ry, 1); });
+    left.forEach((c) => { ly = placeSubtree(c, -dx, ly, -1); });
+    const midR = right.length ? (positions.get(right[0].id).y + positions.get(right[right.length - 1].id).y) / 2 : 0;
+    const midL = left.length ? (positions.get(left[0].id).y + positions.get(left[left.length - 1].id).y) / 2 : 0;
+    positions.set(tree.id, { x: 0, y: (midR + midL) / 2, dir: 0 });
+  }
+}
+
+function render() {
+  computeLayout();
+  const focusKeep = focusMode ? getFocusSet(tree, selectedId) : null;
+  const edges = [], nodes = [];
+
+  function walk(node, parent) {
+    const pos = positions.get(node.id);
+    if (!pos) return;
+    const dim = focusKeep && !focusKeep.has(node.id) ? 0.2 : 1;
+    if (parent) {
+      const pp = positions.get(parent.id);
+      if (layoutMode === 'topdown') {
+        const cy = (pp.y + pos.y) / 2;
+        edges.push(`<path d="M ${pp.x} ${pp.y + 18} C ${pp.x} ${cy}, ${pos.x} ${cy}, ${pos.x} ${pos.y - 18}" fill="none" stroke="${node.color}" stroke-width="2.4" opacity="${dim}"/>`);
+      } else {
+        const cx = (pp.x + pos.x) / 2;
+        edges.push(`<path d="M ${pp.x} ${pp.y} C ${cx} ${pp.y}, ${cx} ${pos.y}, ${pos.x} ${pos.y}" fill="none" stroke="${node.color}" stroke-width="2.4" opacity="${dim}"/>`);
+      }
+    }
+    const sel = node.id === selectedId;
+    const w = Math.max(110, Math.min(200, node.label.length * 8 + 36));
+    const badge = node.collapsed && node.children?.length ? `<g transform="translate(${w / 2 - 4},-18)"><circle r="10" fill="${node.color}"/><text text-anchor="middle" y="3.5" fill="#fff" font-size="9" font-weight="700">+${countDesc(node)}</text></g>` : '';
+    nodes.push(`<g class="mm-node" data-id="${node.id}" transform="translate(${pos.x},${pos.y})" opacity="${dim}" style="cursor:pointer;">
+      <rect x="${-w / 2}" y="-19" width="${w}" height="38" rx="10" fill="#131622" stroke="${sel ? '#fff' : node.color}" stroke-width="${sel ? 2.6 : 1.8}"/>
+      <text text-anchor="middle" y="5" fill="#f8fafc" font-size="13" font-weight="600">${esc(node.label)}</text>${badge}
+    </g>`);
+    if (!node.collapsed) (node.children || []).forEach((c) => walk(c, node));
+  }
+  walk(tree, null);
+
+  $('#mapSvg').innerHTML = `<g transform="translate(${cam.tx},${cam.ty}) scale(${cam.scale})">${edges.join('')}${nodes.join('')}</g>`;
+  const vp = $('#viewport');
+  vp.style.backgroundSize = `${20 * cam.scale}px ${20 * cam.scale}px`;
+  vp.style.backgroundPosition = `${cam.tx}px ${cam.ty}px`;
+  $('#zoomReadout').textContent = `${Math.round(cam.scale * 100)}%`;
+
+  $$('.mm-node').forEach((g) => {
+    g.addEventListener('click', (e) => { e.stopPropagation(); selectedId = g.dataset.id; render(); });
+    g.addEventListener('dblclick', (e) => {
+      e.stopPropagation();
+      const found = findNode(tree, g.dataset.id);
+      if (!found) return;
+      const next = prompt('Edit node label:', found.node.label);
+      if (next != null && next.trim()) { pushUndo(); found.node.label = next.trim(); render(); }
+    });
   });
-  renderNodes(); draw(); saveState();
-  if(typeof QU!=='undefined')QU.showToast(`Template "${t.name}" loaded!`,'success');
+
+  // Inspector sync
+  const selObj = findNode(tree, selectedId)?.node;
+  if (selObj) {
+    $('#nodeLabelInput').value = selObj.label;
+    $('#nodeColorInput').value = selObj.color || '#8b5cf6';
+    $('#nodeNotesInput').value = selObj.notes || '';
+  }
+
+  // Minimap
+  const pts = [...positions.values()];
+  if (pts.length) {
+    const minX = Math.min(...pts.map((p) => p.x)) - 80, maxX = Math.max(...pts.map((p) => p.x)) + 80;
+    const minY = Math.min(...pts.map((p) => p.y)) - 50, maxY = Math.max(...pts.map((p) => p.y)) + 50;
+    $('#minimapSvg').setAttribute('viewBox', `${minX} ${minY} ${Math.max(100, maxX - minX)} ${Math.max(80, maxY - minY)}`);
+    $('#minimapSvg').innerHTML = edges.join('') + pts.map((p) => `<rect x="${p.x - 16}" y="${p.y - 6}" width="32" height="12" rx="3" fill="#8b5cf6"/>`).join('');
+  }
 }
 
-// Expose for HTML buttons
-window.autoLayout = autoLayout;
-window.exportSVG = exportSVG;
-window.loadTemplate = loadTemplate;
-window.undo = undo;
-window.redo = redo;
-
-// Init
-resize();
-if(!loadState()){
-  const rootId=createNode('Central Idea',canvas.width/2/zoom-60,canvas.height/2/zoom-16);
-  createNode('Branch 1',canvas.width/2/zoom+100,canvas.height/2/zoom-80,rootId);
-  createNode('Branch 2',canvas.width/2/zoom+100,canvas.height/2/zoom+50,rootId);
-  createNode('Branch 3',canvas.width/2/zoom-220,canvas.height/2/zoom-80,rootId);
+function fitToScreen() {
+  computeLayout();
+  const vp = $('#viewport').getBoundingClientRect();
+  const pts = [...positions.values()];
+  if (!pts.length) return;
+  const minX = Math.min(...pts.map((p) => p.x)) - 120, maxX = Math.max(...pts.map((p) => p.x)) + 120;
+  const minY = Math.min(...pts.map((p) => p.y)) - 80, maxY = Math.max(...pts.map((p) => p.y)) + 80;
+  cam.scale = Math.max(0.3, Math.min(1.5, Math.min(vp.width / (maxX - minX), vp.height / (maxY - minY))));
+  cam.tx = vp.width / 2 - ((minX + maxX) / 2) * cam.scale;
+  cam.ty = vp.height / 2 - ((minY + maxY) / 2) * cam.scale;
+  render();
 }
-renderNodes();draw();
-if(typeof QU!=='undefined')QU.init({kofi:true,discover:true});
-})();
+
+// Actions
+function addChild() {
+  const f = findNode(tree, selectedId); if (!f) return;
+  pushUndo(); f.node.collapsed = false;
+  const n = { id: `n${seq++}`, label: 'New Idea', color: f.node.color, notes: '', collapsed: false, children: [] };
+  f.node.children.push(n); selectedId = n.id; render();
+}
+function addSibling() {
+  const f = findNode(tree, selectedId); if (!f || !f.parent) return addChild();
+  pushUndo();
+  const n = { id: `n${seq++}`, label: 'Sibling', color: f.parent.color, notes: '', collapsed: false, children: [] };
+  f.parent.children.push(n); selectedId = n.id; render();
+}
+function deleteSelected() {
+  const f = findNode(tree, selectedId); if (!f || !f.parent) return showToast('Cannot delete root node');
+  pushUndo(); f.parent.children = f.parent.children.filter((c) => c.id !== selectedId);
+  selectedId = f.parent.id; render();
+}
+
+// Camera Pan & Zoom
+let isPan = false, panS = { x: 0, y: 0 }, space = false;
+$('#viewport').addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.mm-node')) return;
+  isPan = true; panS = { x: e.clientX - cam.tx, y: e.clientY - cam.ty }; $('#viewport').classList.add('panning');
+});
+window.addEventListener('pointermove', (e) => { if (!isPan) return; cam.tx = e.clientX - panS.x; cam.ty = e.clientY - panS.y; render(); });
+window.addEventListener('pointerup', () => { isPan = false; $('#viewport').classList.remove('panning'); });
+$('#viewport').addEventListener('wheel', (e) => {
+  e.preventDefault();
+  const old = cam.scale;
+  cam.scale = Math.max(0.25, Math.min(2.5, cam.scale * (e.deltaY < 0 ? 1.12 : 0.9)));
+  cam.tx = e.clientX - (e.clientX - cam.tx) * (cam.scale / old);
+  cam.ty = e.clientY - (e.clientY - cam.ty) * (cam.scale / old);
+  render();
+}, { passive: false });
+
+// Exports
+function toMarkdown(node, depth = 0) {
+  return `${'  '.repeat(depth)}- ${node.label}\n` + (node.children || []).map((c) => toMarkdown(c, depth + 1)).join('');
+}
+function toMermaid(node, depth = 1) {
+  return `${'  '.repeat(depth)}${node.label.replace(/[()]/g, '')}\n` + (node.children || []).map((c) => toMermaid(c, depth + 1)).join('');
+}
+function dl(content, name, type) {
+  const u = URL.createObjectURL(new Blob([content], { type })); const a = document.createElement('a');
+  a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+}
+$('#exportSelect').addEventListener('change', (e) => {
+  const v = e.target.value; e.target.value = '';
+  if (v === 'svg') dl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" style="background:#0b0d14">${$('#mapSvg').innerHTML}</svg>`, 'mindmap.svg', 'image/svg+xml');
+  else if (v === 'md') dl(toMarkdown(tree), 'mindmap.md', 'text/markdown');
+  else if (v === 'mermaid') dl(`mindmap\n${toMermaid(tree)}`, 'mindmap.mmd', 'text/plain');
+  else if (v === 'png') {
+    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" style="background:#0b0d14">${$('#mapSvg').innerHTML}</svg>`;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = 1200; c.height = 800;
+      const ctx = c.getContext('2d'); ctx.fillStyle = '#0b0d14'; ctx.fillRect(0, 0, 1200, 800); ctx.drawImage(img, 0, 0);
+      c.toBlob((b) => { const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'mindmap.png'; a.click(); URL.revokeObjectURL(u); }, 'image/png');
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+  }
+  if (v) showToast(`Exported ${v.toUpperCase()}`);
+});
+
+// UI Wiring
+$('#addChildBtn').addEventListener('click', addChild);
+$('#undoBtn').addEventListener('click', undo);
+$('#redoBtn').addEventListener('click', redo);
+$('#delBtn').addEventListener('click', deleteSelected);
+$('#layoutSelect').addEventListener('change', (e) => { layoutMode = e.target.value; fitToScreen(); });
+$('#focusBtn').addEventListener('click', () => { focusMode = !focusMode; $('#focusBtn').classList.toggle('active', focusMode); render(); });
+$('#inspectorBtn').addEventListener('click', () => $('#inspector').classList.toggle('hidden'));
+$('#toggleMapBtn').addEventListener('click', () => $('#minimapBox').classList.toggle('hidden'));
+$('#zoomInBtn').addEventListener('click', () => { cam.scale = Math.min(2.5, cam.scale * 1.15); render(); });
+$('#zoomOutBtn').addEventListener('click', () => { cam.scale = Math.max(0.25, cam.scale * 0.85); render(); });
+$('#fitBtn').addEventListener('click', fitToScreen);
+$('#nodeLabelInput').addEventListener('input', (e) => { const f = findNode(tree, selectedId); if (f) { f.node.label = e.target.value; render(); } });
+$('#nodeColorInput').addEventListener('input', (e) => { const f = findNode(tree, selectedId); if (f) { f.node.color = e.target.value; render(); } });
+$('#nodeNotesInput').addEventListener('input', (e) => { const f = findNode(tree, selectedId); if (f) f.node.notes = e.target.value; });
+$('#toggleCollapseBtn').addEventListener('click', () => { const f = findNode(tree, selectedId); if (f) { pushUndo(); f.node.collapsed = !f.node.collapsed; render(); } });
+$('#shareBtn').addEventListener('click', async () => {
+  history.replaceState(null, '', '#map=' + btoa(JSON.stringify(tree)));
+  try { await navigator.clipboard.writeText(location.href); } catch { /* ignore */ }
+  showToast('Mind map URL copied');
+});
+$('#searchBtn').addEventListener('click', () => { $('#searchPop').classList.remove('hidden'); $('#searchInput').focus(); });
+$('#closeSearchBtn').addEventListener('click', () => $('#searchPop').classList.add('hidden'));
+$('#searchInput').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const q = e.target.value.trim().toLowerCase();
+  if (!q) return;
+  let match = null;
+  const walk = (n) => { if (!match && n.label.toLowerCase().includes(q)) match = n; (n.children || []).forEach(walk); };
+  walk(tree);
+  if (match) {
+    selectedId = match.id; const p = positions.get(match.id);
+    if (p) { const vp = $('#viewport').getBoundingClientRect(); cam.tx = vp.width / 2 - p.x * cam.scale; cam.ty = vp.height / 2 - p.y * cam.scale; }
+    render(); showToast(`Found "${match.label}"`);
+  } else showToast('No matching node');
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); return; }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') { e.preventDefault(); $('#searchPop').classList.remove('hidden'); $('#searchInput').focus(); return; }
+  if (e.key === 'Tab') { e.preventDefault(); addChild(); }
+  else if (e.key === 'Enter') { e.preventDefault(); addSibling(); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
+  else if (e.key === 'F2') { const f = findNode(tree, selectedId); if (f) { const n = prompt('Rename:', f.node.label); if (n) { pushUndo(); f.node.label = n; render(); } } }
+});
+
+if (location.hash.startsWith('#map=')) {
+  try { tree = JSON.parse(atob(location.hash.slice(5))); } catch { /* ignore */ }
+}
+fitToScreen();
+refreshIcons();
+window.addEventListener('load', refreshIcons);

@@ -1,271 +1,131 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Pomodoro Focus Timer — Boost Productivity | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Focus Timer — Pomodoro, Ambient Mixer &amp; PiP | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Pomodoro Focus Timer \u2014 Boost Productivity",
+    "name": "Focus Timer",
     "url": "https://focus.quickutils.top/",
-    "description": "Free online Pomodoro timer with task tracking, ambient sounds, and productivity stats. Designed to help you stay focused and get more done.",
+    "description": "Pomodoro focus timer with clean SVG progress ring, multi-track Web Audio ambient mixer, drag-reorder tasks, fullscreen Zen mode, Picture-in-Picture mini-timer, and CSV session log.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://focus.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, pomodoro, timer, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    <meta property="og:url" content="https://quickutils.top/pomodoro-timer/">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Free online Pomodoro timer with task tracking, ambient sounds, and productivity stats. Designed to help you stay focused and get more done.">
-    
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍅</text></svg>">
-    <meta property="og:title" content="Pomodoro Focus Timer">
-    <meta property="og:description" content="Boost productivity with this elegant Pomodoro timer.">
-    <meta property="og:type" content="website">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5193703345853377" crossorigin="anonymous"></script>
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QPDP38ZCCV"></script>
-    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-QPDP38ZCCV');</script>
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://focus.quickutils.top/">
+  <meta name="description" content="Stay focused with a crisp Pomodoro timer, multi-track ambient sound mixer (Rain, Cafe, Fire, Forest, Lo-Fi), Zen mode, PiP mini-timer, and CSV session log.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Focus Timer | QuickUtils">
+  <meta property="og:url" content="https://focus.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-    <div class="bg-blur" id="bgBlur"></div>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="/" class="brand">🍅 <span>FocusTimer</span></a>
-        <div class="nav-links">
-            <a href="#stats">Stats</a>
-            <a href="#tasks">Tasks</a>
-            <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
-            <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-            <a href="https://quickutils.top" target="_blank" rel="noopener">QuickUtils</a>
+  <nav class="qu-navbar">
+    <a href="https://quickutils.top" class="brand"><i data-lucide="timer"></i><span>Focus Timer</span></a>
+    <div class="nav-right">
+      <button class="btn btn-sm" id="pipBtn" title="Floating Mini-Timer"><i data-lucide="picture-in-picture-2"></i> PiP</button>
+      <button class="btn btn-sm" id="zenBtn" title="Fullscreen Zen Mode"><i data-lucide="maximize-2"></i> Zen</button>
+      <button class="btn btn-icon" id="settingsBtn" title="Timer Settings"><i data-lucide="settings"></i></button>
+      <div class="switcher-wrap">
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://dna.quickutils.top"><i data-lucide="dna"></i> Genetic Code Studio</a>
+          <a class="switcher-item" href="https://mindmap.quickutils.top"><i data-lucide="git-fork"></i> Mind Map</a>
+          <a class="switcher-item" href="https://habits.quickutils.top"><i data-lucide="check-square"></i> Habit Tracker</a>
+          <a class="switcher-item" href="https://music.quickutils.top"><i data-lucide="music"></i> Music Maker</a>
         </div>
-        <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">🌙</button>
-    </div></nav>
-
-    <main class="container main-layout">
-        <div class="timer-section">
-            <div class="mode-tabs">
-                <button class="mode-btn active" data-mode="pomodoro">Pomodoro</button>
-                <button class="mode-btn" data-mode="shortBreak">Short Break</button>
-                <button class="mode-btn" data-mode="longBreak">Long Break</button>
-            </div>
-            
-            <div class="timer-display glass-card">
-                <svg class="progress-ring" width="300" height="300">
-                    <circle class="progress-ring-bg" stroke="rgba(255,255,255,0.1)" stroke-width="8" fill="transparent" r="140" cx="150" cy="150"/>
-                    <circle class="progress-ring-circle" id="progressRing" stroke="var(--accent)" stroke-width="8" fill="transparent" r="140" cx="150" cy="150"/>
-                </svg>
-                <div class="time-readout" id="timeDisplay">25:00</div>
-                <div class="current-task-display" id="currentTaskDisplay">Focus on: <span>Select a task</span></div>
-            </div>
-            
-            <div class="timer-controls">
-                <button class="btn btn-primary btn-large" id="startBtn">▶ Start Focus</button>
-                <button class="btn btn-secondary icon-only" id="resetBtn" aria-label="Reset Timer">🔄</button>
-            </div>
-
-            <div class="glass-card ambient-card mt-4">
-                <div class="ambient-header">
-                    <h3>🎧 Ambient Sounds</h3>
-                    <div class="vol-control">
-                        <span>🔈</span>
-                        <input type="range" class="vol-slider" id="masterVol" min="0" max="100" value="50">
-                    </div>
-                </div>
-                <div class="sound-grid">
-                    <button class="sound-btn" data-sound="rain">🌧️ Rain</button>
-                    <button class="sound-btn" data-sound="cafe">☕ Cafe</button>
-                    <button class="sound-btn" data-sound="fire">🔥 Fire</button>
-                    <button class="sound-btn" data-sound="forest">🌲 Forest</button>
-                    <button class="sound-btn" data-sound="lofi" style="grid-column: span 2;">📻 Lo-Fi Beats</button>
-                </div>
-                <!-- Need actual audio sources or synthesize them -->
-                <audio id="audio-rain" src="https://assets.mixkit.co/sfx/preview/mixkit-light-rain-loop-2393.mp3" loop></audio>
-                <audio id="audio-cafe" src="https://assets.mixkit.co/sfx/preview/mixkit-restaurant-crowd-ambience-443.mp3" loop></audio>
-                <audio id="audio-fire" src="https://assets.mixkit.co/sfx/preview/mixkit-camp-fire-burning-loop-238.mp3" loop></audio>
-                <audio id="audio-forest" src="https://assets.mixkit.co/sfx/preview/mixkit-forest-birds-and-insects-170.mp3" loop></audio>
-                <!-- A generic lofi beat loop proxy/placeholder -->
-                <audio id="audio-lofi" src="https://assets.mixkit.co/music/preview/mixkit-chill-bro-894.mp3" loop></audio>
-                <audio id="alarm-sound" src="https://assets.mixkit.co/sfx/preview/mixkit-digital-clock-digital-alarm-buzzer-992.mp3"></audio>
-            </div>
-        </div>
-
-        <div class="side-section" id="tasks">
-            <div class="glass-card task-card">
-                <div class="task-header">
-                    <h3>📋 Tasks</h3>
-                    <span class="pomodoros-total" id="pomodorosTotal">0 / 0</span>
-                </div>
-                <form id="taskForm" class="task-form">
-                    <input type="text" id="taskInput" placeholder="What are you working on?" required autocomplete="off">
-                    <input type="number" id="estPomodoros" min="1" max="10" value="1" title="Est. Pomodoros" class="est-input">
-                    <button type="submit" class="btn btn-primary">+</button>
-                </form>
-                <ul class="task-list" id="taskList"></ul>
-            </div>
-
-            
-            <div class="glass-card stats-card mt-4" id="stats">
-                <div class="stats-header" style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>📈 Progress</h3>
-                    <div style="font-size:0.8rem; color:var(--text-muted)">Daily Goal: <span id="dailyGoalText">4</span> Pomo</div>
-                </div>
-                <div class="progress-bar-wrap mt-2" style="background:var(--bg-input); height:8px; border-radius:4px; overflow:hidden;">
-                    <div id="dailyGoalProgress" style="height:100%; width:0%; background:var(--accent); transition:width 0.3s;"></div>
-                </div>
-                
-                <div class="stats-grid mt-3">
-                    <div class="stat-box">
-                        <div class="sb-val" id="statFocusTime">0h</div>
-                        <div class="sb-lbl">Total Time</div>
-                    </div>
-                    <div class="stat-box">
-                        <div class="sb-val" id="statPomodoros">0</div>
-                        <div class="sb-lbl">Total Pomos</div>
-                    </div>
-                </div>
-                
-                <div class="streak-box mt-3" style="display:flex; justify-content:space-around; background:var(--bg-elevated); padding:1rem; border-radius:12px;">
-                    <div class="text-center">
-                        <div class="streak-icon mb-1" style="font-size:1.5rem;">🔥</div>
-                        <div class="streak-val" id="statStreak" style="font-weight:700;">0 Days</div>
-                        <div class="streak-lbl" style="font-size:0.8rem; color:var(--text-muted)">Streak</div>
-                    </div>
-                    <div class="text-center" style="border-left: 1px solid var(--border); padding-left:1rem;">
-                        <div class="streak-icon mb-1" style="font-size:1.5rem;">🏆</div>
-                        <div class="streak-val" id="statAchs" style="font-weight:700;">0/6</div>
-                        <div class="streak-lbl" style="font-size:0.8rem; color:var(--text-muted)">Achievements</div>
-                    </div>
-                </div>
-
-                <div class="weekly-chart mt-4">
-                    <h4 style="margin-bottom:0.5rem; font-size:0.9rem;">📊 7-Day Productivity</h4>
-                    <div style="position:relative; height:160px;">
-                        <canvas id="weeklyChartCanvas"></canvas>
-                    </div>
-                </div>
-
-                <div class="achievements mt-4">
-                    <h4 style="margin-bottom:0.5rem; font-size:0.9rem;">Badges 🏅</h4>
-                    <div class="ach-grid" id="achGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem;">
-                        <!-- Injected by JS -->
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </main>
-
-    <!-- Settings Modal -->
-    <div class="modal-overlay" id="settingsModal">
-        <div class="glass-card modal-content">
-            <div class="modal-header">
-                <h2>⚙️ Timer Settings</h2>
-                <button class="icon-btn" id="closeSettings">❌</button>
-            </div>
-            <div class="settings-body">
-                <div class="setting-row">
-                    <label>Pomodoro (minutes)</label>
-                    <input type="number" id="setPomodoro" value="25" min="1" max="90" class="est-input">
-                </div>
-                <div class="setting-row">
-                    <label>Short Break (minutes)</label>
-                    <input type="number" id="setShortBreak" value="5" min="1" max="30" class="est-input">
-                </div>
-                <div class="setting-row">
-                    <label>Long Break (minutes)</label>
-                    <input type="number" id="setLongBreak" value="15" min="1" max="60" class="est-input">
-                </div>
-                <div class="setting-row">
-                    <label>Long Break Interval</label>
-                    <input type="number" id="setInterval" value="4" min="2" max="10" class="est-input">
-                </div>
-                <div class="setting-row">
-                    <label class="toggle-label">
-                        <span>Auto-start Breaks</span>
-                        <input type="checkbox" id="setAutoBreak">
-                    </label>
-                </div>
-                <div class="setting-row">
-                    <label class="toggle-label">
-                        <span>Auto-start Pomodoros</span>
-                        <input type="checkbox" id="setAutoPomodoro">
-                    </label>
-                </div>
-                <div class="setting-row">
-                    <label class="toggle-label" title="Enforces full screen and sends notifications if you switch tabs">
-                        <span>Strict Mode 🚨</span>
-                        <input type="checkbox" id="setStrictMode">
-                    </label>
-                </div>
-            </div>
-            <button class="btn btn-primary w-100 mt-4" id="saveSettings">Save Changes</button>
-        </div>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-sm"><i data-lucide="heart"></i> Support</a>
     </div>
+  </nav>
 
-    <footer class="footer"><div class="container footer-inner">
-        <div class="footer-brand"><span>🍅 FocusTimer</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-        <div class="footer-links-grid">
-            <div><h4>Network</h4><a href="https://quickutils.top">Home</a><a href="https://tools.quickutils.top">Tools</a><a href="https://typing.quickutils.top">Typing Test</a></div>
-            <div><h4>Legal</h4><a href="https://quickutils.top/privacy.html">Privacy</a><a href="https://quickutils.top/terms.html">Terms</a><a href="https://ko-fi.com/dayatin" target="_blank">☕ Support</a></div>
+  <main class="container">
+    <section>
+      <div class="card">
+        <div class="mode-pills" id="modePills">
+          <button class="btn btn-sm active" data-mode="focus">Focus</button>
+          <button class="btn btn-sm" data-mode="short">Short Break</button>
+          <button class="btn btn-sm" data-mode="long">Long Break</button>
         </div>
-        <p class="copyright">© 2026 QuickUtils. All rights reserved.</p>
-    </div></footer>
 
-    <script src="script.js"></script>
-    <script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
-    <script>kofiWidgetOverlay.draw('dayatin',{'type':'floating-chat','floating-chat.donateButton.text':'Support Us','floating-chat.donateButton.background-color':'#ff5e5b','floating-chat.donateButton.text-color':'#fff'});</script>
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 240 240">
+            <circle cx="120" cy="120" r="108" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="12"/>
+            <circle id="ringProgress" cx="120" cy="120" r="108" fill="none" stroke="#ef4444" stroke-width="12" stroke-linecap="round" stroke-dasharray="678.58" stroke-dashoffset="0"/>
+          </svg>
+          <div class="ring-center">
+            <div class="timer-digits" id="timerDisplay">25:00</div>
+            <div class="timer-task" id="activeTaskLabel">Select a task</div>
+          </div>
+        </div>
 
+        <div class="timer-actions">
+          <button class="btn btn-focus" id="startBtn"><i data-lucide="play"></i> Start Focus</button>
+          <button class="btn" id="resetBtn"><i data-lucide="rotate-ccw"></i> Reset</button>
+          <button class="btn hidden" id="exitZenBtn"><i data-lucide="minimize-2"></i> Exit Zen</button>
+        </div>
+      </div>
 
-  <!-- Substantive Educational Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.75));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.45rem;margin-bottom:0.85rem;color:var(--text,#e8e8ef);">The Pomodoro Technique & Deep Work Workflow</h2>
-    <p style="margin-bottom:1.25rem;">Developed by Francesco Cirillo, the Pomodoro Technique breaks complex projects into focused 25-minute work intervals followed by short 5-minute restorative breaks. Clear time boundaries reduce procrastination, curb multitasking, and make effort measurable.</p>
-    <h3 style="font-size:1.1rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">How to Get the Best Results</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.5rem;">
-          <li style="margin-bottom:0.5rem;">Write down the single concrete task you will work on before pressing Start — avoid switching tasks mid-interval.</li>
-          <li style="margin-bottom:0.5rem;">Work with notifications silenced for 25 minutes until the timer chimes, then step away from the screen for a 5-minute break.</li>
-          <li style="margin-bottom:0.5rem;">After completing 4 Pomodoros, take a longer 15–30 minute recharge break to consolidate memory and prevent cognitive fatigue.</li>
-          <li style="margin-bottom:0.5rem;">Customize interval lengths (for example, 50/10 for deep engineering work) to match your natural attention span.</li>
-    </ul>
-    <h3 style="font-size:1.1rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
+      <!-- Multi-Track Web Audio Ambient Mixer -->
+      <div class="card mixer-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+          <h2 style="font-size:0.95rem;display:flex;align-items:center;gap:0.4rem;"><i data-lucide="headphones" style="width:16px;height:16px;color:var(--accent);"></i> Ambient Sound Mixer</h2>
+          <button class="btn btn-sm" id="masterMuteBtn"><i data-lucide="volume-2"></i> Mute All</button>
+        </div>
+        <div id="mixerTracks"></div>
+      </div>
+    </section>
 
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">What if an urgent interruption happens mid-Pomodoro?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Note it quickly on a scratchpad if it can wait until the break. If you must handle it immediately, pause or reset the interval so your session stats stay accurate.</p>
-        </details>
+    <aside class="side-col">
+      <div class="card">
+        <h2 style="font-size:0.95rem;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.4rem;"><i data-lucide="list-todo" style="width:16px;height:16px;color:var(--accent);"></i> Tasks (Drag to Reorder)</h2>
+        <div class="task-add">
+          <input type="text" id="taskInput" placeholder="What are you working on?">
+          <input type="number" id="taskEst" min="1" max="12" value="2" style="width:54px;text-align:center;" title="Est. Pomodoros">
+          <button class="btn btn-primary" id="addTaskBtn"><i data-lucide="plus"></i></button>
+        </div>
+        <div id="taskList"></div>
+      </div>
 
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Are my tasks and focus stats saved privately?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Yes. Task lists and session counts are persisted locally in your browser storage with no account required.</p>
-        </details>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+          <h2 style="font-size:0.95rem;display:flex;align-items:center;gap:0.4rem;"><i data-lucide="history" style="width:16px;height:16px;color:var(--accent);"></i> Session Log</h2>
+          <button class="btn btn-sm" id="exportCsvBtn"><i data-lucide="download"></i> CSV</button>
+        </div>
+        <div id="sessionLog" class="mono" style="font-size:0.76rem;color:var(--text-muted);max-height:200px;overflow-y:auto;"></div>
+      </div>
+    </aside>
+  </main>
 
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Why are short breaks so important?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Brief mental pauses prevent attention fatigue and let your brain process complex problems in the background, improving output across multi-hour sessions.</p>
-        </details>
-    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border,rgba(255,255,255,0.1));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+  <!-- Settings Modal -->
+  <div class="modal-overlay hidden" id="settingsModal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <h2 style="font-size:1.05rem;">Timer Settings</h2>
+        <button class="btn btn-icon" id="closeSettingsBtn"><i data-lucide="x"></i></button>
+      </div>
+      <label class="fl">Focus (minutes)</label><input type="number" id="setFocus" min="1" max="90" value="25">
+      <label class="fl">Short Break (minutes)</label><input type="number" id="setShort" min="1" max="30" value="5">
+      <label class="fl">Long Break (minutes)</label><input type="number" id="setLong" min="5" max="60" value="15">
+      <label style="display:flex;align-items:center;gap:0.45rem;margin-top:0.65rem;font-size:0.82rem;"><input type="checkbox" id="setAutoBreak"> Auto-start breaks</label>
+      <button class="btn btn-primary" id="saveSettingsBtn" style="width:100%;margin-top:0.85rem;">Save Settings</button>
     </div>
-  </section>
+  </div>
 
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils Focus Timer. Multi-track Web Audio ambient mixer &amp; local session log.</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>

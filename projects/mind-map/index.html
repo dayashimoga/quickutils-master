@@ -1,126 +1,100 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Mind Map — Visual Mind Mapping Tool | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Mind Map — Keyboard-First Visual Brainstorming | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Mind Map \u2014 Visual Mind Mapping Tool",
+    "name": "Mind Map Studio",
     "url": "https://mindmap.quickutils.top/",
-    "description": "Create beautiful mind maps visually. Add nodes, connect ideas, customize colors. Export as PNG, SVG, or JSON. Free online mind mapping tool.",
+    "description": "Free client-side mind map editor with Bézier connectors, 3 auto-layouts (Radial, Org Chart, Top-Down), focus mode, minimap, and PNG/SVG/Markdown/Mermaid export.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://mindmap.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, mind, map, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Mind Map — Visual Mind Mapping Tool | QuickUtils">
-    <meta property="og:description" content="Create beautiful mind maps visually. Add nodes, connect ideas, customize colors. Export as PNG, SVG, or JSON. Free online mind mapping tool.">
-    <meta property="og:url" content="https://quickutils.top/mind-map/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Create beautiful mind maps visually. Add nodes, connect ideas, customize colors. Export as PNG, SVG, or JSON. Free online mind mapping tool.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://mindmap.quickutils.top/">
+  <meta name="description" content="Keyboard-first mind map studio with radial/org/tree layouts, undo/redo, node notes, focus mode, minimap, URL sharing, and PNG/SVG/Markdown/Mermaid export.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Mind Map Studio | QuickUtils">
+  <meta property="og:url" content="https://mindmap.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand">🧠 Mind Map</a>
-        <div class="nav-links">
-            <button class="btn btn-sm btn-primary" id="addNodeBtn" title="Tab">➕ Add Node</button>
-            <button class="btn btn-sm btn-secondary" id="deleteNodeBtn" title="Delete">🗑️</button>
-            <button class="btn btn-sm btn-secondary" onclick="undo()" title="Ctrl+Z">↩️</button>
-            <button class="btn btn-sm btn-secondary" onclick="redo()" title="Ctrl+Y">↪️</button>
-            <button class="btn btn-sm btn-secondary" onclick="autoLayout()" title="Ctrl+A">✨ Auto Layout</button>
-            <select class="btn btn-sm btn-secondary" style="background:var(--bg-surface);color:var(--text);border:1px solid var(--border);" onchange="if(this.value){loadTemplate(this.value);this.value='';}">
-                <option value="">📂 Load Template...</option>
-                <option value="project">📋 Project Planning</option>
-                <option value="swot">📊 SWOT Analysis</option>
-                <option value="brainstorm">💡 Brainstorm</option>
-                <option value="meeting">📝 Meeting Notes</option>
-                <option value="learning">🎓 Learning Path</option>
-            </select>
-            <div class="dropdown-wrapper" style="display:inline-block;position:relative;">
-                <button class="btn btn-sm btn-secondary" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='block'?'none':'block'">💾 Export ▾</button>
-                <div style="display:none;position:absolute;top:100%;right:0;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:0.5rem;z-index:1000;box-shadow:0 10px 30px rgba(0,0,0,0.3);min-width:120px;">
-                    <button class="btn btn-sm btn-secondary" id="exportPngBtn" style="width:100%;margin-bottom:0.3rem;text-align:left;">🖼️ PNG</button>
-                    <button class="btn btn-sm btn-secondary" onclick="exportSVG()" style="width:100%;margin-bottom:0.3rem;text-align:left;">📐 SVG</button>
-                    <button class="btn btn-sm btn-secondary" id="exportJsonBtn" style="width:100%;text-align:left;">💾 JSON</button>
-                </div>
-            </div>
-            <button class="btn btn-sm btn-secondary" id="importJsonBtn">📂 Import</button>
-            <button class="btn btn-sm btn-secondary" id="clearBtn">🧹</button>
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
-        </div>
-    </div></nav>
-    <main class="map-container" id="mapContainer">
-        <canvas id="mapCanvas"></canvas>
-        <div id="nodeLayer"></div>
-        <div class="zoom-controls">
-            <button id="zoomInBtn">+</button>
-            <span id="zoomLevel">100%</span>
-            <button id="zoomOutBtn">−</button>
-            <button id="fitBtn">⊡</button>
-        </div>
-        <div class="node-editor glass-card" id="nodeEditor" style="display:none">
-            <h3>Edit Node</h3>
-            <input type="text" id="nodeText" placeholder="Node text">
-            <div class="color-row" id="colorPicker"></div>
-            <button class="btn btn-sm btn-primary" id="applyNodeBtn" style="width:100%">Apply</button>
-        </div>
-    </main>
-    <input type="file" id="importFile" accept=".json" style="display:none">
-    <footer class="footer"><div class="container copyright">© 2026 QuickUtils. All rights reserved.</div></footer>
-    <script src="quickutils-core.js"></script>
-    <script src="script.js"></script>
+  <div class="pill-toolbar">
+    <a href="https://quickutils.top" class="brand"><i data-lucide="git-fork"></i> Mind Map</a>
+    <span class="tb-sep"></span>
+    <button class="btn" id="addChildBtn" title="Add Child (Tab)"><i data-lucide="plus"></i> Child</button>
+    <button class="btn btn-icon" id="undoBtn" title="Undo (Ctrl+Z)"><i data-lucide="undo-2"></i></button>
+    <button class="btn btn-icon" id="redoBtn" title="Redo (Ctrl+Y)"><i data-lucide="redo-2"></i></button>
+    <button class="btn btn-icon" id="delBtn" title="Delete Node (Del)"><i data-lucide="trash-2"></i></button>
+    <span class="tb-sep"></span>
+    <select class="tb-sel" id="layoutSelect" title="Layout Mode">
+      <option value="radial">Radial Layout</option>
+      <option value="right">Org Chart (Right)</option>
+      <option value="topdown">Top-Down Tree</option>
+    </select>
+    <button class="btn" id="focusBtn" title="Focus Mode"><i data-lucide="focus"></i> Focus</button>
+    <button class="btn btn-icon" id="searchBtn" title="Search (Ctrl+F)"><i data-lucide="search"></i></button>
+    <button class="btn btn-icon" id="inspectorBtn" title="Toggle Inspector"><i data-lucide="panel-right"></i></button>
+    <span class="tb-sep"></span>
+    <select class="tb-sel" id="exportSelect">
+      <option value="">Export...</option>
+      <option value="png">PNG Image</option>
+      <option value="svg">SVG Vector</option>
+      <option value="md">Markdown List</option>
+      <option value="mermaid">Mermaid.js</option>
+    </select>
+    <button class="btn" id="shareBtn"><i data-lucide="share-2"></i> Share</button>
+    <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-icon" title="Support"><i data-lucide="heart"></i></a>
+  </div>
 
+  <div class="search-pop hidden" id="searchPop">
+    <i data-lucide="search" style="width:14px;height:14px;color:var(--accent);"></i>
+    <input type="text" id="searchInput" placeholder="Find node (Enter to jump)...">
+    <button class="btn btn-icon" id="closeSearchBtn"><i data-lucide="x"></i></button>
+  </div>
 
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Mind Map — Visual Mind Mapping Tool — Practical Workflow & Local Privacy Guide</h2>
-    <p style="margin-bottom:1.1rem;">Create beautiful mind maps visually. Add nodes, connect ideas, customize colors. Export as PNG, SVG, or JSON. Free online mind mapping tool. Built as part of the open-source QuickUtils ecosystem, Mind Map — Visual Mind Mapping Tool delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Keep your work organized by starting from a built-in template or preset, then customizing fields to match your exact goal.</li>
-      <li style="margin-bottom:0.45rem;">Export your finished output (PDF, PNG, JSON, or print-ready view) regularly so you maintain offline backups across devices.</li>
-      <li style="margin-bottom:0.45rem;">Your personal documents, itineraries, schedules, and study decks are stored locally in browser storage rather than on third-party clouds.</li>
-      <li style="margin-bottom:0.45rem;">Switch between dark and light themes using the top navigation toggle for comfortable extended reading or planning sessions.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Do I need to sign up or pay a subscription to export my work?</summary>
-      <p style="margin-top:0.45rem;">No. Every feature and export option is 100% free with zero account walls, keeping your personal documents private on your own device.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Mind Map — Visual Mind Mapping Tool work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+  <main class="map-viewport" id="viewport">
+    <svg id="mapSvg"></svg>
+  </main>
+
+  <aside class="inspector" id="inspector">
+    <div style="font-size:0.78rem;font-weight:700;display:flex;align-items:center;gap:0.4rem;"><i data-lucide="sliders" style="width:14px;height:14px;color:var(--accent);"></i> Node Inspector</div>
+    <label for="nodeLabelInput">Label</label>
+    <input type="text" id="nodeLabelInput">
+    <label for="nodeColorInput">Branch Color</label>
+    <input type="color" id="nodeColorInput" value="#8b5cf6" style="width:100%;height:28px;border:1px solid var(--border);background:none;cursor:pointer;">
+    <label for="nodeNotesInput">Markdown Notes</label>
+    <textarea id="nodeNotesInput" rows="4" placeholder="Add details..."></textarea>
+    <button class="btn" id="toggleCollapseBtn"><i data-lucide="minimize-2"></i> Collapse / Expand</button>
+    <div style="font-size:0.68rem;color:var(--text-muted);line-height:1.5;border-top:1px solid var(--border);padding-top:0.45rem;">
+      Shortcuts: <strong>Tab</strong> Child · <strong>Enter</strong> Sibling · <strong>F2</strong> Rename · <strong>Del</strong> Delete · <strong>Space+Drag</strong> Pan
     </div>
-  </section>
+  </aside>
 
+  <div class="bottom-right-hud">
+    <div class="minimap-box" id="minimapBox"><svg id="minimapSvg" width="170" height="110"></svg></div>
+    <div class="zoom-bar">
+      <button class="btn btn-icon" id="zoomOutBtn"><i data-lucide="minus"></i></button>
+      <span class="mono" id="zoomReadout" style="font-size:0.72rem;min-width:42px;text-align:center;">100%</span>
+      <button class="btn btn-icon" id="zoomInBtn"><i data-lucide="plus"></i></button>
+      <button class="btn btn-icon" id="fitBtn" title="Fit to Screen"><i data-lucide="maximize-2"></i></button>
+      <button class="btn btn-icon" id="toggleMapBtn" title="Toggle Minimap"><i data-lucide="map"></i></button>
+    </div>
+  </div>
+
+  <div id="qu-toast-container"></div>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
-
-<!-- redeploy trigger -->
-
-<!-- redeploy retry -->

@@ -1,326 +1,199 @@
-(() => {
-'use strict';
-const $ = s => document.querySelector(s);
-const $$ = s => document.querySelectorAll(s);
-
-// Parse local habits or default
-let habits = JSON.parse(localStorage.getItem('habits_data') || '[]');
-const todayStr = getLocalIsoDate();
-
-function getLocalIsoDate(date = new Date()) {
-    const d = new Date(date);
-    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
-    return d.toISOString().split('T')[0];
+/* Habit Tracker — qu_habits_v2 Schema, Freeze Days, Numeric Steppers & 52-Week Heatmap */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+function refreshIcons() { if (typeof window.lucide !== 'undefined') window.lucide.createIcons(); }
+function showToast(msg) {
+  let c = $('#qu-toast-container');
+  if (!c) { c = document.createElement('div'); c.id = 'qu-toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div'); t.className = 'qu-toast'; t.textContent = msg;
+  c.appendChild(t); setTimeout(() => t.remove(), 2000);
 }
-
-function init() {
-    $('#currentDateStr').textContent = new Date().toLocaleDateString('default', { weekday: 'long', month: 'long', day: 'numeric' });
-    renderHabits();
-    renderHeatmap();
-    updateStats();
+function todayStr(offsetDays = 0) {
+  const d = new Date(); d.setDate(d.getDate() + offsetDays);
+  return d.toISOString().slice(0, 10);
 }
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
-function save() {
-    localStorage.setItem('habits_data', JSON.stringify(habits));
-    updateStats();
-    renderHeatmap();
+const DEFAULT_HABITS = [
+  { id: 'h1', name: 'Read 20 Pages', category: 'Learning', timeOfDay: 'evening', type: 'numeric', target: 20, unit: 'pages', color: '#8b5cf6', logs: { [todayStr()]: { value: 10, status: 'partial' } } },
+  { id: 'h2', name: 'Morning Walk', category: 'Health', timeOfDay: 'morning', type: 'boolean', target: 1, unit: '', color: '#10b981', logs: { [todayStr(-1)]: { value: 1, status: 'done' }, [todayStr()]: { value: 1, status: 'done' } } },
+  { id: 'h3', name: 'Hydration', category: 'Health', timeOfDay: 'anytime', type: 'numeric', target: 8, unit: 'glasses', color: '#38bdf8', logs: { [todayStr()]: { value: 4, status: 'partial' } } }
+];
+
+let habits = structuredClone(DEFAULT_HABITS);
+let editingId = null;
+try {
+  const saved = JSON.parse(localStorage.getItem('qu_habits_v2') || 'null');
+  if (Array.isArray(saved) && saved.length) habits = saved;
+} catch { /* ignore */ }
+function save() { localStorage.setItem('qu_habits_v2', JSON.stringify(habits)); }
+
+function calcStreak(h) {
+  let streak = 0;
+  for (let i = 0; i < 365; i++) {
+    const entry = h.logs?.[todayStr(-i)];
+    if (!entry) { if (i === 0) continue; break; }
+    if (entry.status === 'done') streak++;
+    else if (entry.status === 'freeze') continue; // preserves streak without incrementing
+    else break;
+  }
+  return streak;
 }
-
 
 function renderHabits() {
-    const list = $('#habitsList');
-    if (habits.length === 0) {
-        list.innerHTML = '<div class="glass-card" style="text-align:center;color:var(--text-muted)">No habits yet. Click + New Habit to start tracking.</div>';
-        return;
-    }
+  const today = todayStr();
+  $('#todayLabel').textContent = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  let doneCount = 0, best = 0;
 
-    // Group by category
-    const grouped = {};
-    habits.forEach(h => {
-        const cat = h.category || 'Other';
-        if (!grouped[cat]) grouped[cat] = [];
-        grouped[cat].push(h);
-    });
+  $('#habitsList').innerHTML = habits.map((h) => {
+    const log = h.logs?.[today] || { value: 0, status: 'none', note: '' };
+    const isDone = log.status === 'done';
+    const isFreeze = log.status === 'freeze';
+    if (isDone) doneCount++;
+    const st = calcStreak(h);
+    if (st > best) best = st;
+    const pct = h.type === 'numeric' ? Math.min(100, Math.round((log.value / Math.max(1, h.target)) * 100)) : (isDone ? 100 : 0);
 
-    let html = '';
-    
-    // Calculate last 7 days for weekly view header
-    const daysArr = [];
-    for(let i=6; i>=0; i--) {
-        const d = new Date(); d.setDate(d.getDate()-i);
-        daysArr.push(d);
-    }
+    return `
+      <div class="habit-card">
+        <div class="habit-top">
+          <div>
+            <div class="habit-title"><span class="habit-dot" style="background:${h.color};"></span>${esc(h.name)}</div>
+            <div class="habit-meta">${h.timeOfDay} · Streak: <strong>${st}</strong>${isFreeze ? ' · Frozen' : ''}</div>
+          </div>
+          <div class="habit-actions">
+            ${h.type === 'numeric'
+              ? `<button class="btn btn-sm" data-dec="${h.id}">−</button><span class="mono" style="font-size:0.78rem;">${log.value}/${h.target} ${esc(h.unit)}</span><button class="btn btn-sm" data-inc="${h.id}">+</button>`
+              : `<button class="btn btn-sm ${isDone ? 'btn-primary' : ''}" data-chk="${h.id}">${isDone ? 'Done' : 'Check'}</button>`}
+            <button class="btn btn-icon ${isFreeze ? 'btn-primary' : ''}" data-frz="${h.id}" title="Streak Freeze / Rest Day"><i data-lucide="snowflake"></i></button>
+            <button class="btn btn-icon" data-note="${h.id}" title="Daily Note"><i data-lucide="sticky-note"></i></button>
+            <button class="btn btn-icon" data-edit="${h.id}" title="Edit"><i data-lucide="pencil"></i></button>
+            <button class="btn btn-icon" data-del="${h.id}" title="Delete"><i data-lucide="trash-2"></i></button>
+          </div>
+        </div>
+        <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${isFreeze ? '#38bdf8' : h.color};"></div></div>
+        ${log.note ? `<div style="font-size:0.74rem;color:var(--text-muted);font-style:italic;">Note: ${esc(log.note)}</div>` : ''}
+      </div>`;
+  }).join('') || '<div style="color:var(--text-muted);font-size:0.86rem;">No habits yet. Click "+ New Habit" to start.</div>';
 
-    // Build the grid
-    for(const cat in grouped) {
-        html += `<h4 style="margin-top:1.5rem; margin-bottom:0.5rem; color:var(--text-muted); font-size:0.9rem; text-transform:uppercase; letter-spacing:1px">${cat}</h4>`;
-        
-        grouped[cat].forEach(h => {
-            const isDoneToday = (h.logs || []).includes(todayStr);
-            let currentStreak = 0;
-            let checkDate = new Date();
-            
-            // Calculate streak
-            while (true) {
-                const dStr = getLocalIsoDate(checkDate);
-                if ((h.logs || []).includes(dStr)) {
-                    currentStreak++; checkDate.setDate(checkDate.getDate() - 1);
-                } else if (dStr === todayStr) { checkDate.setDate(checkDate.getDate() - 1); }
-                else { break; }
-            }
+  $('#kpiTotal').textContent = habits.length;
+  $('#kpiDone').textContent = habits.length ? `${Math.round((doneCount / habits.length) * 100)}%` : '0%';
+  $('#kpiBest').textContent = best;
 
-            // Generate 7-day checkboxes
-            let weeklyHtml = '<div style="display:flex; gap:6px;">';
-            daysArr.forEach(d => {
-                const dStr = getLocalIsoDate(d);
-                const done = (h.logs || []).includes(dStr);
-                const isToday = dStr === todayStr;
-                weeklyHtml += `
-                    <div style="display:flex; flex-direction:column; align-items:center; gap:4px;" title="${d.toLocaleDateString()}">
-                        <span style="font-size:0.6rem; color:var(--text-muted); font-weight:${isToday?'bold':''};">${d.toLocaleDateString('en-US',{weekday:'short'})[0]}</span>
-                        <div class="check-btn sm ${done?'done':''}" style="width:24px; height:24px; min-width:24px; font-size:0.8rem; border-color:${h.color}; ${done?`background:${h.color}`:''}" onclick="toggleHabitDate('${h.id}','${dStr}')">${done?'✓':''}</div>
-                    </div>
-                `;
-            });
-            weeklyHtml += '</div>';
-
-            html += `
-            <div class="habit-item" style="display:flex; flex-direction:column; align-items:stretch;">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                    <div class="habit-info">
-                        <div class="habit-color" style="background:${h.color}"></div>
-                        <div class="habit-details">
-                            <h3 style="font-size:1rem; margin:0;">${escapeHtml(h.name)}</h3>
-                            <div class="streak-badge ${currentStreak > 0 ? 'active' : ''}" style="margin-top:4px;">🔥 ${currentStreak}</div>
-                        </div>
-                    </div>
-                    <div class="habit-actions">
-                        <button class="delete-btn" onclick="deleteHabit('${h.id}')" title="Delete habit">🗑️</button>
-                    </div>
-                </div>
-                <!-- Weekly View -->
-                <div style="display:flex; justify-content:flex-end; border-top:1px dashed var(--border); padding-top:8px;">
-                    ${weeklyHtml}
-                </div>
-            </div>`;
-        });
-    }
-    list.innerHTML = html;
+  $$('[data-chk]').forEach((b) => b.addEventListener('click', () => {
+    const h = habits.find((x) => x.id === b.dataset.chk);
+    const cur = h.logs[today]?.status === 'done';
+    h.logs[today] = { value: cur ? 0 : 1, status: cur ? 'none' : 'done', note: h.logs[today]?.note || '' };
+    save(); renderAll();
+  }));
+  $$('[data-inc]').forEach((b) => b.addEventListener('click', () => {
+    const h = habits.find((x) => x.id === b.dataset.inc);
+    const v = (h.logs[today]?.value || 0) + 1;
+    h.logs[today] = { value: v, status: v >= h.target ? 'done' : 'partial', note: h.logs[today]?.note || '' };
+    save(); renderAll();
+  }));
+  $$('[data-dec]').forEach((b) => b.addEventListener('click', () => {
+    const h = habits.find((x) => x.id === b.dataset.dec);
+    const v = Math.max(0, (h.logs[today]?.value || 0) - 1);
+    h.logs[today] = { value: v, status: v >= h.target ? 'done' : 'partial', note: h.logs[today]?.note || '' };
+    save(); renderAll();
+  }));
+  $$('[data-frz]').forEach((b) => b.addEventListener('click', () => {
+    const h = habits.find((x) => x.id === b.dataset.frz);
+    const cur = h.logs[today]?.status === 'freeze';
+    h.logs[today] = { value: 0, status: cur ? 'none' : 'freeze', note: h.logs[today]?.note || '' };
+    save(); renderAll(); showToast(cur ? 'Removed freeze' : 'Streak Freeze applied');
+  }));
+  $$('[data-note]').forEach((b) => b.addEventListener('click', () => {
+    const h = habits.find((x) => x.id === b.dataset.note);
+    const note = prompt(`Daily note for "${h.name}":`, h.logs[today]?.note || '');
+    if (note != null) { h.logs[today] = { ...(h.logs[today] || { value: 0, status: 'none' }), note }; save(); renderAll(); }
+  }));
+  $$('[data-edit]').forEach((b) => b.addEventListener('click', () => openHabitModal(b.dataset.edit)));
+  $$('[data-del]').forEach((b) => b.addEventListener('click', () => {
+    habits = habits.filter((x) => x.id !== b.dataset.del); save(); renderAll();
+  }));
+  refreshIcons();
 }
-
-window.toggleHabitDate = (id, dStr) => {
-    const h = habits.find(x => x.id === id);
-    if (!h) return;
-    if (!h.logs) h.logs = [];
-    const idx = h.logs.indexOf(dStr);
-    if (idx === -1) h.logs.push(dStr);
-    else h.logs.splice(idx, 1);
-    save();
-    renderHabits();
-};
-
-// Also replace toggleHabit in case it's lingering
-window.toggleHabit = (id) => window.toggleHabitDate(id, todayStr);
 
 function renderHeatmap() {
-    const grid = $('#heatmapGrid');
-    const cols = 52; // 52 weeks
-    let cellHtml = '';
-    
-    // Create activity map
-    const activityMap = {};
-    const actCounts = {};
-    if (habits.length > 0) {
-        habits.forEach(h => {
-            (h.logs || []).forEach(date => {
-                activityMap[date] = (activityMap[date] || 0) + 1;
-            });
-        });
-        
-        let maxAct = 0;
-        for (const k in activityMap) {
-            actCounts[k] = activityMap[k];
-            if (activityMap[k] > maxAct) maxAct = activityMap[k];
-        }
-        
-        // Normalize to 1-4 levels
-        for (const k in actCounts) {
-            actCounts[k] = Math.ceil((actCounts[k] / (habits.length || 1)) * 4);
-            if (actCounts[k] > 4) actCounts[k] = 4;
-        }
-    }
-
-    const today = new Date();
-    // Start drawing from 364 days ago
-    for (let c = 0; c < cols; c++) {
-        for (let r = 0; r < 7; r++) {
-            const daysOffset = (cols - 1 - c) * 7 + (6 - r);
-            const d = new Date(today);
-            d.setDate(d.getDate() - daysOffset);
-            
-            if (d > today) {
-                cellHtml += `<div class="day-cell" style="visibility:hidden"></div>`;
-                continue;
-            }
-            
-            const dStr = getLocalIsoDate(d);
-            const level = actCounts[dStr] || 0;
-            const formatted = d.toLocaleDateString();
-            const actStr = activityMap[dStr] ? `${activityMap[dStr]} completed on ${formatted}` : `No activity on ${formatted}`;
-            
-            cellHtml += `<div class="day-cell l${level}" data-title="${actStr}"></div>`;
-        }
-    }
-    grid.innerHTML = cellHtml;
-    
-    // Scroll to right
-    const scrollCont = $('.heatmap-scroll');
-    scrollCont.scrollLeft = scrollCont.scrollWidth;
+  const grid = $('#heatmapGrid');
+  let html = '';
+  for (let i = 363; i >= 0; i--) {
+    const ds = todayStr(-i);
+    let done = 0, freeze = false;
+    habits.forEach((h) => {
+      const s = h.logs?.[ds]?.status;
+      if (s === 'done') done++;
+      if (s === 'freeze') freeze = true;
+    });
+    const ratio = habits.length ? done / habits.length : 0;
+    const cls = freeze && done === 0 ? 'hm-freeze' : ratio >= 1 ? 'hm-l4' : ratio >= 0.66 ? 'hm-l3' : ratio >= 0.33 ? 'hm-l2' : ratio > 0 ? 'hm-l1' : '';
+    html += `<div class="hm-cell ${cls}" data-tip="${ds} · ${done}/${habits.length} habits completed${freeze ? ' (freeze)' : ''}"></div>`;
+  }
+  grid.innerHTML = html;
+  $$('.hm-cell').forEach((c) => c.addEventListener('pointerenter', () => { $('#hmHoverInfo').textContent = c.dataset.tip; }));
 }
 
-
-function checkMilestones() {
-    const milestoneCont = $('#milestonesRow');
-    if (!milestoneCont) return;
-    let totalLogs = 0;
-    habits.forEach(h => totalLogs += (h.logs || []).length);
-    
-    let html = '';
-    const defs = [
-        { id:'start', t:'First Step', d:'Log your first habit', c: totalLogs >= 1 },
-        { id:'ten', t:'Getting Started', d:'10 total completions', c: totalLogs >= 10 },
-        { id:'fifty', t:'Consistent', d:'50 total completions', c: totalLogs >= 50 },
-        { id:'hundred', t:'Habit Master', d:'100 completions', c: totalLogs >= 100 }
-    ];
-    
-    let unlocked = 0;
-    defs.forEach(m => {
-        if(m.c) {
-            unlocked++;
-            html += `<div style="background:var(--bg-elevated); padding:0.5rem 1rem; border-radius:20px; font-size:0.8rem; border:1px solid var(--accent); white-space:nowrap;">🌟 ${m.t}</div>`;
-        }
-    });
-
-    if (unlocked > 0) {
-        milestoneCont.style.display = 'flex';
-        milestoneCont.innerHTML = html;
-    }
+function renderWeeklyChart() {
+  const bars = [];
+  for (let i = 6; i >= 0; i--) {
+    const ds = todayStr(-i);
+    const done = habits.filter((h) => h.logs?.[ds]?.status === 'done').length;
+    const pct = habits.length ? Math.round((done / habits.length) * 100) : 0;
+    bars.push({ lbl: ds.slice(5), pct });
+  }
+  $('#weeklyChart').innerHTML = bars.map((b, i) => {
+    const x = 16 + i * 48, h = Math.max(4, (b.pct / 100) * 105), y = 122 - h;
+    return `<rect x="${x}" y="${y}" width="32" height="${h}" rx="5" fill="#8b5cf6"/><text x="${x + 16}" y="${y - 5}" text-anchor="middle" fill="#c4b5fd" font-size="10" font-family="JetBrains Mono">${b.pct}%</text><text x="${x + 16}" y="140" text-anchor="middle" fill="#94a3b8" font-size="10" font-family="JetBrains Mono">${b.lbl}</text>`;
+  }).join('');
 }
 
-function updateStats() {
-    checkMilestones();
-
-    $('#totalHabits').textContent = habits.length;
-
-    // Calc perfect days
-    const datesMap = {};
-    habits.forEach(h => {
-        (h.logs || []).forEach(d => datesMap[d] = (datesMap[d] || 0) + 1);
-    });
-    
-    let perfects = 0;
-    for (const k in datesMap) {
-        if (datesMap[k] === habits.length && habits.length > 0) perfects++;
-    }
-    $('#perfectDays').textContent = perfects;
-
-    // Best overall streak
-    let overallBest = 0;
-    habits.forEach(h => {
-        let currentS = 0;
-        let maxS = 0;
-        const sortedLogs = [...(h.logs || [])].sort();
-        
-        for (let i = 0; i < sortedLogs.length; i++) {
-            if (i === 0) { currentS = 1; maxS = 1; continue; }
-            
-            const d1 = new Date(sortedLogs[i-1]);
-            const d2 = new Date(sortedLogs[i]);
-            const diffDays = Math.round((d2 - d1) / 86400000);
-            
-            if (diffDays === 1) {
-                currentS++;
-                if (currentS > maxS) maxS = currentS;
-            } else {
-                currentS = 1;
-            }
-        }
-        if (maxS > overallBest) overallBest = maxS;
-    });
-    $('#bestStreak').textContent = overallBest;
+function openHabitModal(id = null) {
+  editingId = id;
+  const h = id ? habits.find((x) => x.id === id) : null;
+  $('#habitModalTitle').textContent = h ? 'Edit Habit' : 'New Habit';
+  $('#hName').value = h?.name || '';
+  $('#hTime').value = h?.timeOfDay || 'anytime';
+  $('#hType').value = h?.type || 'boolean';
+  $('#hTarget').value = h?.target || 8;
+  $('#hUnit').value = h?.unit || 'glasses';
+  $('#hColor').value = h?.color || '#8b5cf6';
+  $('#numFields').classList.toggle('hidden', $('#hType').value !== 'numeric');
+  $('#habitModal').classList.remove('hidden');
 }
-
-window.toggleHabit = (id) => {
-    const h = habits.find(x => x.id === id);
-    if (!h) return;
-    
-    if (!h.logs) h.logs = [];
-    const idx = h.logs.indexOf(todayStr);
-    
-    if (idx === -1) h.logs.push(todayStr);
-    else h.logs.splice(idx, 1);
-    
-    save();
-    renderHabits();
-};
-
-window.deleteHabit = (id) => {
-    if (confirm('Are you sure you want to delete this habit? All history will be lost.')) {
-        habits = habits.filter(x => x.id !== id);
-        save();
-        renderHabits();
-    }
-};
-
-// Modals & Forms
-const modal = $('#habitModal'), form = $('#habitForm'), nameIn = $('#habitName');
-
-$('#newHabitBtn').addEventListener('click', () => { modal.classList.add('active'); nameIn.focus(); });
-$('#closeModal').addEventListener('click', () => modal.classList.remove('active'));
-
-let selectedColor = '#3b82f6';
-$$('.color-opt').forEach(opt => {
-    opt.addEventListener('click', () => {
-        $$('.color-opt').forEach(o => o.classList.remove('active'));
-        opt.classList.add('active');
-        selectedColor = opt.dataset.color;
-    });
+$('#hType').addEventListener('change', (e) => $('#numFields').classList.toggle('hidden', e.target.value !== 'numeric'));
+$('#newHabitBtn').addEventListener('click', () => openHabitModal(null));
+$('#closeHabitModal').addEventListener('click', () => $('#habitModal').classList.add('hidden'));
+$('#cancelHabitBtn').addEventListener('click', () => $('#habitModal').classList.add('hidden'));
+$('#saveHabitBtn').addEventListener('click', () => {
+  const name = $('#hName').value.trim(); if (!name) return showToast('Enter a habit name');
+  const data = { name, timeOfDay: $('#hTime').value, type: $('#hType').value, target: Math.max(1, parseInt($('#hTarget').value, 10) || 1), unit: $('#hUnit').value.trim(), color: $('#hColor').value };
+  if (editingId) { Object.assign(habits.find((x) => x.id === editingId), data); }
+  else habits.push({ id: 'h' + Date.now(), category: 'General', logs: {}, ...data });
+  save(); $('#habitModal').classList.add('hidden'); renderAll(); showToast('Habit saved');
 });
 
-form.addEventListener('submit', e => {
-    e.preventDefault();
-    if (!nameIn.value.trim()) return;
-    
-    habits.push({
-        id: 'h_' + Date.now(),
-        name: nameIn.value.trim(),
-        category: $("#habitCategory") ? $("#habitCategory").value : "Other",
-        color: selectedColor,
-        created: todayStr,
-        logs: []
-    });
-    
-    save();
-    renderHabits();
-    nameIn.value = '';
-    modal.classList.remove('active');
+$('#exportJsonBtn').addEventListener('click', () => {
+  const u = URL.createObjectURL(new Blob([JSON.stringify(habits, null, 2)], { type: 'application/json' }));
+  const a = document.createElement('a'); a.href = u; a.download = 'habits-backup.json'; a.click(); URL.revokeObjectURL(u);
 });
-
-// Theme
-$('#themeBtn').addEventListener('click', () => {
-    const html = document.documentElement;
-    const isDark = html.dataset.theme === 'dark';
-    html.dataset.theme = isDark ? 'light' : 'dark';
-    $('#themeBtn').textContent = isDark ? '☀️' : '🌙';
-    localStorage.setItem('theme', html.dataset.theme);
+$('#importJsonBtn').addEventListener('click', () => $('#importJsonFile').click());
+$('#importJsonFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const arr = JSON.parse(await f.text()); if (Array.isArray(arr)) { habits = arr; save(); renderAll(); showToast('Imported habits'); } } catch { showToast('Invalid JSON'); }
 });
+$('#remindBtn').addEventListener('click', async () => {
+  if (!('Notification' in window)) return showToast('Notifications unsupported');
+  const perm = await Notification.requestPermission();
+  showToast(perm === 'granted' ? 'Reminders enabled!' : 'Permission denied');
+});
+$('#helpBtn').addEventListener('click', () => $('#helpModal').classList.remove('hidden'));
+$('#closeHelpBtn').addEventListener('click', () => $('#helpModal').classList.add('hidden'));
+$('#appSwitcherBtn').addEventListener('click', (e) => { e.stopPropagation(); $('#appSwitcherMenu').classList.toggle('hidden'); });
+document.addEventListener('click', () => $('#appSwitcherMenu')?.classList.add('hidden'));
 
-if (localStorage.getItem('theme') === 'light') {
-    document.documentElement.dataset.theme = 'light';
-    $('#themeBtn').textContent = '☀️';
-}
-
-function escapeHtml(s) { return s.replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
-
-init();
-})();
+function renderAll() { renderHabits(); renderHeatmap(); renderWeeklyChart(); }
+renderAll();
+refreshIcons();
+window.addEventListener('load', refreshIcons);

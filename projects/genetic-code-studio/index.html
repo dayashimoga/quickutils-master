@@ -1,171 +1,141 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Genetic Code Studio — DNA/RNA Explorer | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Genetic Code Studio — 6-Frame ORF, Restriction Mapper &amp; Mutation Sim | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Genetic Code Studio \u2014 DNA/RNA Explorer",
-    "url": "https://genetics.quickutils.top/",
-    "description": "Interactive DNA/RNA codon table, mutation simulator, and protein sequence analyzer. Explore genetics visually with real-time transcription and translation.",
+    "name": "Genetic Code Studio",
+    "url": "https://dna.quickutils.top/",
+    "description": "DNA to mRNA to Protein workbench with synchronized codon cross-highlighting, 6-reading-frame ORF finder, restriction enzyme mapper, mutation diff engine, GC% chart, and FASTA I/O.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://genetics.quickutils.top/">
-    <meta name="description" content="Interactive DNA/RNA codon table, mutation simulator, and protein sequence analyzer. Explore genetics visually with real-time transcription and translation.">
-    <meta name="keywords" content="DNA, RNA, genetics, codon, protein, mutation, biology, QuickUtils">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Genetic Code Studio — DNA/RNA Explorer | QuickUtils">
-    <meta property="og:description" content="Interactive DNA/RNA codon table, mutation simulator, and protein sequence analyzer.">
-    <meta property="og:url" content="https://quickutils.top/genetic-code-studio/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://dna.quickutils.top/">
+  <meta name="description" content="Explore DNA transcription, translation, 6-frame ORFs, restriction enzyme cut sites, mutation simulations, GC% charts, and FASTA import/export locally in your browser.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Genetic Code Studio | QuickUtils">
+  <meta property="og:url" content="https://dna.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-<nav class="navbar"><div class="container nav-inner">
-    <a href="/" class="brand">🧬 <span>GeneticCodeStudio</span></a>
-    <div class="nav-links">
-        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-        <a href="https://quickutils.top" target="_blank">QuickUtils</a>
+  <nav class="qu-navbar">
+    <div class="nav-left">
+      <a href="https://quickutils.top" class="qu-brand"><i data-lucide="dna"></i><span>Genetic Code Studio</span></a>
+      <div class="tabs" id="mainTabs">
+        <button class="btn btn-sm active" data-tab="seq"><i data-lucide="align-justify"></i> Sequencer</button>
+        <button class="btn btn-sm" data-tab="mut"><i data-lucide="zap"></i> Mutation Sim</button>
+        <button class="btn btn-sm" data-tab="table"><i data-lucide="table"></i> Codon Table</button>
+      </div>
     </div>
-    <button class="theme-btn" id="themeBtn">🌙</button>
-</div></nav>
-<main class="container">
-    <section class="hero">
-        <h1><span class="gradient-text">Genetic Code Studio</span></h1>
-        <p class="hero-sub">Explore DNA → RNA → Protein with interactive tools and real-time visualization</p>
+    <div class="nav-right">
+      <button class="btn btn-sm" id="exportFastaBtn"><i data-lucide="download"></i> FASTA</button>
+      <button class="btn btn-sm" id="exportCsvBtn"><i data-lucide="file-spreadsheet"></i> CSV</button>
+      <div class="switcher-wrap">
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://mindmap.quickutils.top"><i data-lucide="git-fork"></i> Mind Map</a>
+          <a class="switcher-item" href="https://habits.quickutils.top"><i data-lucide="check-square"></i> Habit Tracker</a>
+          <a class="switcher-item" href="https://focus.quickutils.top"><i data-lucide="timer"></i> Focus Timer</a>
+          <a class="switcher-item" href="https://music.quickutils.top"><i data-lucide="music"></i> Music Maker</a>
+        </div>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-sm"><i data-lucide="heart"></i> Support</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- TAB: SEQUENCER -->
+    <section id="tab-seq" class="tab-view">
+      <div class="card" id="dropFastaZone">
+        <div class="card-head">
+          <h2 class="card-title"><i data-lucide="dna"></i> DNA Sequence Input (Live 150ms Sanitizer · Drop .fasta/.fa/.txt)</h2>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+            <button class="btn btn-sm" id="randomDnaBtn"><i data-lucide="shuffle"></i> Random</button>
+            <button class="btn btn-sm" id="clearDnaBtn"><i data-lucide="trash-2"></i> Clear</button>
+          </div>
+        </div>
+        <textarea id="dnaInput" rows="3" placeholder="Enter DNA sequence (A, T, C, G)...">ATGGAATTCCGCTAGGGATCCAAGCTTGCTCTCGAGCTGCAGTAG</textarea>
+        <div id="warnBadge" class="warn-badge hidden"></div>
+        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;align-items:center;margin-top:0.75rem;">
+          <span class="mono" style="font-size:0.72rem;color:var(--text-muted);margin-right:0.25rem;">READING FRAME:</span>
+          <button class="btn btn-sm active" data-frame="+1">+1</button>
+          <button class="btn btn-sm" data-frame="+2">+2</button>
+          <button class="btn btn-sm" data-frame="+3">+3</button>
+          <button class="btn btn-sm" data-frame="-1">-1</button>
+          <button class="btn btn-sm" data-frame="-2">-2</button>
+          <button class="btn btn-sm" data-frame="-3">-3</button>
+          <span class="mono" id="orfSummary" style="margin-left:auto;font-size:0.76rem;color:#34d399;"></span>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card"><div class="card-head"><h3 class="card-title">DNA (Codons)</h3><span class="mono" id="dnaLen" style="font-size:0.74rem;color:var(--text-muted);"></span></div><div class="codon-wrap" id="dnaCodons"></div></div>
+        <div class="card"><div class="card-head"><h3 class="card-title">mRNA Transcript</h3></div><div class="codon-wrap" id="mrnaCodons"></div></div>
+        <div class="card"><div class="card-head"><h3 class="card-title">Protein (Hover to Sync)</h3></div><div class="codon-wrap" id="proteinCodons"></div></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h3 class="card-title"><i data-lucide="scissors"></i> Restriction Enzyme Cut Sites</h3></div>
+          <div id="restrictionSites" style="display:flex;flex-wrap:wrap;gap:0.4rem;"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3 class="card-title"><i data-lucide="activity"></i> Sliding-Window GC% Content</h3>
+            <select id="gcWindow" style="width:auto;padding:2px 6px;font-size:0.74rem;"><option value="9">Window 9</option><option value="15">Window 15</option></select>
+          </div>
+          <svg id="gcChart" viewBox="0 0 420 120" style="width:100%;height:120px;"></svg>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3 class="card-title"><i data-lucide="bar-chart-3"></i> Codon Usage Frequency</h3><span class="mono" id="gcSummary" style="font-size:0.78rem;color:var(--text-muted);"></span></div>
+        <div style="overflow-x:auto;"><table class="data-tbl"><thead><tr><th>Codon</th><th>AA</th><th>Count</th><th>Freq</th></tr></thead><tbody id="usageBody"></tbody></table></div>
+      </div>
     </section>
 
-    <div class="tool-tabs">
-        <button class="tool-tab active" data-panel="sequencer">🧬 Sequencer</button>
-        <button class="tool-tab" data-panel="codontable">📊 Codon Table</button>
-        <button class="tool-tab" data-panel="mutator">⚡ Mutation Sim</button>
-    </div>
-
-    <div id="panel-sequencer" class="panel">
-        <div class="glass-card">
-            <h2 class="card-title">DNA Sequence Input</h2>
-            <textarea id="dnaInput" class="dna-input" rows="3" placeholder="Enter DNA sequence (e.g. ATGCGATCGATCG)..." spellcheck="false">ATGGCTAGCGATCGATCGATCGTAGCTAGCGATCGATCG</textarea>
-            <div class="btn-row">
-                <button class="btn btn-primary" id="transcribeBtn">🔬 Transcribe & Translate</button>
-                <button class="btn btn-secondary" id="randomDna">🎲 Random DNA</button>
-                <button class="btn btn-secondary" id="clearSeq">🗑️ Clear</button>
-            </div>
+    <!-- TAB: MUTATION SIM -->
+    <section id="tab-mut" class="tab-view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i data-lucide="zap"></i> Interactive Mutation Simulator</h2>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+            <select id="mutType" style="width:auto;"><option value="sub">Substitution</option><option value="ins">Insertion</option><option value="del">Deletion</option></select>
+            <select id="mutBase" style="width:auto;"><option value="A">A</option><option value="T">T</option><option value="C">C</option><option value="G">G</option></select>
+            <button class="btn btn-sm" id="resetMutBtn">Reset to Wild-Type</button>
+          </div>
         </div>
-        <div class="results-grid">
-            <div class="glass-card result-card">
-                <h3>📐 DNA (Template)</h3>
-                <div class="seq-display dna-color" id="dnaDisplay"></div>
-            </div>
-            <div class="glass-card result-card">
-                <h3>📜 mRNA (Transcript)</h3>
-                <div class="seq-display rna-color" id="rnaDisplay"></div>
-            </div>
-            <div class="glass-card result-card">
-                <h3>🧪 Protein (Translation)</h3>
-                <div class="seq-display protein-color" id="proteinDisplay"></div>
-            </div>
-            <div class="glass-card result-card">
-                <h3>📊 Statistics</h3>
-                <div id="seqStats" class="stats-grid"></div>
-            </div>
-        </div>
-        <div class="glass-card">
-            <h3>🧬 DNA Double Helix Visualization</h3>
-            <canvas id="helixCanvas" width="800" height="200"></canvas>
-        </div>
-    </div>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.65rem;">Click any base below to introduce a mutation and inspect the protein diff &amp; classification.</p>
+        <div id="mutBases" style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:0.9rem;"></div>
+        <div id="mutResult"></div>
+      </div>
+    </section>
 
-    <div id="panel-codontable" class="panel hidden">
-        <div class="glass-card">
-            <h2 class="card-title">Universal Codon Table</h2>
-            <p class="text-muted mb-3">Click any codon to see details. Colors represent amino acid properties.</p>
-            <div class="codon-search">
-                <input type="text" id="codonSearch" placeholder="Search codon or amino acid..." class="input-modern">
-            </div>
-            <div id="codonGrid" class="codon-grid"></div>
-        </div>
-    </div>
+    <!-- TAB: CODON TABLE -->
+    <section id="tab-table" class="tab-view hidden">
+      <div class="card">
+        <div class="card-head"><h2 class="card-title"><i data-lucide="table"></i> Standard Genetic Code (64 Codons)</h2></div>
+        <div id="codonTableGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:0.45rem;"></div>
+      </div>
+    </section>
+  </main>
 
-    <div id="panel-mutator" class="panel hidden">
-        <div class="glass-card">
-            <h2 class="card-title">Mutation Simulator</h2>
-            <p class="text-muted mb-3">Simulate point mutations and see their effects on protein output.</p>
-            <textarea id="mutDnaInput" class="dna-input" rows="2" placeholder="DNA sequence..." spellcheck="false">ATGGCTAGCGATCGATCGATCGTAG</textarea>
-            <div class="mutation-controls">
-                <div class="control-group">
-                    <label>Mutation Type</label>
-                    <select id="mutType">
-                        <option value="substitution">Point Substitution</option>
-                        <option value="insertion">Insertion</option>
-                        <option value="deletion">Deletion</option>
-                    </select>
-                </div>
-                <div class="control-group">
-                    <label>Mutation Rate</label>
-                    <select id="mutRate">
-                        <option value="1">1 mutation</option>
-                        <option value="3">3 mutations</option>
-                        <option value="5">5 mutations</option>
-                        <option value="10">10 mutations</option>
-                    </select>
-                </div>
-                <button class="btn btn-primary" id="mutateBtn">⚡ Mutate</button>
-            </div>
-            <div class="mutation-comparison" id="mutationResult"></div>
-        </div>
-    </div>
-</main>
-<footer class="footer"><div class="container footer-inner">
-    <div class="footer-brand"><span>🧬 GeneticCodeStudio</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-    <p class="copyright">© 2026 QuickUtils. All rights reserved.</p>
-</div></footer>
-<script src="script.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Genetic Code Studio — DNA/RNA Explorer — Interactive Science & Simulation Guide</h2>
-    <p style="margin-bottom:1.1rem;">Interactive DNA/RNA codon table, mutation simulator, and protein sequence analyzer. Explore genetics visually with real-time transcription and translation. Built as part of the open-source QuickUtils ecosystem, Genetic Code Studio — DNA/RNA Explorer delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Adjust one parameter at a time and observe how the visual model responds — controlled experiments make underlying physical or mathematical laws intuitive.</li>
-      <li style="margin-bottom:0.45rem;">Use pause, reset, and zoom controls to inspect fine-grained state transitions and boundary conditions.</li>
-      <li style="margin-bottom:0.45rem;">Pair this interactive visualization with classroom notes or textbook formulas to verify real-time behavior against analytical equations.</li>
-      <li style="margin-bottom:0.45rem;">Works on modern desktop and tablet browsers with hardware-accelerated Canvas and WebGL rendering.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Can teachers and students use this interactive simulator in class or homework?</summary>
-      <p style="margin-top:0.45rem;">Yes. It is completely free, requires no student login or installation, and runs directly in any modern school or personal web browser.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Genetic Code Studio — DNA/RNA Explorer work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
-
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils Genetic Code Studio. 100% browser-based bioinformatics workbench.</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
