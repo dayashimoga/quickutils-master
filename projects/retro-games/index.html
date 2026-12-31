@@ -1,106 +1,112 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Retro Games — Snake, Tetris & 2048 | QuickUtils</title>
-  <link rel="canonical" href="https://games.quickutils.top/">
-    <meta name="description" content="Play classic retro games: Snake, Tetris, and 2048 all in one place. Mobile-friendly with high scores.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retro Games Arcade — 15 Neon Canvas Games | QuickUtils</title>
+  <meta name="description" content="Play 15 client-side retro neon arcade games including Snake DX, Tetris DX, 2048, Astro Blaster, Space Invaders, Breakout, Cyber Pong, Pac-Maze, Flappy Neon, Cyber Racer, Minesweeper, Memory Matrix, Tower Defense, Connect 4 AI & Galaxy Shooter.">
+  <link rel="canonical" href="https://retro-games.quickutils.top/">
+  <meta property="og:title" content="Retro Games Arcade — 15 Neon Games | QuickUtils">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="QuickUtils">
-  <meta property="og:title" content="Retro Games — Snake, Tetris & 2048 | QuickUtils">
-  <meta property="og:description" content="Play classic Snake, Tetris, and 2048 directly in your browser with local high scores.">
-  <meta property="og:url" content="https://games.quickutils.top/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Retro Games — Snake, Tetris & 2048 | QuickUtils">
-  <meta name="twitter:description" content="Play classic Snake, Tetris, and 2048 directly in your browser with local high scores.">
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebApplication","name":"Retro Games — Snake, Tetris & 2048 | QuickUtils","url":"https://games.quickutils.top/","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Play classic Snake, Tetris, and 2048 directly in your browser with local high scores."}
-  </script>
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Retro Games Arcade","url":"https://retro-games.quickutils.top/","applicationCategory":"GameApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
+  </script>
 </head>
 <body>
-<nav class="navbar"><div class="container nav-inner">
-    <a href="/" class="brand">🎮 <span>RetroGames</span></a>
-    <div class="nav-links">
-        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-        <a href="https://quickutils.top" target="_blank">QuickUtils</a>
-    </div>
-    <button class="theme-btn" id="themeBtn">🌙</button>
-</div></nav>
-<main class="container">
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-gamepad" viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    </defs>
+  </svg>
 
-    <section class="hero">
-        <h1><span class="gradient-text">Retro Games</span></h1>
-        <p class="hero-sub">Classic games, modern design. Play Snake, Tetris, or 2048!</p>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="https://quickutils.top" class="brand">
+        <span class="brand-badge"><svg class="icon"><use href="#i-gamepad"/></svg></span>
+        <span>Retro Arcade</span>
+      </a>
+      <div class="nav-links">
+        <button class="nav-btn" id="crtBtn" type="button">CRT: OFF</button>
+        <button class="nav-btn" id="muteBtn" type="button">SFX: ON</button>
+        <div class="switcher-wrap">
+          <button class="nav-btn" id="switcherBtn" type="button"><svg class="icon"><use href="#i-grid"/></svg>Apps</button>
+          <div class="switcher-menu" id="switcherMenu">
+            <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+            <a href="https://earthexplorer.pages.dev">Earth Explorer <small>3D</small></a>
+            <a href="https://solar-system.quickutils.top">Galaxy Explorer <small>3D</small></a>
+            <a href="https://city-pathfinding.pages.dev">City Flow <small>Sim</small></a>
+            <a href="https://unit-converter.quickutils.top">Unit Converter <small>Tools</small></a>
+          </div>
+        </div>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon"><use href="#i-heart"/></svg>Support</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <h1>Retro Games Arcade</h1>
+      <p>15 neon canvas classics with shared particle juice, chiptune Web Audio synth, CRT mode, touch controls &amp; Daily Challenge</p>
+    </header>
+
+    <!-- Active Game Stage -->
+    <section class="stage-card" style="margin-bottom:24px;">
+      <div class="stage-hud">
+        <strong id="activeGameTitle" style="color:#c4b5fd;">Neon Snake DX</strong>
+        <span>Score: <strong id="scoreVal" style="color:#38bdf8;">0</strong></span>
+        <span>Best: <strong id="bestVal" style="color:#fcd34d;">0</strong></span>
+        <span id="extraHud" style="color:#6ee7b7;">Ready</span>
+      </div>
+      <div class="stage-wrap" id="stageWrap">
+        <canvas id="arcadeCanvas" width="520" height="440"></canvas>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="startBtn" type="button">Start / Restart</button>
+        <button class="btn" id="pauseBtn" type="button">Pause</button>
+        <button class="btn" id="dailyBtn" type="button">Daily Challenge</button>
+      </div>
+      <div style="font-size:0.76rem;color:var(--text-muted);" id="controlsHint">Controls: Arrow Keys / WASD · Space for Action · Click canvas for Puzzle/Board games</div>
+      <div class="dpad">
+        <div class="dpad-grid">
+          <div></div><button class="dpad-btn" data-key="ArrowUp">▲</button><div></div>
+          <button class="dpad-btn" data-key="ArrowLeft">◀</button><button class="dpad-btn" data-key="ArrowDown">▼</button><button class="dpad-btn" data-key="ArrowRight">▶</button>
+        </div>
+        <button class="dpad-btn" data-key=" " style="width:72px;background:var(--accent);">FIRE</button>
+      </div>
     </section>
-    <div class="game-selector" id="gameSelector">
-        <div class="game-card active" data-game="snake"><div class="game-emoji">🐍</div><div class="game-name">Snake</div><div class="game-desc">Eat food, grow longer, don't crash!</div></div>
-        <div class="game-card" data-game="tetris"><div class="game-emoji">🧩</div><div class="game-name">Tetris</div><div class="game-desc">Stack blocks, clear lines, survive!</div></div>
-        <div class="game-card" data-game="2048"><div class="game-emoji">🔢</div><div class="game-name">2048</div><div class="game-desc">Merge tiles to reach 2048!</div></div>
+
+    <!-- Category Filter & 15-Game Hub Grid -->
+    <div class="filter-row" id="filterRow">
+      <button class="pill active" data-cat="All" type="button">All (15)</button>
+      <button class="pill" data-cat="Classic" type="button">Classic</button>
+      <button class="pill" data-cat="Shooter" type="button">Shooter</button>
+      <button class="pill" data-cat="Action" type="button">Action</button>
+      <button class="pill" data-cat="Puzzle" type="button">Puzzle</button>
     </div>
-    <section class="glass-card game-area" id="gameArea">
-        <div class="game-stats">
-            <span>Score: <strong id="gameScore">0</strong></span>
-            <span>Best: <strong id="gameBest">0</strong></span>
-            <span>Level: <strong id="gameLevel">1</strong></span>
-        </div>
-        <div style="position:relative">
-            <canvas id="gameCanvas" class="game-canvas" width="400" height="400"></canvas>
-        </div>
-        <div class="game-controls">
-            <button class="btn btn-primary" id="startGameBtn">▶ Start</button>
-            <button class="btn btn-secondary" id="pauseGameBtn">⏸ Pause</button>
-        </div>
-        <div class="mobile-dpad">
-            <div class="dpad-grid">
-                <div class="dpad-blank"></div><button class="dpad-btn" data-dir="up">⬆️</button><div class="dpad-blank"></div>
-                <button class="dpad-btn" data-dir="left">⬅️</button><div class="dpad-blank"></div><button class="dpad-btn" data-dir="right">➡️</button>
-                <div class="dpad-blank"></div><button class="dpad-btn" data-dir="down">⬇️</button><div class="dpad-blank"></div>
-            </div>
-        </div>
-    </section>
-</main>
-<footer class="footer"><div class="container footer-inner">
-    <div class="footer-brand"><span>🎮 RetroGames</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-    <p class="copyright">© 2026 QuickUtils. All rights reserved.</p>
-</div></footer>
-<script src="script.js"></script>
+    <div class="hub-grid" id="hubGrid"></div>
+  </main>
 
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Retro Games — Snake, Tetris & 2048 — Strategy, Practice & Skill-Building Guide</h2>
-    <p style="margin-bottom:1.1rem;">Play classic retro games: Snake, Tetris, and 2048 all in one place. Mobile-friendly with high scores. Built as part of the open-source QuickUtils ecosystem, Retro Games — Snake, Tetris & 2048 delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Focus on steady accuracy before chasing maximum speed — deliberate practice builds stronger pattern recognition over time.</li>
-      <li style="margin-bottom:0.45rem;">Review mistakes immediately after each round or puzzle to turn every session into measurable long-term improvement.</li>
-      <li style="margin-bottom:0.45rem;">High scores, streaks, and practice progress persist automatically in your local browser storage with zero sign-up required.</li>
-      <li style="margin-bottom:0.45rem;">Short daily 10-minute sessions consistently outperform occasional marathon runs for memory retention and tactical sharpness.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Is my progress saved if I close the browser tab?</summary>
-      <p style="margin-top:0.45rem;">Yes. Scores, streaks, and settings are saved automatically in your local browser storage on the same device.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Retro Games — Snake, Tetris & 2048 work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+  <footer class="footer">
+    <div>© 2026 QuickUtils. All rights reserved. Zero-asset procedural audio &amp; canvas engine.</div>
+    <div style="margin-top:6px;">
+      <a href="https://quickutils.top/">Home</a>
+      <a href="https://quickutils.top/about.html">About</a>
+      <a href="https://quickutils.top/contact.html">Contact</a>
+      <a href="https://quickutils.top/privacy.html">Privacy</a>
+      <a href="https://quickutils.top/terms.html">Terms</a>
     </div>
-  </section>
+  </footer>
 
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="engine.js?v=2"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>

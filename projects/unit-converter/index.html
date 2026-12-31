@@ -1,99 +1,144 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Universal Unit Converter | QuickUtils</title>
-  <link rel="canonical" href="https://units.quickutils.top/">
-    <meta name="description" content="Convert between 100+ units: length, weight, temperature, time, data, speed, currency, and more.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📐</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unit Converter — Smart Omnibar, Live FX, Cooking &amp; Batch CSV | QuickUtils</title>
+  <meta name="description" content="Convert Length, Mass, Temperature, Live Currency, Cooking density, Fuel Economy, Data Transfer & CSS units with a natural-language Ctrl+K omnibar, math expression evaluator, and Batch CSV export.">
+  <link rel="canonical" href="https://unit-converter.quickutils.top/">
+  <meta property="og:title" content="Unit Converter | QuickUtils">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="QuickUtils">
-  <meta property="og:title" content="Universal Unit Converter — 100+ Units | QuickUtils">
-  <meta property="og:description" content="Convert between 100+ units across length, weight, temperature, time, data, speed, and currency.">
-  <meta property="og:url" content="https://units.quickutils.top/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Universal Unit Converter — 100+ Units | QuickUtils">
-  <meta name="twitter:description" content="Convert between 100+ units across length, weight, temperature, time, data, speed, and currency.">
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebApplication","name":"Universal Unit Converter — 100+ Units | QuickUtils","url":"https://units.quickutils.top/","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Convert between 100+ units across length, weight, temperature, time, data, speed, and currency."}
-  </script>
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Unit Converter","url":"https://unit-converter.quickutils.top/","applicationCategory":"UtilityApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
+  </script>
 </head>
 <body>
-<nav class="navbar"><div class="container nav-inner">
-    <a href="/" class="brand">📐 <span>UnitConvert</span></a>
-    <div class="nav-links">
-        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-        <a href="https://quickutils.top" target="_blank">QuickUtils</a>
-    </div>
-    <button class="theme-btn" id="themeBtn">🌙</button>
-</div></nav>
-<main class="container">
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-ruler" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    </defs>
+  </svg>
 
-    <section class="hero">
-        <h1><span class="gradient-text">Unit Converter</span></h1>
-        <p class="hero-sub">Convert anything: length, weight, temperature, data, time, and more</p>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="https://quickutils.top" class="brand">
+        <span class="brand-badge"><svg class="icon"><use href="#i-ruler"/></svg></span>
+        <span>Unit Converter</span>
+      </a>
+      <div class="nav-links">
+        <div class="switcher-wrap">
+          <button class="nav-btn" id="switcherBtn" type="button"><svg class="icon"><use href="#i-grid"/></svg>Apps</button>
+          <div class="switcher-menu" id="switcherMenu">
+            <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+            <a href="https://earthexplorer.pages.dev">Earth Explorer <small>3D</small></a>
+            <a href="https://solar-system.quickutils.top">Galaxy Explorer <small>3D</small></a>
+            <a href="https://city-pathfinding.pages.dev">City Flow <small>Sim</small></a>
+            <a href="https://retro-games.quickutils.top">Retro Arcade <small>15 Games</small></a>
+          </div>
+        </div>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon"><use href="#i-heart"/></svg>Support</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <header class="hero">
+      <h1>Unit Converter</h1>
+      <p>Natural-language Ctrl+K omnibar, safe math evaluator, live FX, cooking density, fuel economy &amp; batch CSV export</p>
+    </header>
+
+    <div class="omnibar-wrap">
+      <input id="omnibar" class="omnibar" type="text" placeholder="Ctrl+K Smart Omnibar — try: 125 km/h to mph, 68 F to C, (12+4.5)*2 kg to lb">
+    </div>
+
+    <div class="cat-pills" id="catPills"></div>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
+        <div class="tabs" style="margin-bottom:0;">
+          <button class="tab-btn active" data-mode="single" type="button">Single Convert</button>
+          <button class="tab-btn" data-mode="batch" type="button">Batch Convert</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;font-size:0.78rem;color:var(--text-muted);">
+          <label>Precision:
+            <select id="precSel" class="select" style="width:auto;padding:4px 8px;font-size:0.78rem;">
+              <option value="2">2 dec</option><option value="4" selected>4 dec</option><option value="6">6 dec</option><option value="sci">Scientific</option>
+            </select>
+          </label>
+          <button class="btn btn-sm" id="saveFavBtn" type="button">Save to History</button>
+        </div>
+      </div>
+
+      <div id="paneSingle">
+        <div id="cookingRow" style="display:none;margin-bottom:10px;">
+          <select id="ingredientSel" class="select">
+            <option value="1.0">Water / Milk (1.00 g/mL)</option>
+            <option value="0.53">All-Purpose Flour (0.53 g/mL)</option>
+            <option value="0.85">Granulated Sugar (0.85 g/mL)</option>
+            <option value="0.96">Butter (0.96 g/mL)</option>
+          </select>
+        </div>
+
+        <div class="conv-grid">
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <input id="valInput" class="input mono" type="text" value="1" placeholder="Value or math expr e.g. (12+4.5)*2">
+            <select id="fromSel" class="select"></select>
+          </div>
+          <button class="btn btn-primary" id="swapBtn" type="button" title="Swap units" style="height:42px;width:42px;border-radius:50%;"><svg class="icon"><use href="#i-swap"/></svg></button>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div id="resultBig" class="result-big" title="Click to copy">0</div>
+            <select id="toSel" class="select"></select>
+          </div>
+        </div>
+
+        <div id="formulaBox" class="formula-box"></div>
+      </div>
+
+      <div id="paneBatch" style="display:none;">
+        <textarea id="batchInput" class="textarea mono" rows="4" placeholder="Enter values separated by newlines or commas: 10, 25, 50, 100"></textarea>
+        <div style="display:flex;gap:8px;margin:10px 0;">
+          <button class="btn btn-primary btn-sm" id="runBatchBtn" type="button">Convert Batch</button>
+          <button class="btn btn-sm" id="exportBatchCsv" type="button">Export CSV</button>
+        </div>
+        <div id="batchOutput" class="mono" style="font-size:0.82rem;color:#6ee7b7;white-space:pre-wrap;"></div>
+      </div>
     </section>
-    <div class="converter-layout">
-        <div class="category-tabs" id="categoryTabs"></div>
-        <section class="glass-card conversion-card">
-            <div class="conv-input-group">
-                <input type="number" class="conv-input" id="fromValue" value="1" step="any">
-                <select class="conv-select" id="fromUnit"></select>
-            </div>
-            <button class="swap-btn" id="swapUnitsBtn" title="Swap units">⇅</button>
-            <div class="conv-input-group">
-                <div class="conv-result" id="resultValue">-</div>
-                <select class="conv-select" id="toUnit"></select>
-            </div>
-            <div class="formula-display" id="formulaDisplay"></div>
-        </section>
-        <section class="glass-card">
-            <h3>📋 Quick Reference</h3>
-            <div class="quick-ref" id="quickRef"></div>
-        </section>
+
+    <section class="card">
+      <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);font-weight:700;margin-bottom:10px;">Quick Reference (Click any card to copy)</div>
+      <div class="ref-grid" id="refGrid"></div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);font-weight:700;">Saved History</span>
+        <button class="btn btn-sm" id="clearHistBtn" type="button">Clear</button>
+      </div>
+      <div id="histList"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div>© 2026 QuickUtils. All rights reserved.</div>
+    <div style="margin-top:6px;">
+      <a href="https://quickutils.top/">Home</a>
+      <a href="https://quickutils.top/about.html">About</a>
+      <a href="https://quickutils.top/contact.html">Contact</a>
+      <a href="https://quickutils.top/privacy.html">Privacy</a>
+      <a href="https://quickutils.top/terms.html">Terms</a>
     </div>
-</main>
-<footer class="footer"><div class="container footer-inner">
-    <div class="footer-brand"><span>📐 UnitConvert</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-    <p class="copyright">© 2026 QuickUtils. All rights reserved.</p>
-</div></footer>
-<script src="script.js"></script>
+  </footer>
 
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Universal Unit Converter — Practical Workflow & Local Privacy Guide</h2>
-    <p style="margin-bottom:1.1rem;">Convert between 100+ units: length, weight, temperature, time, data, speed, currency, and more. Built as part of the open-source QuickUtils ecosystem, Universal Unit Converter delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Keep your work organized by starting from a built-in template or preset, then customizing fields to match your exact goal.</li>
-      <li style="margin-bottom:0.45rem;">Export your finished output (PDF, PNG, JSON, or print-ready view) regularly so you maintain offline backups across devices.</li>
-      <li style="margin-bottom:0.45rem;">Your personal documents, itineraries, schedules, and study decks are stored locally in browser storage rather than on third-party clouds.</li>
-      <li style="margin-bottom:0.45rem;">Switch between dark and light themes using the top navigation toggle for comfortable extended reading or planning sessions.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Do I need to sign up or pay a subscription to export my work?</summary>
-      <p style="margin-top:0.45rem;">No. Every feature and export option is 100% free with zero account walls, keeping your personal documents private on your own device.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Universal Unit Converter work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
-
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=2"></script>
 </body>
 </html>

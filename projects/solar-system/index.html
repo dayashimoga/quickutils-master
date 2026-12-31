@@ -1,166 +1,102 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Solar System & Galaxy Explorer — Constellations, Stars & Exoplanets | QuickUtils</title>
-    <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Solar System & Galaxy Explorer \u2014 Constellations, Stars & Exoplanets",
-    "url": "https://solar.quickutils.top/",
-    "description": "Explore the galaxy! Zoom from deep space through real constellations (Orion, Ursa Major, Cassiopeia) down to star systems with orbiting exoplanets.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://solar.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, solar, system, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Solar System & Galaxy Explorer — Constellations, Stars & Exoplanets | QuickUtils">
-    <meta property="og:description" content="Explore the galaxy! Zoom from deep space through real constellations (Orion, Ursa Major, Cassiopeia) down to star systems with orbiting exoplanets.">
-    <meta property="og:url" content="https://quickutils.top/solar-system/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Explore the galaxy! Zoom from deep space through real constellations (Orion, Ursa Major, Cassiopeia) down to star systems with orbiting exoplanets.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔭</text></svg>">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { overflow: hidden; background: #020208; font-family: 'Inter', sans-serif; }
-        #solarCanvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
-        #solarCanvas:active { cursor: grabbing; }
-        .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 20; background: rgba(2,2,8,0.6); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; }
-        .brand { color: #fff; text-decoration: none; font-weight: 700; font-size: 1.1rem; }
-        .nav-links { display: flex; gap: 8px; align-items: center; }
-        .nav-links a { color: #888; text-decoration: none; font-size: 0.85rem; }
-        .btn { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: 600; }
-        .btn-sm { padding: 4px 10px; font-size: 0.75rem; }
-        .btn-secondary { background: rgba(255,255,255,0.1); color: #ccc; border: 1px solid rgba(255,255,255,0.15); }
-        .btn-secondary:hover { background: rgba(255,255,255,0.2); color: #fff; }
-        .kofi-link { color: #ff5e5b !important; font-weight: 600; }
-    </style>
-    <meta name="theme-color" content="#ffffff">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galaxy Explorer — 3D Solar System, Sagittarius A* &amp; N-Body Sandbox | QuickUtils</title>
+  <meta name="description" content="3D WebGL Solar System with 2,000-rock InstancedMesh asteroid belt, Sagittarius A* black hole accretion shader, 100k-particle Milky Way zoom, and Velocity Verlet N-Body gravity sandbox.">
+  <link rel="canonical" href="https://solar-system.quickutils.top/">
+  <meta property="og:title" content="Galaxy Explorer — 3D Space & N-Body Sandbox | QuickUtils">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Galaxy Explorer","url":"https://solar-system.quickutils.top/","applicationCategory":"EducationalApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
+  </script>
 </head>
 <body>
-    <nav class="navbar">
-        <a href="https://quickutils.top" class="brand">🔭 Galaxy Explorer</a>
-        <div class="nav-links">
-            <button id="toggleConstellations" class="btn btn-secondary btn-sm">Constellations: ON</button>
-            <button id="toggleMoons" class="btn btn-secondary btn-sm">Moons: ON</button>
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    </defs>
+  </svg>
+
+  <canvas id="glCanvas"></canvas>
+  <div id="labelsLayer"></div>
+
+  <nav class="navbar">
+    <a href="https://quickutils.top" class="brand">
+      <span class="brand-badge"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+      <span>Galaxy Explorer</span>
+    </a>
+    <div class="nav-links">
+      <div class="switcher-wrap">
+        <button class="nav-btn" id="switcherBtn" type="button"><svg class="icon"><use href="#i-grid"/></svg>Apps</button>
+        <div class="switcher-menu" id="switcherMenu">
+          <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+          <a href="https://earthexplorer.pages.dev">Earth Explorer <small>3D</small></a>
+          <a href="https://city-pathfinding.pages.dev">City Flow <small>Sim</small></a>
+          <a href="https://unit-converter.quickutils.top">Unit Converter <small>Tools</small></a>
+          <a href="https://retro-games.quickutils.top">Retro Arcade <small>15 Games</small></a>
         </div>
-    </nav>
-    <div id="uiOverlay" style="position:fixed;bottom:20px;left:20px;z-index:20;background:rgba(2,2,8,0.7);padding:10px 15px;border-radius:10px;border:1px solid rgba(255,255,255,0.1);backdrop-filter:blur(8px);">
-        <div style="font-size:0.75rem;color:#888;margin-bottom:5px;font-weight:600;">ZOOM DEPTH</div>
-        <div id="zoomLevelText" style="font-size:1.1rem;color:#fff;font-weight:700;">Local System</div>
-        <div style="display:flex;gap:5px;margin-top:8px;">
-            <button id="zoomInBtn" class="btn btn-secondary" style="padding:4px 10px;font-size:1.1rem;">+</button>
-            <button id="zoomOutBtn" class="btn btn-secondary" style="padding:4px 10px;font-size:1.1rem;">-</button>
-        </div>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon"><use href="#i-heart"/></svg>Support</a>
+    </div>
+  </nav>
+
+  <!-- Astrophysics Inspector -->
+  <aside class="inspector" id="inspector">
+    <div class="panel-title">
+      <span id="inspTitle">Earth</span>
+      <button class="btn" id="closeInspBtn" type="button" style="padding:3px 6px;"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="inspDesc" style="font-size:0.78rem;color:var(--text-muted);margin-top:6px;line-height:1.5;"></p>
+    <div class="stat-grid" id="inspStats"></div>
+  </aside>
+
+  <!-- Right Space Controls -->
+  <aside class="controls-panel">
+    <div class="panel-title"><span>Logarithmic Scale</span></div>
+    <div class="scale-grid">
+      <button class="btn active" data-scale="solar" type="button">Solar System</button>
+      <button class="btn" data-scale="sgrA" type="button">Sagittarius A*</button>
+      <button class="btn" data-scale="milkyway" type="button">Milky Way (100k)</button>
+      <button class="btn" data-scale="cosmic" type="button">Cosmic Web</button>
     </div>
 
-    <!-- Main Floating HUD -->
-    <div id="mainHUD" style="position:fixed;top:70px;right:20px;background:rgba(15,15,26,0.85);padding:15px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);z-index:10;backdrop-filter:blur(12px);box-shadow:0 10px 40px rgba(0,0,0,0.5);width:320px;">
-        <p style="margin:0 0 12px;color:#fff;font-weight:700;font-size:1.1rem;display:flex;align-items:center;gap:8px;">🔭 Space Controls</p>
-        
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px;">
-            <button id="z00" class="btn btn-secondary btn-sm" style="border-color: #8b5cf6;">Cosmic Web</button>
-            <button id="z0" class="btn btn-secondary btn-sm">Supercluster</button>
-            <button id="z1" class="btn btn-secondary btn-sm">Milky Way</button>
-            <button id="z2" class="btn btn-secondary btn-sm">Constellations</button>
-            <button id="z3" class="btn btn-secondary btn-sm">Solar System</button>
-            <button id="zBH" class="btn btn-primary btn-sm" style="background:linear-gradient(45deg,#111,#333); border:1px solid #fff; box-shadow: 0 0 10px rgba(255,255,255,0.2);width:100%;">Sagittarius A*</button>
-        </div>
-        
-        <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;">
-            <label style="color:#bbb;font-size:0.85rem;display:flex;justify-content:space-between;margin-bottom:8px;">
-                <span>⏱ Time Speed</span>
-                <span id="timeSpeedVal" style="color:#aaccff;font-weight:600;">1×</span>
-            </label>
-            <input type="range" id="timeSpeedSlider" min="-5" max="10" step="0.5" value="1" style="width:100%;accent-color:#8b5cf6;margin-bottom:12px;">
-            
-            <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
-                <label style="color:#aaa;font-size:0.85rem;cursor:pointer;display:flex;align-items:center;gap:8px;">
-                    <input type="checkbox" id="showAsteroidBelt" checked style="accent-color:#8b5cf6;width:16px;height:16px;"> Asteroid Belts
-                </label>
-                <label style="color:#aaa;font-size:0.85rem;cursor:pointer;display:flex;align-items:center;gap:8px;">
-                    <input type="checkbox" id="showOrbitTrails" checked style="accent-color:#8b5cf6;width:16px;height:16px;"> Orbit Trails
-                </label>
-                <label style="color:#aaa;font-size:0.85rem;cursor:pointer;display:flex;align-items:center;gap:8px;">
-                    <input type="checkbox" id="distScaleToggle" style="accent-color:#8b5cf6;width:16px;height:16px;"> Realistic Scaling
-                </label>
-            </div>
-            
-            <div style="margin-bottom:12px;border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;">
-                <input type="text" id="searchInput" placeholder="Search catalog (e.g. Earth, Orion)..." style="width:100%;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.2);background:rgba(0,0,0,0.5);color:#fff;margin-bottom:8px;">
-                <div id="searchResults" style="max-height:100px;overflow-y:auto;background:rgba(0,0,0,0.8);border-radius:6px;font-size:0.8rem;display:none;"></div>
-            </div>
+    <div class="panel-title" style="margin-top:4px;"><span>Time Speed</span><span class="mono" id="speedLbl">1.0x</span></div>
+    <input id="speedSlider" type="range" min="0" max="10" step="0.5" value="1" style="width:100%;accent-color:var(--accent);">
 
-            <button id="calcDistBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:6px;background:rgba(139,92,246,0.2);border-color:rgba(139,92,246,0.5);">📏 Measure Distance</button>
-            <button id="addPlanetBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-top:6px;border:1px dashed rgba(255,255,255,0.3);">✨ Add Custom Planet</button>
-        </div>
-        <p id="zoomInfo" style="margin:12px 0 0;font-size:0.75rem;color:#888;text-align:center;">Scroll to zoom • Drag to pan</p>
-    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;cursor:pointer;">
+      <input type="checkbox" id="chkAsteroids" checked style="accent-color:var(--accent);"> 2,000-Rock Asteroid Belt
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;cursor:pointer;">
+      <input type="checkbox" id="chkOrbits" checked style="accent-color:var(--accent);"> Orbital Paths &amp; Comet Tail
+    </label>
 
-    <!-- Object Info Panel -->
-    <div id="infoPanel" class="info-panel" style="position:fixed;top:70px;left:-400px;transition:left 0.3s;z-index:10;background:rgba(15,15,26,0.85);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.15);padding:24px;border-radius:12px;color:#fff;width:300px;box-shadow:0 10px 40px rgba(0,0,0,0.5);">
-        <h2 id="ipTitle" style="margin:0 0 10px;font-size:1.5rem;display:flex;align-items:center;gap:8px;">Star</h2>
-        <div id="ipType" style="color:#aaccff;font-size:0.9rem;margin-bottom:15px;font-weight:600;">Type</div>
-        <div class="info-stats" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;border-top:1px solid rgba(255,255,255,0.1);padding-top:15px;">
-            <div><div style="font-size:0.7rem;color:#888;text-transform:uppercase;">Magnitude</div><div id="ipMag" style="font-weight:600;">0</div></div>
-            <div><div style="font-size:0.7rem;color:#888;text-transform:uppercase;">Planets</div><div id="ipPlanets" style="font-weight:600;">0</div></div>
-            <div><div style="font-size:0.7rem;color:#888;text-transform:uppercase;">Distance</div><div id="ipDist" style="font-weight:600;">Unknown</div></div>
-        </div>
-        <div style="display:flex;gap:10px;margin-top:20px;">
-            <button id="ipClose" class="btn btn-secondary" style="flex:1;">Close</button>
-            <button id="btnLandRover" class="btn btn-primary hidden" style="flex:1;background:linear-gradient(135deg, #f97316, #ea580c);">Land Rover (3D)</button>
-        </div>
-    </div>
-    <canvas id="solarCanvas"></canvas>
-    <script src="quickutils-core.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="rover.js"></script>
-    <script type="module" src="script.js"></script>
-    <script src="premium_injection.js"></script>
+    <input id="catalogSearch" class="input" type="search" placeholder="Jump to planet (e.g. Saturn)...">
 
+    <div class="panel-title" style="margin-top:4px;"><span>N-Body Gravity Sandbox</span><span class="mono" id="nbodyCount">0 custom</span></div>
+    <button class="btn btn-primary btn-block" id="spawnPlanetBtn" type="button">+ Slingshot Rogue Planet</button>
+    <button class="btn btn-block" id="clearNbodyBtn" type="button">Clear Rogue Bodies</button>
+  </aside>
 
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Solar System & Galaxy Explorer — Constellations, Stars & Exoplanets — Interactive Science & Simulation Guide</h2>
-    <p style="margin-bottom:1.1rem;">Explore the galaxy! Zoom from deep space through real constellations (Orion, Ursa Major, Cassiopeia) down to star systems with orbiting exoplanets. Built as part of the open-source QuickUtils ecosystem, Solar System & Galaxy Explorer — Constellations, Stars & Exoplanets delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Adjust one parameter at a time and observe how the visual model responds — controlled experiments make underlying physical or mathematical laws intuitive.</li>
-      <li style="margin-bottom:0.45rem;">Use pause, reset, and zoom controls to inspect fine-grained state transitions and boundary conditions.</li>
-      <li style="margin-bottom:0.45rem;">Pair this interactive visualization with classroom notes or textbook formulas to verify real-time behavior against analytical equations.</li>
-      <li style="margin-bottom:0.45rem;">Works on modern desktop and tablet browsers with hardware-accelerated Canvas and WebGL rendering.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Can teachers and students use this interactive simulator in class or homework?</summary>
-      <p style="margin-top:0.45rem;">Yes. It is completely free, requires no student login or installation, and runs directly in any modern school or personal web browser.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Solar System & Galaxy Explorer — Constellations, Stars & Exoplanets work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
+  <!-- Clean Bottom-Left Depth HUD (no overlapping red button!) -->
+  <div class="depth-hud">
+    <span>Zoom Depth</span>
+    <strong id="depthName">Solar System</strong>
+    <small id="depthScale">Scale: ~30 AU</small>
+  </div>
 
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=2"></script>
 </body>
 </html>

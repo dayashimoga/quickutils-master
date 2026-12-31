@@ -1,147 +1,113 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Algorithmic City Simulator | QuickUtils</title>
-    <meta name="keywords" content="QuickUtils, city, pathfinding, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    <meta property="og:title" content="Algorithmic City Simulator | QuickUtils">
-    <meta property="og:description" content="Build cities and watch real-time A* pathfinding and traffic congestion.">
-    <meta property="og:url" content="https://cityflow.quickutils.top/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Algorithmic City Simulator",
-    "url": "https://cityflow.quickutils.top/",
-    "description": "Build cities and watch real-time A* pathfinding and traffic congestion.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://cityflow.quickutils.top/">
-    <meta name="description" content="Build cities and watch real-time A* pathfinding and traffic congestion.">
-    <link rel="stylesheet" href="../../quickutils-core.css">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Flow Simulator — 2.5D Isometric Traffic &amp; A* Pathfinding | QuickUtils</title>
+  <meta name="description" content="Interactive 2.5D isometric city traffic simulator with dynamic congestion-weighted A*/Dijkstra pathfinding, day/night headlight cycle, traffic heatmap, and live analytics.">
+  <link rel="canonical" href="https://city-pathfinding.quickutils.top/">
+  <meta property="og:title" content="City Flow Simulator | QuickUtils">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"City Flow Simulator","url":"https://city-pathfinding.quickutils.top/","applicationCategory":"SimulationApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
+  </script>
 </head>
-<body class="city-bg">
-    <nav class="navbar glass-nav">
-        <div class="container nav-inner px-4">
-            <a href="../../index.html" class="brand holo-text">🏙️ City Flow Simulator</a>
-            <div id="nav-actions">
-                <span class="text-xs text-muted me-3">Agents: <span id="agentCount">0</span></span>
-                <span class="text-xs text-muted">FPS: <span id="fpsCount">60</span></span>
-            </div>
+<body>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-map" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="shell">
+    <header class="navbar">
+      <a href="https://quickutils.top" class="brand">
+        <span class="brand-badge"><svg class="icon"><use href="#i-map"/></svg></span>
+        <span>City Flow Simulator</span>
+      </a>
+      <div class="hud-pills">
+        <span class="hud-pill">Agents: <strong id="hudAgents">0</strong></span>
+        <span class="hud-pill">Congestion: <strong id="hudCongest">0%</strong></span>
+        <span class="hud-pill">Throughput: <strong id="hudThru">0/m</strong></span>
+        <span class="hud-pill">FPS: <strong id="hudFps">60</strong></span>
+      </div>
+      <div class="nav-links">
+        <div class="switcher-wrap">
+          <button class="nav-btn" id="switcherBtn" type="button"><svg class="icon"><use href="#i-grid"/></svg>Apps</button>
+          <div class="switcher-menu" id="switcherMenu">
+            <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+            <a href="https://earthexplorer.pages.dev">Earth Explorer <small>3D</small></a>
+            <a href="https://solar-system.quickutils.top">Galaxy Explorer <small>3D</small></a>
+            <a href="https://unit-converter.quickutils.top">Unit Converter <small>Tools</small></a>
+            <a href="https://retro-games.quickutils.top">Retro Arcade <small>15 Games</small></a>
+          </div>
         </div>
-    </nav>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon"><use href="#i-heart"/></svg>Support</a>
+      </div>
+    </header>
 
-    <div class="main-layout">
-        <!-- Tools Panel -->
-        <div class="tools-side glass-card p-3">
-            <h4 class="text-uppercase text-muted text-xs mb-3">Zoning Tools</h4>
-            
-            <div class="tool-grid mb-4">
-                <button class="city-tool active" data-tool="road">
-                    <div class="tool-icon">🛣️</div><div>Road</div>
-                </button>
-                <button class="city-tool" data-tool="house">
-                    <div class="tool-icon" style="color:#10b981;">🏠</div><div>Residential</div>
-                </button>
-                <button class="city-tool" data-tool="work">
-                    <div class="tool-icon" style="color:#3b82f6;">🏢</div><div>Commercial</div>
-                </button>
-                <button class="city-tool" data-tool="erase">
-                    <div class="tool-icon" style="color:#ef4444;">✖️</div><div>Bulldoze</div>
-                </button>
-            </div>
+    <aside class="sidebar">
+      <div class="sec-lbl">Zoning &amp; Road Brushes</div>
+      <div class="brush-grid">
+        <button class="btn active" data-brush="road" type="button">Road</button>
+        <button class="btn" data-brush="highway" type="button">Highway</button>
+        <button class="btn" data-brush="res" type="button">Residential</button>
+        <button class="btn" data-brush="com" type="button">Commercial</button>
+        <button class="btn" data-brush="ind" type="button">Industrial</button>
+        <button class="btn" data-brush="park" type="button">Park</button>
+        <button class="btn" data-brush="closed" type="button">Closure</button>
+        <button class="btn" data-brush="empty" type="button">Bulldoze</button>
+      </div>
 
-            <h4 class="text-uppercase text-muted text-xs mb-2">Simulation</h4>
-            <div class="d-flex gap-2 mb-3">
-                <button class="btn btn-primary flex-grow-1" id="playBtn">Pause</button>
-                <button class="btn btn-secondary flex-grow-1" id="clearBtn">Clear city</button>
-            </div>
+      <div class="sec-lbl">Simulation Controls</div>
+      <div class="brush-grid">
+        <button class="btn btn-primary" id="pauseBtn" type="button">Pause</button>
+        <button class="btn" id="clearBtn" type="button">Clear City</button>
+      </div>
+      <button class="btn" id="camBtn" type="button">Camera: 2.5D Isometric</button>
+      <button class="btn" id="demoBtn" type="button">Load Starter City</button>
 
-            <h4 class="text-uppercase text-muted text-xs mb-2">Pathfinding Algorithm</h4>
-            <select class="form-control mb-3 text-xs" id="algoSelect" style="background:rgba(255,255,255,0.1); color:#fff; border:none; padding:8px;">
-                <option value="astar">A* Search (Optimal + Fast)</option>
-                <option value="dijkstra">Dijkstra (Optimal + Slow)</option>
-                <option value="bfs">Breadth-First Search</option>
-            </select>
+      <div class="sec-lbl">Pathfinding Engine</div>
+      <select id="algoSel" class="select">
+        <option value="astar">A* (Congestion-Weighted)</option>
+        <option value="dijkstra">Dijkstra (Shortest Cost)</option>
+      </select>
 
-            <h4 class="text-uppercase text-muted text-xs mb-2">Camera Perspective</h4>
-            <button class="btn btn-outline w-100 mb-3 text-xs" id="isoToggleBtn" style="border-color:var(--neon-purple); color:var(--neon-purple);">Toggle Isometric View</button>
-            
-            <div class="stat-box p-3 mb-3" style="background:rgba(0,0,0,0.3); border-radius:4px;">
-                <div class="text-xs text-muted mb-1 d-flex justify-content-between"><span>Paths Calc:</span> <span id="nodesEval" class="text-neon-blue fw-bold">0</span></div>
-                <div class="text-xs text-muted d-flex justify-content-between"><span>Avg Calc ms:</span> <span id="pathTime" class="text-neon-blue fw-bold">0.0</span></div>
-            </div>
-            
-            <label class="text-xs text-muted d-block mb-1">Time Speed</label>
-            <input type="range" class="form-range mb-4" id="speedSlider" min="1" max="10" value="5">
+      <label style="display:flex;align-items:center;gap:7px;font-size:0.78rem;cursor:pointer;">
+        <input type="checkbox" id="chkHeat" checked style="accent-color:var(--accent);"> Traffic Heatmap Overlay
+      </label>
+      <label style="display:flex;align-items:center;gap:7px;font-size:0.78rem;cursor:pointer;">
+        <input type="checkbox" id="chkFrontier" style="accent-color:var(--accent);"> Live Search Frontier
+      </label>
 
-            <div class="stat-box p-3">
-                <div class="text-neon-amber fw-bold mb-1">Traffic Congestion</div>
-                <div class="progress-container mb-2" style="height: 10px; background: rgba(255,255,255,0.1); border-radius:5px;">
-                    <div id="congestionBar" class="progress-bar" style="width: 0%; background: linear-gradient(90deg, #10b981, #ef4444);"></div>
-                </div>
-                <p class="text-xs text-muted m-0">Cars dynamically recalculate A* paths when roads congest. Heavy traffic causes delays.</p>
-            </div>
+      <div class="sec-lbl">Time Speed (<span id="speedLbl">1x</span>)</div>
+      <input id="speedSlider" type="range" min="0.5" max="4" step="0.5" value="1" style="width:100%;accent-color:var(--accent);">
 
-            <button class="btn btn-outline w-100 mt-3" id="demoBtn">Load Demo Grid</button>
-        </div>
+      <div class="sec-lbl">City Analytics</div>
+      <div class="analytics-card">
+        <div>Avg Commute: <strong id="anCommute">0.0s</strong></div>
+        <div>Paths Solved: <strong id="anPaths">0</strong></div>
+        <div>Active Closures: <strong id="anClosures">0</strong></div>
+        <div style="font-size:0.65rem;color:#94a3b8;margin-top:3px;">Click any car to inspect its live A* route &amp; ETA.</div>
+      </div>
+    </aside>
 
-        <!-- Canvas Area -->
-        <div class="canvas-region">
-            <canvas id="cityCanvas"></canvas>
-        </div>
-    </div>
+    <main class="canvas-wrap">
+      <canvas id="cityCanvas"></canvas>
+      <div class="clock-overlay" id="clockOverlay">Time: 15:00 · DAY</div>
+      <div class="agent-card" id="agentCard"></div>
+    </main>
+  </div>
 
-    <script src="../../quickutils-core.js"></script>
-    <script src="script.js"></script>
-    <script src="premium_injection.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Algorithmic City Simulator — Interactive Science & Simulation Guide</h2>
-    <p style="margin-bottom:1.1rem;">Build cities and watch real-time A* pathfinding and traffic congestion. Built as part of the open-source QuickUtils ecosystem, Algorithmic City Simulator delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Adjust one parameter at a time and observe how the visual model responds — controlled experiments make underlying physical or mathematical laws intuitive.</li>
-      <li style="margin-bottom:0.45rem;">Use pause, reset, and zoom controls to inspect fine-grained state transitions and boundary conditions.</li>
-      <li style="margin-bottom:0.45rem;">Pair this interactive visualization with classroom notes or textbook formulas to verify real-time behavior against analytical equations.</li>
-      <li style="margin-bottom:0.45rem;">Works on modern desktop and tablet browsers with hardware-accelerated Canvas and WebGL rendering.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Can teachers and students use this interactive simulator in class or homework?</summary>
-      <p style="margin-top:0.45rem;">Yes. It is completely free, requires no student login or installation, and runs directly in any modern school or personal web browser.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Algorithmic City Simulator work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
-
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
-
-<!-- redeploy retry -->
