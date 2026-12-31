@@ -1,128 +1,170 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Resume Builder — Create Professional Resumes | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Resume Builder — ATS Checker, Drag-Reorder &amp; PDF Export | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Resume Builder \u2014 Create Professional Resumes",
+    "name": "Resume Builder",
     "url": "https://resume.quickutils.top/",
-    "description": "Build professional resumes with multiple templates. Real-time preview, drag sections, PDF export. Free online resume builder.",
+    "description": "Free privacy-first resume builder with live A4/Letter preview, ATS keyword checker, design controls, section reordering, JSON import/export, and PDF print.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://resume.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, resume, builder, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Resume Builder — Create Professional Resumes | QuickUtils">
-    <meta property="og:description" content="Build professional resumes with multiple templates. Real-time preview, drag sections, PDF export. Free online resume builder.">
-    <meta property="og:url" content="https://quickutils.top/resume-builder/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Build professional resumes with multiple templates. Real-time preview, drag sections, PDF export. Free online resume builder.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://resume.quickutils.top/">
+  <meta name="description" content="Build ATS-friendly resumes in your browser with drag-and-drop sections, font/accent/density controls, keyword checker, JSON import/export, and print to PDF.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Resume Builder | QuickUtils">
+  <meta property="og:url" content="https://resume.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@400;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand">📄 Resume Builder</a>
-        <div class="nav-links">
-            <button class="btn btn-sm btn-primary" id="exportPdfBtn">📄 Export PDF</button>
-            <button class="btn btn-sm btn-secondary" id="saveBtn">💾 Save</button>
-            <button class="btn btn-sm btn-secondary" id="exportJsonBtn">📦 JSON</button>
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
-        </div>
-    </div></nav>
-    <main class="builder-layout">
-        <aside class="edit-panel" id="editPanel">
-            <div class="template-selector glass-card">
-                <h3>Template</h3>
-                <div class="template-grid">
-                    <button class="tmpl-btn active" data-tmpl="modern">Modern</button>
-                    <button class="tmpl-btn" data-tmpl="classic">Classic</button>
-                    <button class="tmpl-btn" data-tmpl="creative">Creative</button>
-                    <button class="tmpl-btn" data-tmpl="minimal">Minimal</button>
-                </div>
-            </div>
-            <div class="section-editor glass-card" id="personalSection">
-                <h3>👤 Personal Info</h3>
-                <input type="text" id="fullName" placeholder="Full Name" value="John Doe">
-                <input type="text" id="jobTitle" placeholder="Job Title" value="Senior Software Engineer">
-                <input type="email" id="email" placeholder="Email" value="john@example.com">
-                <input type="tel" id="phone" placeholder="Phone" value="+1 (555) 123-4567">
-                <input type="text" id="location" placeholder="Location" value="San Francisco, CA">
-                <input type="url" id="website" placeholder="Website / LinkedIn" value="linkedin.com/in/johndoe">
-            </div>
-            <div class="section-editor glass-card" id="summarySection">
-                <h3>📝 Summary</h3>
-                <textarea id="summary" rows="3" placeholder="Professional summary...">Experienced software engineer with 8+ years building scalable web applications. Expert in React, Node.js, and cloud architecture. Passionate about clean code and mentoring teams.</textarea>
-            </div>
-            <div class="section-editor glass-card" id="experienceSection">
-                <h3>💼 Experience <button class="btn btn-sm btn-secondary add-entry" data-section="experience">+ Add</button></h3>
-                <div id="experienceEntries"></div>
-            </div>
-            <div class="section-editor glass-card" id="educationSection">
-                <h3>🎓 Education <button class="btn btn-sm btn-secondary add-entry" data-section="education">+ Add</button></h3>
-                <div id="educationEntries"></div>
-            </div>
-            <div class="section-editor glass-card" id="skillsSection">
-                <h3>🛠️ Skills</h3>
-                <textarea id="skills" rows="2" placeholder="Comma-separated skills">JavaScript, TypeScript, React, Node.js, Python, AWS, Docker, PostgreSQL, MongoDB, GraphQL, CI/CD, Agile</textarea>
-            </div>
-        </aside>
-        <div class="preview-area">
-            <div class="resume-page" id="resumePage"></div>
-        </div>
-    </main>
-    <footer class="footer"><div class="container copyright">© 2026 QuickUtils. All rights reserved.</div></footer>
-    <script src="quickutils-core.js"></script>
-    <script src="script.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Resume Builder — Create Professional Resumes — Practical Workflow & Local Privacy Guide</h2>
-    <p style="margin-bottom:1.1rem;">Build professional resumes with multiple templates. Real-time preview, drag sections, PDF export. Free online resume builder. Built as part of the open-source QuickUtils ecosystem, Resume Builder — Create Professional Resumes delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Keep your work organized by starting from a built-in template or preset, then customizing fields to match your exact goal.</li>
-      <li style="margin-bottom:0.45rem;">Export your finished output (PDF, PNG, JSON, or print-ready view) regularly so you maintain offline backups across devices.</li>
-      <li style="margin-bottom:0.45rem;">Your personal documents, itineraries, schedules, and study decks are stored locally in browser storage rather than on third-party clouds.</li>
-      <li style="margin-bottom:0.45rem;">Switch between dark and light themes using the top navigation toggle for comfortable extended reading or planning sessions.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Do I need to sign up or pay a subscription to export my work?</summary>
-      <p style="margin-top:0.45rem;">No. Every feature and export option is 100% free with zero account walls, keeping your personal documents private on your own device.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Resume Builder — Create Professional Resumes work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+  <header class="qu-navbar">
+    <div class="nav-left">
+      <a href="https://quickutils.top" class="brand"><i data-lucide="file-user"></i><span>Resume Builder</span></a>
     </div>
-  </section>
+    <div class="nav-right">
+      <button class="btn" id="openAtsBtn"><i data-lucide="scan-search"></i> ATS Checker</button>
+      <button class="btn" id="exportJsonBtn"><i data-lucide="download"></i> Export JSON</button>
+      <button class="btn" id="importJsonBtn"><i data-lucide="upload"></i> Import JSON</button>
+      <input type="file" id="importJsonInput" accept=".json" hidden>
+      <button class="btn btn-primary" id="printPdfBtn"><i data-lucide="printer"></i> Export PDF</button>
+      <div class="switcher-wrap">
+        <button class="btn" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://circuits.quickutils.top"><i data-lucide="zap"></i> Circuit Designer</a>
+          <a class="switcher-item" href="https://image.quickutils.top"><i data-lucide="image"></i> Image Converter</a>
+          <a class="switcher-item" href="https://json.quickutils.top"><i data-lucide="braces"></i> JSON Explorer</a>
+          <a class="switcher-item" href="https://nettools.quickutils.top"><i data-lucide="network"></i> Network Tools</a>
+          <a class="switcher-item" href="https://pdfstudio.quickutils.top"><i data-lucide="file-text"></i> PDF Studio</a>
+        </div>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn"><i data-lucide="heart"></i> Support</a>
+    </div>
+  </header>
 
+  <div class="builder-layout">
+    <aside class="editor-pane">
+      <!-- Design Panel -->
+      <div class="form-card">
+        <h3><span>Design &amp; Typography</span></h3>
+        <div class="swatch-row">
+          <span class="accent-dot" style="background:#6366f1;" data-accent="#6366f1"></span>
+          <span class="accent-dot" style="background:#8b5cf6;" data-accent="#8b5cf6"></span>
+          <span class="accent-dot" style="background:#0ea5e9;" data-accent="#0ea5e9"></span>
+          <span class="accent-dot" style="background:#10b981;" data-accent="#10b981"></span>
+          <span class="accent-dot" style="background:#e11d48;" data-accent="#e11d48"></span>
+          <input type="color" id="accentPicker" value="#6366f1" style="width:28px;height:24px;padding:0;margin:0;border:none;background:none;cursor:pointer;">
+        </div>
+        <select id="fontPairing">
+          <option value="'Inter', system-ui, sans-serif">Inter (Modern Sans)</option>
+          <option value="'Merriweather', Georgia, serif">Merriweather (Classic Serif)</option>
+          <option value="'JetBrains Mono', monospace">JetBrains Mono (Tech)</option>
+        </select>
+        <div class="seg-row" id="densityRow">
+          <button class="btn btn-sm" data-dens="compact">Compact</button>
+          <button class="btn btn-sm active" data-dens="standard">Standard</button>
+          <button class="btn btn-sm" data-dens="spacious">Spacious</button>
+        </div>
+      </div>
+
+      <!-- Drag-and-Drop Section Order & Toggles -->
+      <div class="form-card">
+        <h3><span>Section Order (Drag)</span></h3>
+        <div class="reorder-list" id="sectionOrderList"></div>
+      </div>
+
+      <!-- Personal Info -->
+      <div class="form-card">
+        <h3><span>Personal Info</span></h3>
+        <input type="text" id="pName" placeholder="Full Name">
+        <input type="text" id="pTitle" placeholder="Job Title">
+        <input type="email" id="pEmail" placeholder="Email">
+        <input type="tel" id="pPhone" placeholder="+1 (555) 123-4567">
+        <input type="text" id="pLoc" placeholder="City, Country">
+        <input type="url" id="pLink" placeholder="https://linkedin.com/in/you">
+      </div>
+
+      <!-- Summary -->
+      <div class="form-card">
+        <h3><span>Summary</span></h3>
+        <textarea id="pSummary" rows="3"></textarea>
+      </div>
+
+      <!-- Experience -->
+      <div class="form-card">
+        <h3><span>Experience</span><button class="btn btn-sm" id="addExpBtn">+ Add</button></h3>
+        <div id="expEditor"></div>
+      </div>
+
+      <!-- Education -->
+      <div class="form-card">
+        <h3><span>Education</span><button class="btn btn-sm" id="addEduBtn">+ Add</button></h3>
+        <div id="eduEditor"></div>
+      </div>
+
+      <!-- Skills, Projects, Certs, Languages -->
+      <div class="form-card">
+        <h3><span>Skills (comma-separated)</span></h3>
+        <textarea id="pSkills" rows="2"></textarea>
+      </div>
+      <div class="form-card">
+        <h3><span>Projects</span><button class="btn btn-sm" id="addProjBtn">+ Add</button></h3>
+        <div id="projEditor"></div>
+      </div>
+      <div class="form-card">
+        <h3><span>Certifications (one per line)</span></h3>
+        <textarea id="pCerts" rows="2"></textarea>
+      </div>
+      <div class="form-card">
+        <h3><span>Languages (comma-separated)</span></h3>
+        <input type="text" id="pLangs" placeholder="English (Native), Spanish (B2)">
+      </div>
+    </aside>
+
+    <main class="preview-pane">
+      <div class="preview-toolbar">
+        <span class="mono" style="font-size:0.74rem;color:var(--text-muted);">Zoom</span>
+        <input type="range" id="zoomSlider" min="50" max="150" value="90" style="width:100px;accent-color:var(--accent);">
+        <span class="mono" id="zoomVal" style="font-size:0.74rem;min-width:36px;">90%</span>
+        <select id="paperSize" style="width:auto;margin:0;padding:0.2rem 0.5rem;font-size:0.74rem;">
+          <option value="1122">A4 (1122px)</option>
+          <option value="1056">US Letter (1056px)</option>
+        </select>
+      </div>
+      <div class="paper-wrap" id="paperWrap">
+        <article class="resume-paper" id="resumePaper"></article>
+      </div>
+    </main>
+  </div>
+
+  <!-- ATS Keyword Checker Modal -->
+  <div class="modal-overlay hidden" id="atsModal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <h2 style="font-size:1.05rem;">ATS Keyword Checker</h2>
+        <button class="btn btn-sm" id="closeAtsBtn"><i data-lucide="x"></i></button>
+      </div>
+      <textarea id="jdInput" rows="5" placeholder="Paste the target job description here..."></textarea>
+      <button class="btn btn-primary" id="runAtsBtn" style="width:100%;">Analyze Match</button>
+      <div id="atsResults" style="margin-top:0.9rem;"></div>
+    </div>
+  </div>
+
+  <div id="qu-toast-container"></div>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
-
-<!-- redeploy trigger -->

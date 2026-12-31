@@ -1,387 +1,240 @@
-/* Image Converter - Full Implementation */
-'use strict';
-(function(){
-const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
-const PRESETS={passport:{w:413,h:531,label:'Passport 35×45mm'},stamp:{w:295,h:354,label:'Stamp 25×30mm'},postcard:{w:1200,h:1800,label:'Postcard 4×6"'},a4:{w:2480,h:3508,label:'A4 210×297mm'},a3:{w:3508,h:4961,label:'A3 297×420mm'},hd:{w:1920,h:1080,label:'HD 1920×1080'},'4k':{w:3840,h:2160,label:'4K'},square:{w:1080,h:1080,label:'Square'},icon:{w:512,h:512,label:'Icon'},favicon:{w:32,h:32,label:'Favicon'}};
-const TILE_PRESETS={passport:{rows:4,cols:2,pw:2480,ph:3508,tw:413,th:531},stamp:{rows:5,cols:4,pw:2480,ph:3508,tw:295,th:354},postcard:{rows:1,cols:1,pw:1200,ph:1800,tw:1200,th:1800},a4grid:{rows:4,cols:2,pw:2480,ph:3508},a3grid:{rows:5,cols:3,pw:3508,ph:4961}};
-
-let origImg=null,currentImg=null,rotation=0,flipH=false,flipV=false,images=[];
-let cropMode=false,cropStart=null,cropRect=null;
-let filters = { bright: 100, cont: 100, sat: 100, hue: 0, invert: false, sepia: false, gray: false };
-let undoStack = null;
-
-const dropZone=$('#dropZone'),fileInput=$('#fileInput'),editor=$('#editor');
-const canvas=$('#previewCanvas'),ctx=canvas.getContext('2d', { willReadFrequently: true });
-const wrapper=$('#canvasWrapper');
-
-// Drop zone
-dropZone.addEventListener('click',()=>fileInput.click());
-dropZone.addEventListener('dragover',e=>{e.preventDefault();dropZone.classList.add('dragover');});
-dropZone.addEventListener('dragleave',()=>dropZone.classList.remove('dragover'));
-dropZone.addEventListener('drop',e=>{e.preventDefault();dropZone.classList.remove('dragover');handleFiles(e.dataTransfer.files);});
-fileInput.addEventListener('change',e=>handleFiles(e.target.files));
-
-function handleFiles(files){
-  if(!files.length)return;
-  images=[];
-  Array.from(files).forEach(f=>{
-    const reader=new FileReader();
-    reader.onload=ev=>{
-      const img=new Image();
-      img.onload=()=>{images.push({img,name:f.name,size:f.size});if(images.length===1)loadImage(img,f);if(images.length>1)$('#downloadAllBtn').style.display='inline-flex';};
-      img.src=ev.target.result;
-    };
-    reader.readAsDataURL(f);
-  });
+/* Image Converter — Live Filter, Compare Slider, ICO Encoder & EXIF Parser */
+const $ = (s) => document.querySelector(s);
+function refreshIcons() { if (typeof window.lucide !== 'undefined') window.lucide.createIcons(); }
+function showToast(msg) {
+  let c = $('#qu-toast-container');
+  if (!c) { c = document.createElement('div'); c.id = 'qu-toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div'); t.className = 'qu-toast'; t.textContent = msg;
+  c.appendChild(t); setTimeout(() => t.remove(), 2000);
+}
+function fmtBytes(b) {
+  if (b < 1024) return `${b} B`;
+  if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
+  return `${(b / 1048576).toFixed(2)} MB`;
 }
 
-function loadImage(img,file){
-  origImg=img;currentImg=img;rotation=0;flipH=false;flipV=false;cropMode=false;
-  filters = { bright: 100, cont: 100, sat: 100, hue: 0, invert: false, sepia: false, gray: false };
-  if(typeof QU !== 'undefined' && QU.UndoStack) undoStack = new QU.UndoStack(20);
-  
-  $('#widthInput').value=img.naturalWidth;$('#heightInput').value=img.naturalHeight;
-  dropZone.style.display='none';editor.style.display='flex';
-  
-  pushState(); // Save initial state
-  render();
-  updateInfo(file);
+// Feature-detect AVIF encoding
+const testC = document.createElement('canvas'); testC.width = 2; testC.height = 2;
+const avifSupported = testC.toDataURL('image/avif').startsWith('data:image/avif');
+if (!avifSupported) {
+  const opt = $('#avifOpt');
+  opt.textContent = 'AVIF (browser unsupported)';
+  opt.disabled = true;
 }
 
-function updateInfo(file) {
-  const kb=(file?.size||0)/1024;
-  let text = `${origImg.naturalWidth}×${origImg.naturalHeight}`;
-  if(currentImg !== origImg && currentImg) text += ` → ${currentImg.naturalWidth}×${currentImg.naturalHeight}`;
-  if(kb > 0) text += ` • ${kb>1024?(kb/1024).toFixed(1)+'MB':Math.round(kb)+'KB'} • ${file?.name||'merged.png'}`;
-  $('#imageInfo').textContent = text;
-}
+let origFile = null, origImg = new Image(), origUrl = '', convBlob = null, convUrl = '';
+let rotDeg = 0, flipH = 1, flipV = 1, compareMode = false, debounceTimer = null;
 
-function render(){
-  let w=parseInt($('#widthInput').value)||origImg.naturalWidth;
-  let h=parseInt($('#heightInput').value)||origImg.naturalHeight;
-  // Apply rotation swap
-  const swap=rotation%180!==0;
-  canvas.width=swap?h:w;canvas.height=swap?w:h;
-  
-  // Apply CSS filters directly to context if possible
-  const fstr = `brightness(${filters.bright/100}) contrast(${filters.cont/100}) saturate(${filters.sat/100}) hue-rotate(${filters.hue}deg) ${filters.invert?'invert(1)':''} ${filters.sepia?'sepia(1)':''} ${filters.gray?'grayscale(1)':''}`;
-  ctx.filter = fstr;
-
-  ctx.save();
-  ctx.translate(canvas.width/2,canvas.height/2);
-  ctx.rotate(rotation*Math.PI/180);
-  if(flipH)ctx.scale(-1,1);if(flipV)ctx.scale(1,-1);
-  ctx.drawImage(currentImg,-w/2,-h/2,w,h);
-  ctx.restore();
-  ctx.filter = 'none'; // reset
-}
-
-// State Management
-function pushState() {
-    if(!undoStack) return;
-    const w=parseInt($('#widthInput').value), h=parseInt($('#heightInput').value);
-    undoStack.push({
-        dataUrl: currentImg.src,
-        w, h, rotation, flipH, flipV, filters: {...filters}
-    });
-}
-
-function restoreState(state) {
-    if(!state) return;
-    const img = new Image();
-    img.onload = () => {
-        currentImg = img;
-        $('#widthInput').value = state.w;
-        $('#heightInput').value = state.h;
-        rotation = state.rotation; flipH = state.flipH; flipV = state.flipV;
-        filters = {...state.filters};
-        render();
-        updateInfo();
-    };
-    img.src = state.dataUrl;
-}
-
-$('#undoBtn')?.addEventListener('click', () => { if(undoStack && undoStack.canUndo()) restoreState(undoStack.undo()); });
-$('#redoBtn')?.addEventListener('click', () => { if(undoStack && undoStack.canRedo()) restoreState(undoStack.redo()); });
-
-// Filters UI
-$('#toggleFiltersBtn')?.addEventListener('click', () => $('#filtersPanel').classList.toggle('hidden'));
-['fBright', 'fCont', 'fSat', 'fHue'].forEach(id => {
-    $(`#${id}`)?.addEventListener('input', () => { filters[id.replace('f','').toLowerCase()] = $(`#${id}`).value; render(); pushState(); });
-});
-$('#btnSepia')?.addEventListener('click', () => { filters.sepia = !filters.sepia; render(); pushState(); });
-$('#btnGray')?.addEventListener('click', () => { filters.gray = !filters.gray; render(); pushState(); });
-$('#btnInvert')?.addEventListener('click', () => { filters.invert = !filters.invert; render(); pushState(); });
-
-// Watermark
-let wmCanvas = document.createElement('canvas');
-$('#toggleWmBtn')?.addEventListener('click', () => $('#wmPanel').classList.toggle('hidden'));
-$('#applyWmBtn')?.addEventListener('click', () => {
-   const text = $('#wmText').value;
-   if(!text) return;
-   const color = $('#wmColor').value;
-   const op = parseInt($('#wmOpacity').value)/100;
-   const size = parseInt($('#wmSize').value);
-   
-   ctx.save();
-   ctx.globalAlpha = op;
-   ctx.fillStyle = color;
-   ctx.font = `bold ${size}px Inter, sans-serif`;
-   const metrics = ctx.measureText(text);
-   ctx.fillText(text, canvas.width - metrics.width - 20, canvas.height - 20);
-   ctx.restore();
-   
-   // Base64 out to new image
-   const img = new Image();
-   img.onload = () => { currentImg = img; rotation = 0; flipH = false; flipV = false; render(); pushState(); };
-   img.src = canvas.toDataURL();
-});
-
-// Compare Feature
-let compareActive = false;
-$('#compareBtn')?.addEventListener('click', () => {
-    const overlay = $('#compareOverlay');
-    compareActive = !compareActive;
-    if(compareActive) {
-        overlay.classList.remove('hidden');
-        const cCanvas = $('#compareCanvas');
-        cCanvas.width = canvas.width;
-        cCanvas.height = canvas.height;
-        const cCtx = cCanvas.getContext('2d');
-        // draw original
-        cCtx.drawImage(origImg, 0, 0, cCanvas.width, cCanvas.height);
-        
-        // initialize slider
-        $('#compareSlider').style.left = '50%';
-        updateCompareClip(50);
-    } else {
-        overlay.classList.add('hidden');
+function parseJpegExifBasic(ab) {
+  const dv = new DataView(ab);
+  if (dv.byteLength < 4 || dv.getUint16(0) !== 0xffd8) return 'Non-JPEG format (no APP1 EXIF header).';
+  let off = 2;
+  while (off + 4 < dv.byteLength) {
+    const marker = dv.getUint16(off);
+    if (marker === 0xffe1) {
+      const len = dv.getUint16(off + 2);
+      const sig = String.fromCharCode(dv.getUint8(off + 4), dv.getUint8(off + 5), dv.getUint8(off + 6), dv.getUint8(off + 7));
+      if (sig === 'Exif') {
+        const text = new TextDecoder('latin1').decode(new Uint8Array(ab, off + 4, Math.min(len, 512)));
+        const hasGps = /GPS/i.test(text);
+        const dt = (text.match(/\d{4}:\d{2}:\d{2} \d{2}:\d{2}:\d{2}/) || [])[0];
+        return `APP1 EXIF found (${len} bytes)<br>DateTime: ${dt || 'Present/Unparsed'}<br>GPS tag: ${hasGps ? 'Detected (stripped)' : 'None'}<br>Status: Will be wiped on export`;
+      }
     }
-});
-
-function updateCompareClip(pct) {
-    const w = canvas.width;
-    $('#compareCanvas').style.clipPath = `polygon(0 0, ${pct}% 0, ${pct}% 100%, 0 100%)`;
+    if ((marker & 0xff00) !== 0xff00) break;
+    off += 2 + dv.getUint16(off + 2);
+  }
+  return 'No APP1 EXIF block detected.';
 }
 
-// Compare slider drag
-let cDrag = false;
-$('#compareSlider')?.addEventListener('mousedown', () => cDrag = true);
-window.addEventListener('mouseup', () => cDrag = false);
-window.addEventListener('mousemove', e => {
-    if(!cDrag) return;
-    const rect = $('#canvasWrapper').getBoundingClientRect();
-    let pct = ((e.clientX - rect.left) / rect.width) * 100;
-    pct = Math.max(0, Math.min(100, pct));
-    $('#compareSlider').style.left = `${pct}%`;
-    updateCompareClip(pct);
-});
-
-// Resize with aspect ratio lock
-const widthInput=$('#widthInput'),heightInput=$('#heightInput'),lockRatio=$('#lockRatio');
-let aspectRatio=1;
-widthInput.addEventListener('input',()=>{
-  if(lockRatio.checked&&origImg){
-    aspectRatio=origImg.naturalWidth/origImg.naturalHeight;
-    heightInput.value=Math.round(parseInt(widthInput.value)/aspectRatio);
-  }
-  render();
-});
-heightInput.addEventListener('input',()=>{
-  if(lockRatio.checked&&origImg){
-    aspectRatio=origImg.naturalWidth/origImg.naturalHeight;
-    widthInput.value=Math.round(parseInt(heightInput.value)*aspectRatio);
-  }
-  render();
-});
-
-// Quality slider
-$('#qualitySlider').addEventListener('input',e=>$('#qualityVal').textContent=e.target.value+'%');
-
-// Rotation
-$('#rotateLeftBtn').addEventListener('click',()=>{rotation=(rotation-90+360)%360;render(); pushState(); });
-$('#rotateRightBtn').addEventListener('click',()=>{rotation=(rotation+90)%360;render(); pushState(); });
-$('#flipHBtn').addEventListener('click',()=>{flipH=!flipH;render(); pushState(); });
-$('#flipVBtn').addEventListener('click',()=>{flipV=!flipV;render(); pushState(); });
-
-// Presets
-$('#presetSelect')?.addEventListener('change',e=>{
-  const p=PRESETS[e.target.value];
-  if(!p) {
-      if(e.target.value === 'story') { widthInput.value=1080; heightInput.value=1920; }
-  } else {
-      widthInput.value=p.w;heightInput.value=p.h;
-  }
-  lockRatio.checked=false;render(); pushState(); e.target.value='';
-});
-
-// Crop
-$('#cropBtn').addEventListener('click',()=>{
-  cropMode=!cropMode;
-  const overlay=$('#cropOverlay');
-  overlay.style.display=cropMode?'block':'none';
-  if(!cropMode&&cropRect){applyCrop();}
-});
-
-const cropOverlay=$('#cropOverlay');
-cropOverlay.addEventListener('mousedown',e=>{
-  const rect=cropOverlay.getBoundingClientRect();
-  cropStart={x:e.clientX-rect.left,y:e.clientY-rect.top};
-  const box=$('#cropBox');box.style.left=cropStart.x+'px';box.style.top=cropStart.y+'px';box.style.width='0';box.style.height='0';
-});
-cropOverlay.addEventListener('mousemove',e=>{
-  if(!cropStart)return;
-  const rect=cropOverlay.getBoundingClientRect();
-  const x=e.clientX-rect.left,y=e.clientY-rect.top;
-  const box=$('#cropBox');
-  box.style.left=Math.min(cropStart.x,x)+'px';box.style.top=Math.min(cropStart.y,y)+'px';
-  box.style.width=Math.abs(x-cropStart.x)+'px';box.style.height=Math.abs(y-cropStart.y)+'px';
-});
-cropOverlay.addEventListener('mouseup',e=>{
-  if(!cropStart)return;
-  const rect=cropOverlay.getBoundingClientRect();
-  const x=e.clientX-rect.left,y=e.clientY-rect.top;
-  const scaleX=canvas.width/rect.width,scaleY=canvas.height/rect.height;
-  cropRect={x:Math.min(cropStart.x,x)*scaleX,y:Math.min(cropStart.y,y)*scaleY,w:Math.abs(x-cropStart.x)*scaleX,h:Math.abs(y-cropStart.y)*scaleY};
-  cropStart=null;
-});
-
-function applyCrop(){
-  if(!cropRect||cropRect.w<5||cropRect.h<5)return;
-  const tmpCanvas=document.createElement('canvas');
-  tmpCanvas.width=cropRect.w;tmpCanvas.height=cropRect.h;
-  const tmpCtx=tmpCanvas.getContext('2d');
-  // Draw current canvas state into crop to preserve filters
-  tmpCtx.drawImage(canvas,cropRect.x,cropRect.y,cropRect.w,cropRect.h,0,0,cropRect.w,cropRect.h);
-  
-  const img=new Image();
-  img.onload=()=>{
-      currentImg=img;
-      widthInput.value=Math.round(cropRect.w);
-      heightInput.value=Math.round(cropRect.h);
-      rotation=0;flipH=false;flipV=false;
-      // Filters are baked in, reset them
-      filters = { bright: 100, cont: 100, sat: 100, hue: 0, invert: false, sepia: false, gray: false };
-      $('#fBright').value=100; $('#fCont').value=100; $('#fSat').value=100; $('#fHue').value=0;
-      
-      render();
-      pushState();
+async function loadImageFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  origFile = file;
+  const ab = await file.arrayBuffer();
+  $('#exifInfo').innerHTML = parseJpegExifBasic(ab);
+  if (origUrl) URL.revokeObjectURL(origUrl);
+  origUrl = URL.createObjectURL(file);
+  origImg = new Image();
+  origImg.onload = () => {
+    rotDeg = 0; flipH = 1; flipV = 1;
+    $('#outW').value = origImg.naturalWidth;
+    $('#outH').value = origImg.naturalHeight;
+    $('#imgOrig').src = origUrl;
+    $('#dropPrompt').classList.add('hidden');
+    $('#compareWrap').classList.remove('hidden');
+    $('#downloadBtn').disabled = false;
+    $('#copyBase64Btn').disabled = false;
+    scheduleRender();
   };
-  img.src=tmpCanvas.toDataURL();
-  cropRect=null;$('#cropOverlay').style.display='none';cropMode=false;
+  origImg.src = origUrl;
 }
 
-// Reset
-$('#resetBtn').addEventListener('click',()=>{
-  if(!origImg)return;currentImg=origImg;rotation=0;flipH=false;flipV=false;
-  widthInput.value=origImg.naturalWidth;heightInput.value=origImg.naturalHeight;
-  lockRatio.checked=true;render();
-});
+function getFilterStr() {
+  return `brightness(${$('#fBright').value}%) contrast(${$('#fContrast').value}%) saturate(${$('#fSat').value}%) blur(${$('#fBlur').value}px) grayscale(${$('#fGray').value}%)`;
+}
 
-// Download
-$('#downloadBtn').addEventListener('click',()=>{
-  const fmt=$('#formatSelect').value;
-  const quality=parseInt($('#qualitySlider').value)/100;
-  const dataUrl=canvas.toDataURL(`image/${fmt}`,quality);
-  const a=document.createElement('a');a.download=`converted.${fmt==='jpeg'?'jpg':fmt}`;a.href=dataUrl;a.click();
-});
+function renderToCanvas(targetW, targetH, forceBg) {
+  const c = document.createElement('canvas');
+  const swapped = Math.abs(rotDeg) % 180 === 90;
+  c.width = swapped ? targetH : targetW;
+  c.height = swapped ? targetW : targetH;
+  const ctx = c.getContext('2d');
+  if (forceBg) { ctx.fillStyle = $('#bgFill').value; ctx.fillRect(0, 0, c.width, c.height); }
+  ctx.filter = getFilterStr();
+  ctx.translate(c.width / 2, c.height / 2);
+  ctx.rotate((rotDeg * Math.PI) / 180);
+  ctx.scale(flipH, flipV);
+  ctx.drawImage(origImg, -targetW / 2, -targetH / 2, targetW, targetH);
+  return c;
+}
 
-// Batch download
-$('#downloadAllBtn').addEventListener('click',()=>{
-  const fmt=$('#formatSelect').value;
-  const quality=parseInt($('#qualitySlider').value)/100;
-  const w=parseInt(widthInput.value),h=parseInt(heightInput.value);
-  images.forEach((item,i)=>{
-    const tmpC=document.createElement('canvas');tmpC.width=w;tmpC.height=h;
-    const tmpCtx=tmpC.getContext('2d');tmpCtx.drawImage(item.img,0,0,w,h);
-    const a=document.createElement('a');a.download=`batch_${i+1}.${fmt==='jpeg'?'jpg':fmt}`;a.href=tmpC.toDataURL(`image/${fmt}`,quality);a.click();
+async function packIcoBlob(imgCanvas) {
+  const sizes = [16, 32, 48];
+  const pngs = await Promise.all(sizes.map(async (sz) => {
+    const c = document.createElement('canvas'); c.width = sz; c.height = sz;
+    c.getContext('2d').drawImage(imgCanvas, 0, 0, sz, sz);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+    return new Uint8Array(await blob.arrayBuffer());
+  }));
+  const headerLen = 6 + 16 * sizes.length;
+  const totalLen = headerLen + pngs.reduce((s, p) => s + p.byteLength, 0);
+  const out = new Uint8Array(totalLen);
+  const dv = new DataView(out.buffer);
+  dv.setUint16(0, 0, true); dv.setUint16(2, 1, true); dv.setUint16(4, sizes.length, true);
+  let offset = headerLen;
+  sizes.forEach((sz, i) => {
+    const entry = 6 + i * 16;
+    dv.setUint8(entry, sz); dv.setUint8(entry + 1, sz);
+    dv.setUint8(entry + 2, 0); dv.setUint8(entry + 3, 0);
+    dv.setUint16(entry + 4, 1, true); dv.setUint16(entry + 6, 32, true);
+    dv.setUint32(entry + 8, pngs[i].byteLength, true);
+    dv.setUint32(entry + 12, offset, true);
+    out.set(pngs[i], offset);
+    offset += pngs[i].byteLength;
   });
-});
-
-// Photo Tiles
-$('#tilesBtn').addEventListener('click',()=>{if(!origImg){alert('Load an image first');return;}$('#tilesModal').classList.add('active');});
-$('#closeTiles').addEventListener('click',()=>$('#tilesModal').classList.remove('active'));
-
-$('#tilePresetSelect')?.addEventListener('change', e => {
-     const v = e.target.value;
-     if(!v) return;
-     if(v === 'passport-a4') { $('#tileLayout').value='a4grid'; $('#tileImgSize').value='passport'; $('#tileRows').value=4; $('#tileCols').value=2; $('#tileSpacing').value=20; }
-     if(v === 'passport-a3') { $('#tileLayout').value='a3grid'; $('#tileImgSize').value='passport'; $('#tileRows').value=6; $('#tileCols').value=3; $('#tileSpacing').value=20; }
-     if(v === 'stamp-a4') { $('#tileLayout').value='a4grid'; $('#tileImgSize').value='stamp'; $('#tileRows').value=6; $('#tileCols').value=6; $('#tileSpacing').value=15; }
-     if(v === 'collage-4') { $('#tileLayout').value='square'; $('#tileImgSize').value='auto'; $('#tileRows').value=2; $('#tileCols').value=2; $('#tileSpacing').value=10; }
-});
-
-$('#tileLayout').addEventListener('change',e=>{
-  const p=TILE_PRESETS[e.target.value];if(!p)return;
-  if(p.rows)$('#tileRows').value=p.rows;if(p.cols)$('#tileCols').value=p.cols;
-});
-
-$('#generateTiles').addEventListener('click',()=>{
-  if(!origImg)return;
-  const rows=parseInt($('#tileRows').value),cols=parseInt($('#tileCols').value);
-  const spacing=parseInt($('#tileSpacing').value);
-  const layout=$('#tileLayout').value;
-  const imgSize = $('#tileImgSize').value;
-  
-  const preset=TILE_PRESETS[layout] || {pw:2480, ph:3508};
-  if(layout === 'square') { preset.pw = 2000; preset.ph = 2000; }
-  
-  const pw=preset.pw,ph=preset.ph;
-  
-  let tw, th;
-  if (imgSize === 'passport') { tw=413; th=531; }
-  else if (imgSize === 'stamp') { tw=295; th=354; }
-  else {
-      // Auto fill
-      tw = Math.floor((pw-spacing*(cols+1))/cols);
-      th = Math.floor((ph-spacing*(rows+1))/rows);
-  }
-
-  const tc=$('#tilesCanvas');tc.width=pw;tc.height=ph;
-  const tctx=tc.getContext('2d');tctx.fillStyle='#ffffff';tctx.fillRect(0,0,pw,ph);
-  
-  // Use currently edited canvas (rendered output) rather than origImg
-  const srcCanvas = canvas; 
-  
-  // Center grid
-  const gridW = cols * tw + (cols-1) * spacing;
-  const gridH = rows * th + (rows-1) * spacing;
-  const startX = Math.max(spacing, (pw - gridW) / 2);
-  const startY = Math.max(spacing, (ph - gridH) / 2);
-
-  // Draw cutting guides for passport/stamp
-  if(imgSize !== 'auto') {
-      tctx.strokeStyle='#ddd';tctx.setLineDash([5,5]);
-  }
-  
-  for(let r=0;r<rows;r++){
-    for(let c=0;c<cols;c++){
-      const x=startX+(tw+spacing)*c,y=startY+(th+spacing)*r;
-      if(imgSize !== 'auto') tctx.strokeRect(x,y,tw,th);
-      
-      // Fitting image
-      const imgRatio=srcCanvas.width/srcCanvas.height;
-      const tileRatio=tw/th;
-      let sx=0,sy=0,sw=srcCanvas.width,sh=srcCanvas.height;
-      if(imgRatio>tileRatio){sw=srcCanvas.height*tileRatio;sx=(srcCanvas.width-sw)/2;}
-      else{sh=srcCanvas.width/tileRatio;sy=(srcCanvas.height-sh)/2;}
-      
-      tctx.drawImage(srcCanvas,sx,sy,sw,sh,x,y,tw,th);
-    }
-  }
-  tctx.setLineDash([]);
-  $('#downloadTiles').style.display='inline-flex';
-});
-
-$('#downloadTiles').addEventListener('click',()=>{
-  const a=document.createElement('a');a.download='photo-tiles.png';
-  a.href=$('#tilesCanvas').toDataURL('image/png', 0.9);
-  a.click();
-});
-
-if(typeof QU!=='undefined'){
-    QU.init({kofi:true,discover:true});
-    if(QU.initKeyboardShortcuts) QU.registerShortcuts({'Ctrl+Z': 'Undo', 'Ctrl+Y': 'Redo'});
+  return new Blob([out], { type: 'image/x-icon' });
 }
-$('#tiltBtn')?.addEventListener('click', () => alert('Perspective tilt applies a basic CSS transform in this version. True distorted exports arriving in a future QU release!'));
-})();
+
+function scheduleRender() {
+  if (!origFile) return;
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(doConvertPreview, 200);
+}
+
+async function doConvertPreview() {
+  const w = Math.max(1, parseInt($('#outW').value, 10) || origImg.naturalWidth);
+  const h = Math.max(1, parseInt($('#outH').value, 10) || origImg.naturalHeight);
+  const fmt = $('#fmtSelect').value;
+  const q = parseInt($('#qualSlider').value, 10) / 100;
+  const c = renderToCanvas(w, h, fmt === 'image/jpeg');
+
+  if (fmt === 'ico') {
+    convBlob = await packIcoBlob(c);
+    if (convUrl) URL.revokeObjectURL(convUrl);
+    convUrl = c.toDataURL('image/png');
+    $('#imgConv').src = convUrl;
+  } else {
+    convBlob = await new Promise((res) => c.toBlob(res, fmt, q));
+    if (convUrl && convUrl.startsWith('blob:')) URL.revokeObjectURL(convUrl);
+    convUrl = URL.createObjectURL(convBlob);
+    $('#imgConv').src = convUrl;
+  }
+  const pct = Math.round((1 - convBlob.size / origFile.size) * 100);
+  const deltaStr = pct >= 0 ? `-${pct}%` : `+${Math.abs(pct)}%`;
+  $('#sizeReadout').innerHTML = `Original: ${fmtBytes(origFile.size)} → Output: ${fmtBytes(convBlob.size)} <span class="delta-pill">${deltaStr}</span>`;
+  $('#compareTop').style.clipPath = compareMode ? 'inset(0 50% 0 0)' : 'inset(0 0% 0 0)';
+}
+
+// Compare Slider Drag
+let dragCompare = false;
+const handle = $('#compareHandle');
+const wrap = $('#compareWrap');
+handle.addEventListener('pointerdown', (e) => { dragCompare = true; e.preventDefault(); });
+window.addEventListener('pointermove', (e) => {
+  if (!dragCompare || !compareMode) return;
+  const r = wrap.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+  handle.style.left = `${pct}%`;
+  $('#compareTop').style.clipPath = `inset(0 ${100 - pct}% 0 0)`;
+});
+window.addEventListener('pointerup', () => { dragCompare = false; });
+
+$('#compareToggleBtn').addEventListener('click', () => {
+  compareMode = !compareMode;
+  $('#compareToggleBtn').classList.toggle('active', compareMode);
+  handle.classList.toggle('hidden', !compareMode);
+  $('#compareTop').style.clipPath = compareMode ? 'inset(0 50% 0 0)' : 'inset(0 0% 0 0)';
+  handle.style.left = '50%';
+});
+
+$('#drawerToggleBtn').addEventListener('click', () => {
+  const closed = $('#adjDrawer').classList.toggle('hidden');
+  $('#wsGrid').classList.toggle('drawer-closed', closed);
+  $('#drawerToggleBtn').classList.toggle('active', !closed);
+});
+
+// Upload & Drag/Drop
+$('#dropPrompt').addEventListener('click', () => $('#fileInput').click());
+$('#uploadNewBtn').addEventListener('click', () => $('#fileInput').click());
+$('#fileInput').addEventListener('change', (e) => loadImageFile(e.target.files[0]));
+$('#previewStage').addEventListener('dragover', (e) => e.preventDefault());
+$('#previewStage').addEventListener('drop', (e) => { e.preventDefault(); loadImageFile(e.dataTransfer.files[0]); });
+
+// Controls
+$('#fmtSelect').addEventListener('change', scheduleRender);
+$('#qualSlider').addEventListener('input', (e) => { $('#qualVal').textContent = e.target.value + '%'; scheduleRender(); });
+$('#outW').addEventListener('input', () => {
+  if ($('#lockRatio').checked && origImg.naturalWidth) {
+    $('#outH').value = Math.max(1, Math.round((parseInt($('#outW').value, 10) || 1) * (origImg.naturalHeight / origImg.naturalWidth)));
+  }
+  scheduleRender();
+});
+$('#outH').addEventListener('input', () => {
+  if ($('#lockRatio').checked && origImg.naturalHeight) {
+    $('#outW').value = Math.max(1, Math.round((parseInt($('#outH').value, 10) || 1) * (origImg.naturalWidth / origImg.naturalHeight)));
+  }
+  scheduleRender();
+});
+$('#rotLeftBtn').addEventListener('click', () => { rotDeg = (rotDeg - 90) % 360; scheduleRender(); });
+$('#rotRightBtn').addEventListener('click', () => { rotDeg = (rotDeg + 90) % 360; scheduleRender(); });
+$('#flipHBtn').addEventListener('click', () => { flipH *= -1; scheduleRender(); });
+$('#flipVBtn').addEventListener('click', () => { flipV *= -1; scheduleRender(); });
+
+[['fBright','brVal','%'],['fContrast','ctVal','%'],['fSat','satVal','%'],['fBlur','blVal','px'],['fGray','gsVal','%']].forEach(([id, lbl, unit]) => {
+  $(`#${id}`).addEventListener('input', (e) => { $(`#${lbl}`).textContent = e.target.value + unit; scheduleRender(); });
+});
+$('#bgFill').addEventListener('input', scheduleRender);
+$('#resetFiltersBtn').addEventListener('click', () => {
+  $('#fBright').value = 100; $('#brVal').textContent = '100%';
+  $('#fContrast').value = 100; $('#ctVal').textContent = '100%';
+  $('#fSat').value = 100; $('#satVal').textContent = '100%';
+  $('#fBlur').value = 0; $('#blVal').textContent = '0px';
+  $('#fGray').value = 0; $('#gsVal').textContent = '0%';
+  scheduleRender();
+});
+
+// Downloads & Base64
+$('#downloadBtn').addEventListener('click', () => {
+  if (!convBlob) return;
+  const fmt = $('#fmtSelect').value;
+  const ext = fmt === 'ico' ? 'ico' : fmt.split('/')[1];
+  const u = URL.createObjectURL(convBlob);
+  const a = document.createElement('a'); a.href = u; a.download = `converted.${ext}`;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+  showToast(`Downloaded converted.${ext}`);
+});
+$('#copyBase64Btn').addEventListener('click', async () => {
+  if (!convBlob) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try { await navigator.clipboard.writeText(reader.result); } catch { /* ignore */ }
+    showToast('Base64 data URI copied');
+  };
+  reader.readAsDataURL(convBlob);
+});
+
+$('#appSwitcherBtn').addEventListener('click', (e) => { e.stopPropagation(); $('#appSwitcherMenu').classList.toggle('hidden'); });
+document.addEventListener('click', () => $('#appSwitcherMenu')?.classList.add('hidden'));
+
+refreshIcons();
+window.addEventListener('load', refreshIcons);

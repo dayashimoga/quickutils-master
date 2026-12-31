@@ -1,153 +1,128 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Circuit Designer — PCB & Electronics Simulator | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Circuit Designer — Interactive Schematic, SPICE &amp; Oscilloscope | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Circuit Designer \u2014 PCB & Electronics Simulator",
+    "name": "Circuit Designer",
     "url": "https://circuits.quickutils.top/",
-    "description": "Professional PCB and electronics circuit designer with drag-and-drop components, wire routing, and real-time I/O simulation. Build, test, and export circuits.",
+    "description": "Free client-side EDA circuit designer with snap-to-grid SVG schematic symbols, live current animation, hover probes, oscilloscope, SVG & SPICE netlist export.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://circuits.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, circuit, designer, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Circuit Designer — PCB & Electronics Simulator | QuickUtils">
-    <meta property="og:description" content="Professional PCB and electronics circuit designer with drag-and-drop components, wire routing, and real-time I/O simulation. Build, test, and export circuits.">
-    <meta property="og:url" content="https://quickutils.top/circuit-designer/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Professional PCB and electronics circuit designer with drag-and-drop components, wire routing, and real-time I/O simulation. Build, test, and export circuits.">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://circuits.quickutils.top/">
+  <meta name="description" content="Design circuits with IEC/IEEE SVG symbols, run live current flow simulations, inspect probes & oscilloscope waveforms, and export SVG or SPICE netlists.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Circuit Designer | QuickUtils">
+  <meta property="og:url" content="https://circuits.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand">⚡ Circuit Designer</a>
-        <div class="nav-links">
-            <button id="simBtn" class="btn btn-primary btn-sm">▶ Simulate</button>
-            <button id="clearBtn" class="btn btn-danger btn-sm">🗑 Clear</button>
-            <button id="exportBtn" class="btn btn-secondary btn-sm">📥 Export PNG</button>
-            <button id="saveBtn" class="btn btn-secondary btn-sm">💾 Save</button>
-            <button id="loadBtn" class="btn btn-secondary btn-sm">📂 Load</button>
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
+  <div class="studio-shell">
+    <header class="qu-navbar">
+      <div class="nav-left">
+        <a href="https://quickutils.top" class="brand"><i data-lucide="zap"></i><span>Circuit Designer</span></a>
+        <button class="btn btn-sim" id="simBtn"><i data-lucide="play"></i> Simulate</button>
+        <button class="btn btn-icon" id="undoBtn" title="Undo (Ctrl+Z)"><i data-lucide="undo-2"></i></button>
+        <button class="btn btn-icon" id="redoBtn" title="Redo (Ctrl+Y)"><i data-lucide="redo-2"></i></button>
+        <button class="btn btn-icon" id="clearBtn" title="Clear Canvas"><i data-lucide="trash-2"></i></button>
+      </div>
+      <div class="nav-right">
+        <button class="btn" id="exportSvgBtn"><i data-lucide="download"></i> SVG</button>
+        <button class="btn" id="exportSpiceBtn"><i data-lucide="file-code"></i> SPICE</button>
+        <button class="btn" id="shareBtn"><i data-lucide="share-2"></i> Share</button>
+        <button class="btn btn-icon" id="themeBtn" title="Toggle EDA Dark/Light"><i data-lucide="sun"></i></button>
+        <div class="switcher-wrap">
+          <button class="btn" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+          <div class="switcher-menu hidden" id="appSwitcherMenu">
+            <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+            <a class="switcher-item" href="https://image.quickutils.top"><i data-lucide="image"></i> Image Converter</a>
+            <a class="switcher-item" href="https://resume.quickutils.top"><i data-lucide="file-user"></i> Resume Builder</a>
+            <a class="switcher-item" href="https://json.quickutils.top"><i data-lucide="braces"></i> JSON Explorer</a>
+            <a class="switcher-item" href="https://nettools.quickutils.top"><i data-lucide="network"></i> Network Tools</a>
+            <a class="switcher-item" href="https://pdfstudio.quickutils.top"><i data-lucide="file-text"></i> PDF Studio</a>
+          </div>
         </div>
-    </div></nav>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn"><i data-lucide="heart"></i> Support</a>
+      </div>
+    </header>
 
-    <main class="container" style="margin-top:1rem;">
-        <div class="app-layout">
-            <!-- Component Library -->
-            <aside class="component-panel glass-card">
-                <h3>📦 Components</h3>
-                <div class="comp-grid" id="compGrid">
-                    <div class="comp-item" draggable="true" data-type="resistor"><span class="comp-icon">⟍</span><span>Resistor</span></div>
-                    <div class="comp-item" draggable="true" data-type="capacitor"><span class="comp-icon">⟊</span><span>Capacitor</span></div>
-                    <div class="comp-item" draggable="true" data-type="inductor"><span class="comp-icon">⎍</span><span>Inductor</span></div>
-                    <div class="comp-item" draggable="true" data-type="led"><span class="comp-icon">💡</span><span>LED</span></div>
-                    <div class="comp-item" draggable="true" data-type="diode"><span class="comp-icon">▷|</span><span>Diode</span></div>
-                    <div class="comp-item" draggable="true" data-type="transistor"><span class="comp-icon">⏚</span><span>NPN BJT</span></div>
-                    <div class="comp-item" draggable="true" data-type="battery"><span class="comp-icon">🔋</span><span>Battery</span></div>
-                    <div class="comp-item" draggable="true" data-type="ground"><span class="comp-icon">⏚</span><span>Ground</span></div>
-                    <div class="comp-item" draggable="true" data-type="switch"><span class="comp-icon">⏻</span><span>Switch</span></div>
-                    <div class="comp-item" draggable="true" data-type="voltmeter"><span class="comp-icon">Ⓥ</span><span>Voltmeter</span></div>
-                    <div class="comp-item" draggable="true" data-type="ammeter"><span class="comp-icon">Ⓐ</span><span>Ammeter</span></div>
-                    <div class="comp-item" draggable="true" data-type="opamp"><span class="comp-icon">△</span><span>Op-Amp</span></div>
-                </div>
-                <hr style="border-color:var(--border);margin:0.75rem 0">
-                <h3>📐 Templates</h3>
-                <div class="template-list" id="templateList">
-                    <button class="btn btn-secondary btn-sm w-full" data-tpl="voltage-divider">Voltage Divider</button>
-                    <button class="btn btn-secondary btn-sm w-full" data-tpl="led-circuit">LED Circuit</button>
-                    <button class="btn btn-secondary btn-sm w-full" data-tpl="rc-filter">RC Low-Pass Filter</button>
-                    <button class="btn btn-secondary btn-sm w-full" data-tpl="amplifier">Common Emitter Amp</button>
-                </div>
-            </aside>
-
-            <!-- Canvas -->
-            <div class="canvas-wrapper">
-                <canvas id="circuitCanvas" width="900" height="600"></canvas>
-                <div class="canvas-controls">
-                    <button id="wireBtn" class="btn btn-sm btn-secondary active" title="Wire Tool">🔗 Wire</button>
-                    <button id="selectBtn" class="btn btn-sm btn-secondary" title="Select Tool">🖱 Select</button>
-                    <button id="deleteBtn" class="btn btn-sm btn-secondary" title="Delete Selected">🗑</button>
-                    <button id="rotateBtn" class="btn btn-sm btn-secondary" title="Rotate Selected">🔄</button>
-                    <span class="text-muted" style="font-size:0.75rem" id="statusText">Ready — drag components to canvas</span>
-                </div>
-            </div>
-
-            <!-- Properties Panel -->
-            <aside class="props-panel glass-card" id="propsPanel">
-                <h3>⚙️ Properties</h3>
-                <div id="propsContent">
-                    <p class="text-muted">Select a component to edit properties</p>
-                </div>
-                <hr style="border-color:var(--border);margin:0.75rem 0">
-                <h3>📊 Simulation</h3>
-                <div id="simResults">
-                    <p class="text-muted">Click ▶ Simulate to run</p>
-                </div>
-                <hr style="border-color:var(--border);margin:0.75rem 0">
-                <h3>🧮 Ohm's Law</h3>
-                <div class="ohm-calc">
-                    <label>V (volts)<input type="number" id="ohmV" step="0.1" placeholder="V"></label>
-                    <label>I (amps)<input type="number" id="ohmI" step="0.001" placeholder="A"></label>
-                    <label>R (ohms)<input type="number" id="ohmR" step="1" placeholder="Ω"></label>
-                    <button class="btn btn-primary btn-sm w-full" id="ohmCalcBtn">Calculate</button>
-                    <div id="ohmResult" class="text-muted" style="font-size:0.8rem;margin-top:0.5rem"></div>
-                </div>
-            </aside>
+    <aside class="side-left">
+      <div>
+        <div class="sec-title"><i data-lucide="cpu"></i> Components</div>
+        <div class="comp-grid" id="compPalette"></div>
+      </div>
+      <div>
+        <div class="sec-title"><i data-lucide="layers"></i> Templates</div>
+        <div class="tpl-list">
+          <button class="tpl-btn" data-tpl="divider">Voltage Divider</button>
+          <button class="tpl-btn" data-tpl="led">LED Resistor Circuit</button>
+          <button class="tpl-btn" data-tpl="rc">RC Low-Pass Filter</button>
+          <button class="tpl-btn" data-tpl="ac">AC Sine Source Loop</button>
         </div>
+      </div>
+    </aside>
+
+    <main class="canvas-area" id="canvasArea">
+      <svg id="circuitSvg"></svg>
+      <div class="probe-tooltip hidden" id="probeTooltip"></div>
+      <div class="canvas-toolbar">
+        <button class="btn active" id="modeSelectBtn" title="Select Mode (V)"><i data-lucide="mouse-pointer-2"></i> Select</button>
+        <button class="btn" id="modeWireBtn" title="Wire Mode (W)"><i data-lucide="git-commit-horizontal"></i> Wire</button>
+        <button class="btn btn-icon" id="rotateBtn" title="Rotate 90° (R)"><i data-lucide="rotate-cw"></i></button>
+        <button class="btn btn-icon" id="deleteSelBtn" title="Delete Selected (Del)"><i data-lucide="trash-2"></i></button>
+        <span class="mono" id="statusText" style="font-size:0.72rem;color:var(--text-muted);padding:0 0.4rem;">1.0× · Ready</span>
+      </div>
     </main>
 
-    <script src="quickutils-core.js"></script>
-    <script src="script.js"></script>
+    <aside class="side-right">
+      <div class="prop-box">
+        <div class="sec-title"><i data-lucide="sliders"></i> Properties</div>
+        <div id="propsContent" style="font-size:0.78rem;color:var(--text-muted);">Select a component to inspect or edit value &amp; rotation.</div>
+      </div>
+      <div class="prop-box">
+        <div class="sec-title"><i data-lucide="activity"></i> Simulation Readout</div>
+        <div id="simReadout" class="mono" style="font-size:0.76rem;color:var(--text-muted);line-height:1.6;">Click Simulate to animate current flow and probe nodes.</div>
+      </div>
+      <div class="prop-box">
+        <div class="sec-title"><i data-lucide="calculator"></i> Ohm's Law</div>
+        <label class="fl">V (volts)</label><input type="number" id="ohmV" class="mono" placeholder="e.g. 9">
+        <label class="fl">I (amps)</label><input type="number" id="ohmI" class="mono" placeholder="e.g. 0.02">
+        <label class="fl">R (ohms)</label><input type="number" id="ohmR" class="mono" placeholder="e.g. 450">
+        <button class="btn btn-primary" id="ohmCalcBtn" style="width:100%;margin-top:0.55rem;">Calculate Missing</button>
+      </div>
+    </aside>
 
+    <section class="scope-dock">
+      <div class="scope-head" id="scopeToggle">
+        <span style="display:inline-flex;align-items:center;gap:0.4rem;"><i data-lucide="activity" style="width:14px;height:14px;color:var(--accent);"></i> Oscilloscope (200-sample ring buffer)</span>
+        <span id="scopeToggleHint">Click to collapse</span>
+      </div>
+      <div class="scope-body" id="scopeBody">
+        <canvas id="scopeCanvas" width="900" height="164"></canvas>
+        <div class="scope-labels">
+          <span style="color:#38bdf8;">CH1: Vout (2V/div)</span>
+          <span style="color:#fbbf24;">CH2: I (5mA/div)</span>
+          <span>Timebase: 10ms/div</span>
+        </div>
+      </div>
+    </section>
+  </div>
 
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Circuit Designer — PCB & Electronics Simulator — Developer & Engineering Reference</h2>
-    <p style="margin-bottom:1.1rem;">Professional PCB and electronics circuit designer with drag-and-drop components, wire routing, and real-time I/O simulation. Build, test, and export circuits. Built as part of the open-source QuickUtils ecosystem, Circuit Designer — PCB & Electronics Simulator delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Validate edge cases directly in the browser before pasting expressions, schemas, or configurations into production repositories.</li>
-      <li style="margin-bottom:0.45rem;">Use keyboard shortcuts (press ? anytime) to speed up repeated formatting, testing, or debugging cycles.</li>
-      <li style="margin-bottom:0.45rem;">Because every calculation runs strictly in local client-side JavaScript, proprietary code, internal IP ranges, and API payloads never leave your machine.</li>
-      <li style="margin-bottom:0.45rem;">Bookmark or share your session configuration cleanly without creating accounts or exposing API tokens.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this developer utility transmit my code, JSON, or network inputs to a remote server?</summary>
-      <p style="margin-top:0.45rem;">No. Core parsing, simulation, and formatting run 100% locally in your browser runtime so sensitive developer data remains private.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Circuit Designer — PCB & Electronics Simulator work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
-
+  <div id="qu-toast-container"></div>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
-
-<!-- redeploy trigger -->

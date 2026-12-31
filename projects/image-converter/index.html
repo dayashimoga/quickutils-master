@@ -1,206 +1,127 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Image Converter — Resize, Crop, Convert & Photo Tiles | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Image Converter — PNG, JPEG, WebP, AVIF, ICO &amp; EXIF Stripper | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Image Converter \u2014 Resize, Crop, Convert & Photo Tiles",
+    "name": "Image Converter",
     "url": "https://image.quickutils.top/",
-    "description": "Convert images between PNG, JPG, WebP. Resize, crop, rotate, create passport photos, stamp sizes, A4 tiles and more.",
+    "description": "Free local image converter: PNG, JPEG, WebP, AVIF, multi-size ICO favicon generator, before/after comparison slider, live filters, and EXIF metadata stripper.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://image.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, image, converter, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Image Converter — Resize, Crop, Convert & Photo Tiles | QuickUtils">
-    <meta property="og:description" content="Convert images between PNG, JPG, WebP. Resize, crop, rotate, create passport photos, stamp sizes, A4 tiles and more.">
-    <meta property="og:url" content="https://quickutils.top/image-converter/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Convert images between PNG, JPG, WebP. Resize, crop, rotate, create passport photos, stamp sizes, A4 tiles and more.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖼️</text></svg>">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://image.quickutils.top/">
+  <meta name="description" content="Convert PNG, JPEG, WebP, AVIF, and ICO favicons locally in your browser with before/after compare slider, live adjustments, and 100% EXIF stripping.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Image Converter | QuickUtils">
+  <meta property="og:url" content="https://image.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand">🖼️ Image Converter</a>
-        <div class="nav-links">
-            <button class="btn btn-sm btn-secondary" id="undoBtn" title="Undo">↩️</button>
-            <button class="btn btn-sm btn-secondary" id="redoBtn" title="Redo">↪️</button>
-            <button class="btn btn-sm btn-secondary" id="batchBtn">📦 Batch</button>
-            <button class="btn btn-sm btn-secondary" id="tilesBtn">🧩 Photo Tiles</button>
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
+  <nav class="qu-navbar">
+    <a href="https://quickutils.top" class="qu-brand"><i data-lucide="image"></i><span>Image Converter</span></a>
+    <div class="nav-right">
+      <button class="btn btn-sm" id="compareToggleBtn"><i data-lucide="split-square-horizontal"></i> Compare</button>
+      <button class="btn btn-sm active" id="drawerToggleBtn"><i data-lucide="sliders"></i> Adjustments</button>
+      <div class="switcher-wrap">
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://circuits.quickutils.top"><i data-lucide="zap"></i> Circuit Designer</a>
+          <a class="switcher-item" href="https://resume.quickutils.top"><i data-lucide="file-user"></i> Resume Builder</a>
+          <a class="switcher-item" href="https://json.quickutils.top"><i data-lucide="braces"></i> JSON Explorer</a>
+          <a class="switcher-item" href="https://nettools.quickutils.top"><i data-lucide="network"></i> Network Tools</a>
+          <a class="switcher-item" href="https://pdfstudio.quickutils.top"><i data-lucide="file-text"></i> PDF Studio</a>
         </div>
-    </div></nav>
-    <main class="container" style="margin-top:1.5rem">
-        <div id="dropZone" class="drop-zone glass-card">
-            <div class="drop-content">
-                <div class="drop-icon">📁</div>
-                <h2>Drop images here or click to browse</h2>
-                <p class="text-muted">Supports PNG, JPG, WebP, BMP, GIF • Up to 50MB</p>
-                <input type="file" id="fileInput" accept="image/*" multiple hidden>
-            </div>
-        </div>
-        <div id="editor" class="editor-panel" style="display:none">
-            <div class="editor-toolbar glass-card">
-                <div class="tool-group">
-                    <label>Format <select id="formatSelect"><option value="png">PNG</option><option value="jpeg">JPG</option><option value="webp">WebP</option></select></label>
-                    <label>Quality <input type="range" id="qualitySlider" min="10" max="100" value="90"><span id="qualityVal">90%</span></label>
-                </div>
-                <div class="tool-group">
-                    <label>Width <input type="number" id="widthInput" placeholder="Auto" min="1"></label>
-                    <label>Height <input type="number" id="heightInput" placeholder="Auto" min="1"></label>
-                    <label><input type="checkbox" id="lockRatio" checked> Lock ratio</label>
-                </div>
-                <div class="tool-group">
-                    <button class="btn btn-sm btn-secondary" id="rotateLeftBtn">↺ 90°</button>
-                    <button class="btn btn-sm btn-secondary" id="rotateRightBtn">↻ 90°</button>
-                    <button class="btn btn-sm btn-secondary" id="flipHBtn">↔ Flip</button>
-                    <button class="btn btn-sm btn-secondary" id="flipVBtn">↕ Flip</button>
-                    <button class="btn btn-sm btn-secondary" id="cropBtn">✂️ Crop</button>
-                    <button class="btn btn-sm btn-secondary" id="tiltBtn">📐 Perspective</button>
-                </div>
-                <div class="tool-group">
-                    <select id="presetSelect"><option value="">Aspect Presets...</option><option value="passport">Passport (35×45mm)</option><option value="stamp">Stamp (25×30mm)</option><option value="postcard">Postcard (4×6")</option><option value="a4">A4 (210×297mm)</option><option value="a3">A3 (297×420mm)</option><option value="hd">HD 16:9</option><option value="square">Square 1:1</option><option value="story">Story 9:16</option></select>
-                </div>
-                
-                <div class="filters-panel glass-card hidden" id="filtersPanel">
-                    <label>Brightness: <input type="range" id="fBright" min="0" max="200" value="100"></label>
-                    <label>Contrast: <input type="range" id="fCont" min="0" max="200" value="100"></label>
-                    <label>Saturation: <input type="range" id="fSat" min="0" max="200" value="100"></label>
-                    <label>Hue: <input type="range" id="fHue" min="0" max="360" value="0"></label>
-                    <div class="btn-group mt-2">
-                        <button class="btn btn-sm" id="btnSepia">Sepia</button>
-                        <button class="btn btn-sm" id="btnGray">B&W</button>
-                        <button class="btn btn-sm" id="btnInvert">Invert</button>
-                    </div>
-                </div>
-                
-                <div class="watermark-panel glass-card hidden" id="wmPanel">
-                    <input type="text" id="wmText" placeholder="Watermark Text" class="mb-2">
-                    <div class="grid-2">
-                        <label>Color: <input type="color" id="wmColor" value="#ffffff"></label>
-                        <label>Opacity: <input type="range" id="wmOpacity" min="10" max="100" value="50"></label>
-                        <label>Size: <input type="number" id="wmSize" value="48"></label>
-                        <button class="btn btn-sm btn-secondary" id="applyWmBtn">Apply Watermark</button>
-                    </div>
-                </div>
-                
-            </div>
-            <div class="canvas-area">
-                <div class="canvas-wrapper" id="canvasWrapper">
-                    <canvas id="previewCanvas"></canvas>
-                    <div class="crop-overlay" id="cropOverlay" style="display:none"><div class="crop-box" id="cropBox"></div></div>
-                    
-                    <!-- Perspective handles -->
-                    <div class="perspective-handles hidden" id="perspectiveHandles">
-                        <div class="p-handle tl"></div><div class="p-handle tr"></div>
-                        <div class="p-handle bl"></div><div class="p-handle br"></div>
-                        <button class="btn btn-sm btn-primary apply-perspective">Apply Tilt</button>
-                    </div>
-                </div>
-                
-                <div class="compare-overlay hidden" id="compareOverlay">
-                    <canvas id="compareCanvas"></canvas>
-                    <div class="compare-slider" id="compareSlider"></div>
-                </div>
-            </div>
-            
-            <div class="action-bar mt-2">
-                <div class="action-buttons text-left">
-                     <button class="btn btn-sm btn-secondary" id="toggleFiltersBtn">🎨 Filters</button>
-                     <button class="btn btn-sm btn-secondary" id="toggleWmBtn">©️ Watermark</button>
-                     <button class="btn btn-sm btn-secondary" id="compareBtn">🌓 Compare</button>
-                </div>
-                <div id="imageInfo" class="text-muted"></div>
-                <div class="action-buttons">
-                    <button class="btn btn-secondary" id="resetBtn">🔄 Reset</button>
-                    <button class="btn btn-primary" id="downloadBtn">📥 Download</button>
-                    <button class="btn btn-secondary" id="downloadAllBtn" style="display:none">📦 Download All</button>
-                </div>
-            </div>
-        </div>
-        <!-- Tiles Modal -->
-        <div class="modal-overlay" id="tilesModal">
-            <div class="modal-content glass-card" style="max-width:700px">
-                <div class="modal-header"><h2>🧩 Photo Tiles Generator</h2><button class="icon-btn" id="closeTiles">✕</button></div>
-                <div class="tiles-config">
-                    <label>Preset Format
-                        <select id="tilePresetSelect">
-                            <option value="">Custom...</option>
-                            <option value="passport-a4">Passport on A4 (8/sheet)</option>
-                            <option value="passport-a3">Passport on A3 (18/sheet)</option>
-                            <option value="stamp-a4">Stamp on A4 (36/sheet)</option>
-                            <option value="collage-4">Square Collage (2x2)</option>
-                        </select>
-                    </label>
-                    <label>Paper Size <select id="tileLayout"><option value="a4grid">A4 (210×297mm)</option><option value="a3grid">A3 (297×420mm)</option><option value="postcard">Postcard (4×6")</option><option value="square">Square (1:1)</option></select></label>
-                    <label>Image Size
-                         <select id="tileImgSize">
-                             <option value="passport">Passport (35x45mm)</option>
-                             <option value="stamp">Stamp (25x30mm)</option>
-                             <option value="auto">Auto (Fill Grid)</option>
-                         </select>
-                    </label>
-                    <label>Rows <input type="number" id="tileRows" value="4" min="1" max="15"></label>
-                    <label>Cols <input type="number" id="tileCols" value="2" min="1" max="15"></label>
-                    <label>Spacing (px) <input type="number" id="tileSpacing" value="10" min="0" max="100"></label>
-                    <button class="btn btn-primary" id="generateTiles">Generate Tiles</button>
-                </div>
-                <canvas id="tilesCanvas" style="max-width:100%;margin-top:1rem"></canvas>
-                <button class="btn btn-primary mt-3" id="downloadTiles" style="display:none">📥 Download Tile Sheet</button>
-            </div>
-        </div>
-    </main>
-    <footer class="footer"><div class="container copyright">© 2026 QuickUtils. All rights reserved.</div></footer>
-    <script src="quickutils-core.js"></script>
-    <script src="script.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Image Converter — Resize, Crop, Convert & Photo Tiles — Creative Studio Workflow & Export Tips</h2>
-    <p style="margin-bottom:1.1rem;">Convert images between PNG, JPG, WebP. Resize, crop, rotate, create passport photos, stamp sizes, A4 tiles and more. Built as part of the open-source QuickUtils ecosystem, Image Converter — Resize, Crop, Convert & Photo Tiles delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Start with high-contrast structure or clear layout proportions before fine-tuning colors, typography, or audio layers.</li>
-      <li style="margin-bottom:0.45rem;">Export lossless formats (PNG or SVG for graphics, WebM/WAV for media) whenever you plan to edit assets further in downstream tools.</li>
-      <li style="margin-bottom:0.45rem;">All rendering, canvas compositing, and media processing execute locally in your browser — no watermarks and no file upload wait times.</li>
-      <li style="margin-bottom:0.45rem;">Use desktop fullscreen mode for maximum canvas workspace when designing detailed illustrations, diagrams, or audio sequences.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Are exported images, vectors, or media files watermarked?</summary>
-      <p style="margin-top:0.45rem;">No. Every export is completely clean, free of watermarks, and generated locally on your device for personal or commercial creative workflows.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Image Converter — Resize, Crop, Convert & Photo Tiles work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-sm"><i data-lucide="heart"></i> Support</a>
     </div>
-  </section>
+  </nav>
 
+  <main class="main-wrap">
+    <div class="controls-bar">
+      <div class="ctrl-field"><label for="fmtSelect">Format</label>
+        <select id="fmtSelect">
+          <option value="image/webp" selected>WebP</option>
+          <option value="image/png">PNG</option>
+          <option value="image/jpeg">JPEG</option>
+          <option value="image/avif" id="avifOpt">AVIF</option>
+          <option value="ico">ICO (Favicon)</option>
+        </select>
+      </div>
+      <div class="ctrl-field" style="min-width:140px;"><label>Quality: <span class="mono" id="qualVal">85%</span></label><input type="range" id="qualSlider" min="10" max="100" value="85"></div>
+      <div class="ctrl-field" style="width:100px;"><label for="outW">Width</label><input type="number" id="outW" class="mono" min="1"></div>
+      <div class="ctrl-field" style="width:100px;"><label for="outH">Height</label><input type="number" id="outH" class="mono" min="1"></div>
+      <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;padding-bottom:0.45rem;cursor:pointer;"><input type="checkbox" id="lockRatio" checked> Lock ratio</label>
+      <button class="btn btn-sm" id="rotLeftBtn" title="Rotate -90°"><i data-lucide="rotate-ccw"></i></button>
+      <button class="btn btn-sm" id="rotRightBtn" title="Rotate +90°"><i data-lucide="rotate-cw"></i></button>
+      <button class="btn btn-sm" id="flipHBtn" title="Flip Horizontal"><i data-lucide="flip-horizontal-2"></i></button>
+      <button class="btn btn-sm" id="flipVBtn" title="Flip Vertical"><i data-lucide="flip-vertical-2"></i></button>
+      <button class="btn btn-sm" id="uploadNewBtn"><i data-lucide="upload"></i> Open Image</button>
+      <input type="file" id="fileInput" accept="image/*" hidden>
+    </div>
+
+    <div class="workspace-grid" id="wsGrid">
+      <div class="preview-card">
+        <div class="preview-stage" id="previewStage">
+          <div class="drop-prompt" id="dropPrompt">
+            <i data-lucide="upload-cloud"></i>
+            <h2 style="color:var(--text-primary);margin-bottom:0.3rem;">Drop an image here or click to upload</h2>
+            <p style="font-size:0.84rem;">Supports PNG, JPEG, WebP, GIF, BMP, SVG — 100% local processing</p>
+          </div>
+          <div class="compare-wrap hidden" id="compareWrap">
+            <img id="imgOrig" alt="Original">
+            <div class="compare-top" id="compareTop"><img id="imgConv" alt="Converted"></div>
+            <div class="compare-handle hidden" id="compareHandle"><div class="compare-knob">↔</div></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="adj-drawer" id="adjDrawer">
+        <h3><i data-lucide="sliders-horizontal"></i> Live Adjustments</h3>
+        <div class="ctrl-field"><label>Brightness: <span class="mono" id="brVal">100%</span></label><input type="range" id="fBright" min="20" max="200" value="100"></div>
+        <div class="ctrl-field"><label>Contrast: <span class="mono" id="ctVal">100%</span></label><input type="range" id="fContrast" min="20" max="200" value="100"></div>
+        <div class="ctrl-field"><label>Saturate: <span class="mono" id="satVal">100%</span></label><input type="range" id="fSat" min="0" max="250" value="100"></div>
+        <div class="ctrl-field"><label>Blur: <span class="mono" id="blVal">0px</span></label><input type="range" id="fBlur" min="0" max="12" step="0.5" value="0"></div>
+        <div class="ctrl-field"><label>Grayscale: <span class="mono" id="gsVal">0%</span></label><input type="range" id="fGray" min="0" max="100" value="0"></div>
+        <div class="ctrl-field">
+          <label for="bgFill">Background Fill (for JPEG)</label>
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            <input type="color" id="bgFill" value="#ffffff" style="width:40px;height:30px;padding:0;border:1px solid var(--border);background:none;cursor:pointer;">
+            <button class="btn btn-sm" id="resetFiltersBtn" style="flex:1;">Reset Filters</button>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:0.75rem;">
+          <h3><i data-lucide="shield-check"></i> EXIF Metadata Stripper</h3>
+          <div class="exif-badge" style="margin:0.4rem 0;">✓ 100% EXIF stripped on export</div>
+          <div class="exif-list" id="exifInfo">Upload a JPEG to inspect original camera/EXIF tags.</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="sticky-export">
+    <div class="size-readout" id="sizeReadout">No image loaded</div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+      <button class="btn" id="copyBase64Btn" disabled><i data-lucide="code"></i> Copy Base64</button>
+      <button class="btn btn-primary" id="downloadBtn" disabled><i data-lucide="download"></i> Download</button>
+    </div>
+  </div>
+
+  <div id="qu-toast-container"></div>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
