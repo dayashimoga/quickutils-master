@@ -1,114 +1,80 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Code Arena — JavaScript Challenges | QuickUtils</title>
-  <link rel="canonical" href="https://code.quickutils.top/">
-    <meta name="description" content="Solve JavaScript coding challenges with a live editor. Compete against time and track your streak.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💻</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="QuickUtils">
-  <meta property="og:title" content="Code Arena — JavaScript Coding Challenges | QuickUtils">
-  <meta property="og:description" content="Solve interactive JavaScript coding challenges in a live browser editor.">
-  <meta property="og:url" content="https://code.quickutils.top/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Code Arena — JavaScript Coding Challenges | QuickUtils">
-  <meta name="twitter:description" content="Solve interactive JavaScript coding challenges in a live browser editor.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>CodeArena — Split-Pane Coding Challenges &amp; Sandboxed Runner | QuickUtils</title>
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebApplication","name":"Code Arena — JavaScript Coding Challenges | QuickUtils","url":"https://code.quickutils.top/","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Solve interactive JavaScript coding challenges in a live browser editor."}
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CodeArena",
+    "url": "https://codearena.quickutils.top/",
+    "description": "Browser-based coding challenge arena with instant local problems, sandboxed Web Worker test runner (3000ms timeout), daily challenge, and progress tracking.",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
   </script>
+  <link rel="canonical" href="https://codearena.quickutils.top/">
+  <meta name="description" content="Solve curated JavaScript algorithm challenges inside a split-pane IDE with sandboxed Web Worker execution, hidden tests, and local stats.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="CodeArena | QuickUtils">
+  <meta property="og:url" content="https://codearena.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-<nav class="navbar"><div class="container nav-inner">
-    <a href="/" class="brand">💻 <span>CodeArena</span></a>
-    <div class="nav-links">
-        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-        <a href="https://quickutils.top" target="_blank">QuickUtils</a>
+  <nav class="qu-navbar">
+    <div class="nav-left">
+      <a href="https://quickutils.top" class="brand"><i data-lucide="code-2"></i><span>CodeArena</span></a>
+      <button class="btn" id="dailyBtn"><i data-lucide="calendar"></i> Daily</button>
+      <select id="diffFilter"><option value="all">All Levels</option><option value="Easy">Easy</option><option value="Medium">Medium</option></select>
     </div>
-    <button class="theme-btn" id="themeBtn">🌙</button>
-</div></nav>
-<main class="container">
-
-    <section class="hero">
-        <h1><span class="gradient-text">Code Arena</span></h1>
-        <p class="hero-sub">Solve JavaScript challenges, beat the clock, build your streak</p>
-    </section>
-    <div class="stats-grid">
-        <div class="stat-card"><div class="val" id="solvedCount">0</div><div class="label">Solved</div></div>
-        <div class="stat-card"><div class="val" id="streakCount">0 🔥</div><div class="label">Streak</div></div>
-        <div class="stat-card"><div class="val" id="totalPoints">0</div><div class="label">Points</div></div>
-        <div class="stat-card"><div class="val" id="bestTime">-</div><div class="label">Best Time</div></div>
+    <div class="nav-right">
+      <button class="btn btn-run" id="runTestsBtn"><i data-lucide="play"></i> Run Tests</button>
+      <div class="switcher-wrap">
+        <button class="btn" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://algo.quickutils.top"><i data-lucide="bar-chart-3"></i> Algorithm Visualizer</a>
+          <a class="switcher-item" href="https://speed.quickutils.top"><i data-lucide="gauge"></i> Speed Test</a>
+          <a class="switcher-item" href="https://logic.quickutils.top"><i data-lucide="cpu"></i> Logic Sandbox</a>
+          <a class="switcher-item" href="https://cyber.quickutils.top"><i data-lucide="shield-alert"></i> Cyber Defense</a>
+        </div>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn"><i data-lucide="heart"></i> Support</a>
     </div>
-    <section class="glass-card challenge-card">
-        <div class="challenge-header">
-            <h2 id="challengeTitle">Loading...</h2>
-            <div style="display:flex;gap:0.5rem;align-items:center">
-                <span class="difficulty" id="challengeDifficulty">easy</span>
-                <span id="challengePoints" style="font-size:0.8rem;color:var(--text-muted)">10 pts</span>
-            </div>
-        </div>
-        <p id="challengeDesc" class="text-muted" style="margin-bottom:1rem;font-size:0.9rem"></p>
-        <div class="timer-bar"><div class="timer-fill" id="timerFill" style="width:100%"></div></div>
-        <p style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.5rem">Time: <span id="timerDisplay">5:00</span></p>
-        <textarea class="code-editor" id="codeEditor" spellcheck="false"></textarea>
-        <div style="display:flex;gap:0.5rem;margin-top:0.75rem">
-            <button class="btn btn-primary" id="runBtn">▶ Run Tests</button>
-            <button class="btn btn-secondary" id="skipBtn">⏭ Skip</button>
-            <button class="btn btn-secondary" id="hintBtn">💡 Hint</button>
-        </div>
-        <div class="test-results" id="testResults"></div>
+  </nav>
+
+  <div class="stats-strip mono">
+    <div>Solved: <strong id="stSolved" style="color:#34d399;">0</strong> · Points: <strong id="stPoints" style="color:#c4b5fd;">0</strong> · Streak: <strong id="stStreak" style="color:#fcd34d;">0</strong></div>
+    <div id="stActiveMeta" style="color:var(--text-muted);"></div>
+  </div>
+
+  <main class="ide-grid">
+    <section class="problem-pane">
+      <div class="ch-list" id="chList"></div>
+      <div id="problemDetail"></div>
     </section>
-    <section class="info-section">
-        <h2>📚 Challenge Categories</h2>
-        <div class="info-grid">
-            <div class="info-card"><h3>🔤 Strings</h3><p>Reverse, palindromes, anagrams, compression, and pattern matching.</p></div>
-            <div class="info-card"><h3>📦 Arrays</h3><p>Sorting, searching, two pointers, sliding window, and matrix operations.</p></div>
-            <div class="info-card"><h3>🧮 Math</h3><p>Fibonacci, primes, factorials, GCD, and number theory problems.</p></div>
-            <div class="info-card"><h3>🏗️ Data Structures</h3><p>Stacks, queues, linked lists, trees, and hash maps.</p></div>
-        </div>
+    <section class="editor-pane">
+      <div class="editor-wrap">
+        <div class="gutter" id="gutter">1</div>
+        <textarea id="codeInput" spellcheck="false"></textarea>
+      </div>
+      <div class="console-box" id="testConsole">
+        <div style="color:var(--text-muted);font-size:0.8rem;">Click <strong>Run Tests</strong> to execute your solution inside an isolated Web Worker (3000ms timeout).</div>
+      </div>
     </section>
-</main>
-<footer class="footer"><div class="container footer-inner">
-    <div class="footer-brand"><span>💻 CodeArena</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-    <p class="copyright">© 2026 QuickUtils. All rights reserved.</p>
-</div></footer>
-<script src="script.js"></script>
+  </main>
 
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Code Arena — JavaScript Challenges — Developer & Engineering Reference</h2>
-    <p style="margin-bottom:1.1rem;">Solve JavaScript coding challenges with a live editor. Compete against time and track your streak. Built as part of the open-source QuickUtils ecosystem, Code Arena — JavaScript Challenges delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Validate edge cases directly in the browser before pasting expressions, schemas, or configurations into production repositories.</li>
-      <li style="margin-bottom:0.45rem;">Use keyboard shortcuts (press ? anytime) to speed up repeated formatting, testing, or debugging cycles.</li>
-      <li style="margin-bottom:0.45rem;">Because every calculation runs strictly in local client-side JavaScript, proprietary code, internal IP ranges, and API payloads never leave your machine.</li>
-      <li style="margin-bottom:0.45rem;">Bookmark or share your session configuration cleanly without creating accounts or exposing API tokens.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this developer utility transmit my code, JSON, or network inputs to a remote server?</summary>
-      <p style="margin-top:0.45rem;">No. Core parsing, simulation, and formatting run 100% locally in your browser runtime so sensitive developer data remains private.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Code Arena — JavaScript Challenges work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
-
+  <div id="qu-toast-container"></div>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>

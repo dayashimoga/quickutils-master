@@ -1,134 +1,114 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Cyber-Defense Simulator | QuickUtils</title>
-    <meta name="keywords" content="QuickUtils, cyber, defense, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    <meta property="og:title" content="Cyber-Defense Simulator | QuickUtils">
-    <meta property="og:description" content="Hack-and-defend corporate network simulator.">
-    <meta property="og:url" content="https://cyberdefense.quickutils.top/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Cyber Defense — OVERSEER_OS SOC Simulator | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Cyber-Defense Simulator",
-    "url": "https://cyberdefense.quickutils.top/",
-    "description": "Hack-and-defend corporate network simulator.",
+    "name": "Cyber Defense — OVERSEER_OS SOC Simulator",
+    "url": "https://cyber.quickutils.top/",
+    "description": "Interactive retro green/red SOC cyber defense game with CLI terminal (block/isolate/patch), clickable network topology, wave attacks, traffic sparkline, and forensics report.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://cyberdefense.quickutils.top/">
-    <meta name="description" content="Hack-and-defend corporate network simulator.">
-    <link rel="stylesheet" href="../../quickutils-core.css">
-    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://cyber.quickutils.top/">
+  <meta name="description" content="Defend AUTH_GW, WEB_SVR, and CORE_DB against DDoS, SQLi, Credential Stuffing, and Ransomware using CLI rules and live firewall countermeasures.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Cyber Defense — OVERSEER_OS | QuickUtils">
+  <meta property="og:url" content="https://cyber.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#030a05">
   <link rel="manifest" href="manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
-<body class="cyber-bg">
-    <div class="crt-overlay"></div>
-    
-    <nav class="navbar glass-nav transparent-nav">
-        <div class="container nav-inner px-4">
-            <a href="../../index.html" class="brand holo-text" style="color:#0f0; text-shadow:0 0 5px #0f0;">OVERSEER_OS v9.4</a>
-            <div id="nav-actions">
-                <span class="text-danger me-3 fw-bold blink">DEFCON 3</span>
-                <span class="text-neon-green">SYS_INTEGRITY: <span id="sysIntegrity">100</span>%</span>
-            </div>
+<body>
+  <div class="soc-shell">
+    <header class="soc-nav">
+      <div class="nav-left">
+        <a href="https://quickutils.top" class="soc-brand">OVERSEER_OS v9.4</a>
+        <select id="scenarioSel" class="soc-sel">
+          <option value="standard">Scenario: Standard</option>
+          <option value="blitz">Scenario: Blitz</option>
+          <option value="zeroday">Scenario: Zero-Day</option>
+        </select>
+        <button class="soc-btn" id="startBtn">START</button>
+        <button class="soc-btn" id="muteBtn">AUDIO: ON</button>
+      </div>
+      <div class="nav-right">
+        <span style="color:var(--soc-red);font-weight:800;font-size:0.78rem;" id="defconTxt">DEFCON 3</span>
+        <span style="font-size:0.78rem;font-weight:700;">SYS_INTEGRITY: <strong id="integrityTxt">100%</strong></span>
+        <div class="switcher-wrap">
+          <button class="soc-btn" id="appSwitcherBtn">APPS ▾</button>
+          <div class="switcher-menu hidden" id="appSwitcherMenu">
+            <a class="switcher-item" href="https://quickutils.top">QuickUtils Home</a>
+            <a class="switcher-item" href="https://algo.quickutils.top">Algorithm Visualizer</a>
+            <a class="switcher-item" href="https://speed.quickutils.top">Speed Test</a>
+            <a class="switcher-item" href="https://codearena.quickutils.top">CodeArena</a>
+            <a class="switcher-item" href="https://logic.quickutils.top">Logic Sandbox</a>
+          </div>
         </div>
-    </nav>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="soc-btn">SUPPORT</a>
+      </div>
+    </header>
 
-    <div class="cyber-layout">
-        <!-- Terminal Logs -->
-        <div class="terminal-panel glass-card p-3">
-            <div class="panel-header mb-2 text-uppercase text-xs" style="color:#0f0;">> packet_sniffer_v2</div>
-            <div id="terminalOutput" class="terminal-body">
-                <div class="log-line">Initializing monitoring...</div>
-                <div class="log-line">Listening on ext_eth0...</div>
-            </div>
-        </div>
+    <!-- Left: Interactive CLI Terminal -->
+    <aside class="panel">
+      <div class="panel-title">&gt; packet_sniffer_v2</div>
+      <div id="termLog"></div>
+      <div class="term-prompt">
+        <span>root@overseer:~#</span>
+        <input type="text" id="cliInput" autocomplete="off" spellcheck="false" placeholder="type 'help'...">
+      </div>
+    </aside>
 
-        <!-- Network View -->
-        <div class="network-panel glass-card">
-            <svg id="netSvg" class="net-svg"></svg>
-            <div class="node-server" id="n_root" style="top:50%; left:80%;">CORE_DB</div>
-            <div class="node-proxy" id="n_auth" style="top:30%; left:50%;">AUTH_GW</div>
-            <div class="node-proxy" id="n_web" style="top:70%; left:50%;">WEB_SVR</div>
-            <div class="node-ext" id="n_int" style="top:50%; left:10%;">INTERNET</div>
-        </div>
+    <!-- Center: Interactive Topology -->
+    <main class="panel topo-panel">
+      <div class="panel-title" style="display:flex;justify-content:space-between;">
+        <span>&gt; network_topology</span>
+        <span id="waveLabel" style="color:var(--soc-amber);">STANDBY</span>
+      </div>
+      <svg id="topoSvg" viewBox="0 0 640 380"></svg>
+      <div class="node-inspector hidden" id="nodeInspector"></div>
+    </main>
 
-        <!-- Firewall Controls -->
-        <div class="controls-panel glass-card p-3">
-            <div class="panel-header mb-3 text-uppercase text-xs" style="color:#f00;">> active_firewall_rules</div>
-            
-            <div id="rulesList" class="rules-list mb-3">
-                <!-- JS Populated -->
-            </div>
+    <!-- Right: Firewall Rules & Threat Sparkline -->
+    <aside class="panel">
+      <div class="panel-title" style="color:var(--soc-red);">&gt; active_firewall_rules</div>
+      <div class="rule-row"><span>RATE_LIMIT</span><strong id="stRate">STANDBY</strong></div>
+      <div class="rule-row"><span>DEEP_INSPECT</span><strong id="stDeep">STANDBY</strong></div>
+      <div class="rule-row"><span>BLOCKED_IPS</span><strong id="stBlocked">0</strong></div>
+      <div class="rule-row"><span>NEUTRALIZED</span><strong id="stKilled">0</strong></div>
 
-            <div class="add-rule-form mt-4 border-top pt-3" style="border-color:#333 !important;">
-                <p class="text-xs text-muted mb-2">Deploy Countermeasure</p>
-                <div class="d-flex gap-2">
-                    <select class="form-control form-control-sm text-xs" id="ruleType">
-                        <option value="BLOCK_IP">BLOCK_IP (DDoS)</option>
-                        <option value="RATE_LIMIT">RATE_LIMIT (Bruteforce)</option>
-                        <option value="DEEP_INSPECT">DEEP_INSPECT (Payloads)</option>
-                    </select>
-                    <button class="btn btn-danger btn-sm" id="btnDeploy">EXECUTE</button>
-                </div>
-            </div>
+      <div style="display:flex;flex-direction:column;gap:0.35rem;margin:0.6rem 0;">
+        <button class="soc-btn" id="btnToggleRate">TOGGLE RATE_LIMIT</button>
+        <button class="soc-btn" id="btnToggleDeep">TOGGLE DEEP_INSPECT</button>
+        <button class="soc-btn danger" id="btnEndReport">END &amp; FORENSICS REPORT</button>
+      </div>
 
-            <div class="mt-4 p-2" style="background:rgba(255,0,0,0.1); border:1px solid #f00;">
-                <p class="text-danger text-xs fw-bold mb-1">INCOMING THREAT VECTOR</p>
-                <div class="progress" style="height:4px; background:#333;">
-                    <div id="threatLevel" class="progress-bar bg-danger" style="width: 0%;"></div>
-                </div>
-            </div>
-        </div>
+      <div class="panel-title" style="margin-top:0.35rem;">&gt; traffic_sparkline (benign/mal)</div>
+      <canvas id="sparkCanvas" width="240" height="64"></canvas>
+      <div id="threatBox" style="font-size:0.72rem;color:#fca5a5;border:1px solid rgba(239,68,68,0.4);padding:0.45rem;border-radius:4px;margin-top:auto;">
+        INCOMING THREAT VECTOR: IDLE
+      </div>
+    </aside>
+  </div>
+
+  <!-- Post-Incident Forensics Report Modal -->
+  <div class="modal-overlay hidden" id="reportModal">
+    <div class="modal-card">
+      <h2 style="margin-bottom:0.75rem;">POST-INCIDENT FORENSICS REPORT</h2>
+      <div id="reportBody" style="font-size:0.82rem;line-height:1.9;margin-bottom:1rem;"></div>
+      <button class="soc-btn" id="closeReportBtn" style="width:100%;">RESTART SIMULATION</button>
     </div>
+  </div>
 
-    <script src="../../quickutils-core.js"></script>
-    <script src="script.js"></script>
-    <script src="premium_injection.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Cyber-Defense Simulator — Developer & Engineering Reference</h2>
-    <p style="margin-bottom:1.1rem;">Hack-and-defend corporate network simulator. Built as part of the open-source QuickUtils ecosystem, Cyber-Defense Simulator delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Validate edge cases directly in the browser before pasting expressions, schemas, or configurations into production repositories.</li>
-      <li style="margin-bottom:0.45rem;">Use keyboard shortcuts (press ? anytime) to speed up repeated formatting, testing, or debugging cycles.</li>
-      <li style="margin-bottom:0.45rem;">Because every calculation runs strictly in local client-side JavaScript, proprietary code, internal IP ranges, and API payloads never leave your machine.</li>
-      <li style="margin-bottom:0.45rem;">Bookmark or share your session configuration cleanly without creating accounts or exposing API tokens.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this developer utility transmit my code, JSON, or network inputs to a remote server?</summary>
-      <p style="margin-top:0.45rem;">No. Core parsing, simulation, and formatting run 100% locally in your browser runtime so sensitive developer data remains private.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Cyber-Defense Simulator work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
-
+  <div id="qu-toast-container"></div>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>

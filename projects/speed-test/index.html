@@ -1,231 +1,123 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Speed Test Platinum | QuickUtils</title>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Speed Test Platinum",
-        "url": "https://speed.quickutils.top/",
-        "description": "Enterprise grade multi-threaded speed test and diagnostic platform.",
-        "applicationCategory": "BrowserApplication",
-        "operatingSystem": "All",
-        "offers": {
-            "@type": "Offer",
-            "price": "0.00",
-            "priceCurrency": "USD"
-        }
-    }
-    </script>
-    <link rel="canonical" href="https://speed.quickutils.top/">
-    <meta name="description" content="Multi-threaded enterprise grade speed test with real-time waveform analytics.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📶</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="QuickUtils">
-  <meta property="og:title" content="Speed Test">
-  <meta property="og:description" content="Internet speed test">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Speed Test Platinum — Throughput Chart, Edge Routing &amp; Export | QuickUtils</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Speed Test Platinum",
+    "url": "https://speed.quickutils.top/",
+    "description": "Measure download, upload, ping, jitter, and packet loss with a live throughput area chart, edge routing diagram, capability badges, PNG result card, and CSV/JSON history export.",
+    "applicationCategory": "BrowserApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://speed.quickutils.top/">
+  <meta name="description" content="Client-side internet speed test with live DPR-scaled throughput chart, Cloudflare edge routing SVG, 4K/Gaming/Video badges, PNG summary card, and history export.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Speed Test Platinum | QuickUtils">
   <meta property="og:url" content="https://speed.quickutils.top/">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
-<body class="grid-bg">
-    <canvas id="vfxCanvas"></canvas>
-    
-    <nav class="navbar glass-nav"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand holo-text">📶 Speed Test Platinum</a>
-        <div class="nav-links">
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
+<body>
+  <nav class="qu-navbar">
+    <a href="https://quickutils.top" class="brand"><i data-lucide="gauge"></i><span>Speed Test Platinum</span></a>
+    <div class="nav-right">
+      <button class="btn btn-sm" id="dlCardBtn" disabled><i data-lucide="image"></i> Result Card PNG</button>
+      <div class="switcher-wrap">
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://algo.quickutils.top"><i data-lucide="bar-chart-3"></i> Algorithm Visualizer</a>
+          <a class="switcher-item" href="https://codearena.quickutils.top"><i data-lucide="code-2"></i> CodeArena</a>
+          <a class="switcher-item" href="https://logic.quickutils.top"><i data-lucide="cpu"></i> Logic Sandbox</a>
+          <a class="switcher-item" href="https://cyber.quickutils.top"><i data-lucide="shield-alert"></i> Cyber Defense</a>
         </div>
-    </div></nav>
-
-    <main class="container py-4" style="position:relative; z-index: 10;">
-        <div class="glass-card text-center mb-4 hero-card">
-            <div class="dial-container">
-                <svg id="speedGauge" width="300" height="300" class="gauge-svg">
-                    <circle cx="150" cy="150" r="140" class="gauge-bg"></circle>
-                    <circle cx="150" cy="150" r="140" class="gauge-fill" id="gaugeFill"></circle>
-                    <defs>
-                        <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#3b82f6"/>
-                            <stop offset="50%" stop-color="#8b5cf6"/>
-                            <stop offset="100%" stop-color="#ec4899"/>
-                        </linearGradient>
-                    </defs>
-                </svg>
-                <div class="dial-content">
-                    <div id="speedDisplay" class="speed-value">0.0</div>
-                    <div id="speedUnit" class="speed-unit">Mbps</div>
-                    <div id="phaseDisplay" class="phase-label">READY</div>
-                    <div class="options-row mt-2" style="font-size:0.75rem; opacity:0.8; display:flex; justify-content:center; gap:10px;">
-                        <label><input type="checkbox" id="ipv6Toggle" checked> IPv6</label>
-                        <label><input type="checkbox" id="http3Toggle" checked> HTTP/3 QUIC</label>
-                    </div>
-                </div>
-            </div>
-            <button class="btn btn-primary btn-glow" id="startTest">▶ INITIALIZE DIAGNOSTIC</button>
-            
-            <div class="progress-container">
-                <div id="progressBar" class="progress-bar"></div>
-            </div>
-        </div>
-
-        <div id="pdfExportArea">
-        <div class="metrics-grid">
-            <div class="metric-card border-blue">
-                <div class="metric-label">⬇ DOWNLOAD</div>
-                <div class="metric-value"><span id="dlSpeed">—</span> <small>Mbps</small></div>
-            </div>
-            <div class="metric-card border-purple">
-                <div class="metric-label">⬆ UPLOAD</div>
-                <div class="metric-value"><span id="ulSpeed">—</span> <small>Mbps</small></div>
-            </div>
-            <div class="metric-card border-pink">
-                <div class="metric-label">⏱ PING</div>
-                <div class="metric-value"><span id="latency">—</span> <small>ms</small></div>
-            </div>
-            <div class="metric-card border-orange">
-                <div class="metric-label">〰 JITTER</div>
-                <div class="metric-value"><span id="jitter">—</span> <small>ms</small></div>
-            </div>
-            <div class="metric-card border-red">
-                <div class="metric-label">💥 PACKET LOSS</div>
-                <div class="metric-value"><span id="packetLoss">—</span></div>
-            </div>
-            <div class="metric-card border-green">
-                <div class="metric-label">🛑 BUFFERBLOAT</div>
-                <div class="metric-value">+<span id="bufferbloat">—</span> <small>ms</small></div>
-            </div>
-        </div>
-
-        <div class="glass-card mb-4" style="padding:1.5rem; display:flex; flex-wrap:wrap; gap:1.5rem; align-items:center; justify-content:space-between;">
-            <div style="display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap;">
-                <div style="text-align:center;">
-                    <div style="font-size:3rem; font-weight:800; font-family:'JetBrains Mono',monospace; line-height:1;" id="networkQualScore">—</div>
-                    <div style="font-size:0.75rem; color:#94a3b8; margin-top:4px;" id="networkQualLabel">Network Grade</div>
-                </div>
-                <div style="display:flex; flex-direction:column; gap:0.4rem; font-size:0.85rem;">
-                    <div>📞 MOS: <strong id="mosScore">—</strong></div>
-                    <div>🆔 Test: <code id="testId" style="font-size:0.75rem; background:rgba(255,255,255,0.05); padding:2px 6px; border-radius:4px;">—</code></div>
-                </div>
-            </div>
-            <div style="display:flex; align-items:center; gap:0.75rem;">
-                <label style="font-size:0.8rem; color:#94a3b8;">Threads:</label>
-                <select id="threadCount" class="input-modern" style="width:auto; padding:4px 8px; font-size:0.85rem;">
-                    <option value="2">2</option>
-                    <option value="4" selected>4</option>
-                    <option value="6">6</option>
-                    <option value="8">8</option>
-                </select>
-                <span style="font-size:0.7rem; color:#64748b;">DL Max: <span id="dlMax">—</span> | Min: <span id="dlMin">—</span></span>
-                <span style="font-size:0.7rem; color:#64748b;">UL Max: <span id="ulMax">—</span></span>
-            </div>
-        </div>
-
-        <div class="glass-card mb-4" style="padding:0.75rem;">
-            <canvas id="liveGraphCanvas" style="width:100%; height:120px;"></canvas>
-        </div>
-
-        <div class="panels-grid">
-            <div class="glass-card panel">
-                <div class="panel-header">
-                    <span>Network Insights</span>
-                </div>
-                <div id="networkInsights" class="insights-content text-muted">
-                    Test your network to reveal streaming and gaming capabilities.
-                </div>
-                <button class="btn btn-secondary mt-3 w-100" id="shareBtn" disabled>📋 Copy Certification</button>
-                <div style="display:flex; gap:0.5rem; margin-top:0.5rem;">
-                    <button class="btn btn-primary w-100" id="pdfBtn" style="display:none; background: linear-gradient(135deg, #10b981, #059669);">📄 PDF Report</button>
-                    <button class="btn btn-primary w-100" id="csvBtn" style="display:none; background: linear-gradient(135deg, #0ea5e9, #2563eb);">📊 CSV Export</button>
-                </div>
-            </div>
-
-            <div class="glass-card panel">
-                <div class="panel-header">
-                    <span>Server & Client Data</span>
-                </div>
-                <div class="data-list">
-                    <div class="data-row"><span>Target Node:</span><span id="serverNode" class="text-highlight">Routing...</span></div>
-                    <div class="data-row"><span>Test Status:</span><span id="connStatus" class="status-badge">Standby</span></div>
-                    <div class="data-row"><span>Test Mode:</span><span>Multi-Threaded (x8)</span></div>
-                    <div class="data-row"><span>ISP / AS Name:</span><span id="ispName" class="text-highlight">Detecting...</span></div>
-                </div>
-            </div>
-
-            <div class="glass-card panel">
-                <div class="panel-header">
-                    <span>Historical Analytics</span>
-                    <button id="clearHistoryBtn" class="btn-clear" aria-label="Clear history">Clear</button>
-                </div>
-                <div style="height: 120px; margin-bottom: 1rem;"><canvas id="historyChart"></canvas></div>
-                <div id="historyLogList" class="history-list"></div>
-            </div>
-        </div>
-        </div> <!-- end pdf export area -->
-
-        <div class="panels-grid" style="margin-top: 1.5rem;">
-            <div class="glass-card panel" style="grid-column: span 2;">
-                <div class="panel-header">
-                    <span>Edge Network Routing</span>
-                </div>
-                <div id="serverMap" style="height: 250px; border-radius: 8px; background:#1e1e1e;"></div>
-            </div>
-            <div class="glass-card panel">
-                <div class="panel-header">
-                    <span>Advanced Diagnostics</span>
-                    <button id="runDiagBtn" class="btn-clear" style="color:#3b82f6;">Run Trace</button>
-                </div>
-                <div id="diagConsole" class="diag-console">
-                    > Ready...
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <footer class="footer"><div class="container text-center py-4 text-muted">© 2026 QuickUtils. Multi-threaded Architecture. <!-- CI Trigger --> </div></footer>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <script src="quickutils-core.js"></script>
-    <script type="module" src="script.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Speed Test Platinum — Developer & Engineering Reference</h2>
-    <p style="margin-bottom:1.1rem;">Multi-threaded enterprise grade speed test with real-time waveform analytics. Built as part of the open-source QuickUtils ecosystem, Speed Test Platinum delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Validate edge cases directly in the browser before pasting expressions, schemas, or configurations into production repositories.</li>
-      <li style="margin-bottom:0.45rem;">Use keyboard shortcuts (press ? anytime) to speed up repeated formatting, testing, or debugging cycles.</li>
-      <li style="margin-bottom:0.45rem;">Because every calculation runs strictly in local client-side JavaScript, proprietary code, internal IP ranges, and API payloads never leave your machine.</li>
-      <li style="margin-bottom:0.45rem;">Bookmark or share your session configuration cleanly without creating accounts or exposing API tokens.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this developer utility transmit my code, JSON, or network inputs to a remote server?</summary>
-      <p style="margin-top:0.45rem;">No. Core parsing, simulation, and formatting run 100% locally in your browser runtime so sensitive developer data remains private.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Speed Test Platinum work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-sm"><i data-lucide="heart"></i> Support</a>
     </div>
-  </section>
+  </nav>
 
+  <main class="container">
+    <section class="card hero-gauge">
+      <div class="big-speed" id="liveSpeed">0.0</div>
+      <div class="mono" id="phaseText" style="font-size:0.84rem;color:var(--text-muted);margin-bottom:1rem;">MBPS · READY</div>
+      <button class="btn btn-primary" id="startTestBtn" style="padding:0.68rem 1.8rem;font-size:0.95rem;"><i data-lucide="play"></i> Initialize Diagnostic</button>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-tile"><div class="kpi-lbl">Download</div><div class="kpi-val" id="mDl" style="color:var(--cyan);">—</div></div>
+      <div class="kpi-tile"><div class="kpi-lbl">Upload</div><div class="kpi-val" id="mUl" style="color:#a78bfa;">—</div></div>
+      <div class="kpi-tile"><div class="kpi-lbl">Ping</div><div class="kpi-val" id="mPing">—</div></div>
+      <div class="kpi-tile"><div class="kpi-lbl">Jitter</div><div class="kpi-val" id="mJitter">—</div></div>
+      <div class="kpi-tile"><div class="kpi-lbl">Packet Loss</div><div class="kpi-val" id="mLoss">0%</div></div>
+      <div class="kpi-tile"><div class="kpi-lbl">Grade</div><div class="kpi-val" id="mGrade" style="color:var(--emerald);">—</div></div>
+    </section>
+
+    <!-- Live Throughput Area Chart -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><i data-lucide="activity"></i> Live Throughput Curve</h2>
+        <div class="mono" style="font-size:0.74rem;display:flex;gap:0.9rem;"><span style="color:#38bdf8;">● Download</span><span style="color:#8b5cf6;">● Upload</span></div>
+      </div>
+      <div class="chart-wrap"><canvas id="throughputCanvas"></canvas></div>
+    </section>
+
+    <div class="grid-2">
+      <!-- Edge Network Routing Diagram -->
+      <section class="card">
+        <div class="card-head"><h2 class="card-title"><i data-lucide="network"></i> Edge Network Routing</h2></div>
+        <svg viewBox="0 0 600 120" style="width:100%;height:120px;" id="routingSvg">
+          <line id="hop1" x1="110" y1="60" x2="290" y2="60" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 6"/>
+          <line id="hop2" x1="310" y1="60" x2="490" y2="60" stroke="#8b5cf6" stroke-width="2.5" stroke-dasharray="6 6"/>
+          <circle cx="95" cy="60" r="24" fill="#1a1e2e" stroke="#38bdf8" stroke-width="2"/>
+          <text x="95" y="102" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Client Device</text>
+          <circle cx="300" cy="60" r="24" fill="#1a1e2e" stroke="#f59e0b" stroke-width="2"/>
+          <text x="300" y="102" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Local ISP</text>
+          <circle cx="505" cy="60" r="24" fill="#1a1e2e" stroke="#8b5cf6" stroke-width="2"/>
+          <text x="505" y="102" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700">Cloudflare Edge</text>
+          <text id="rtt1" x="200" y="48" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">— ms</text>
+          <text id="rtt2" x="400" y="48" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="11">— ms</text>
+        </svg>
+      </section>
+
+      <!-- Network Insights Capability Badges -->
+      <section class="card">
+        <div class="card-head"><h2 class="card-title"><i data-lucide="shield-check"></i> Network Insights</h2></div>
+        <div id="capBadges" style="display:flex;flex-wrap:wrap;gap:0.55rem;">
+          <span style="color:var(--text-muted);font-size:0.84rem;">Run a diagnostic to evaluate 4K Streaming, Competitive Gaming &amp; HD Video Call readiness.</span>
+        </div>
+        <div class="mono" id="ispMeta" style="font-size:0.78rem;color:var(--text-muted);margin-top:0.85rem;"></div>
+      </section>
+    </div>
+
+    <!-- Historical Analytics -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><i data-lucide="history"></i> Historical Analytics</h2>
+        <div style="display:flex;gap:0.4rem;">
+          <button class="btn btn-sm" id="expCsvBtn"><i data-lucide="download"></i> CSV</button>
+          <button class="btn btn-sm" id="expJsonBtn"><i data-lucide="file-code"></i> JSON</button>
+          <button class="btn btn-sm" id="clearHistBtn">Clear</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;"><table class="hist-tbl"><thead><tr><th>Timestamp</th><th>DL (Mbps)</th><th>UL (Mbps)</th><th>Ping</th><th>Jitter</th><th>Grade</th></tr></thead><tbody id="histBody"></tbody></table></div>
+    </section>
+  </main>
+
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils Speed Test Platinum. Client-side Cloudflare edge throughput measurement.</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>

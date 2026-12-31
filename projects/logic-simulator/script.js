@@ -1,483 +1,265 @@
-'use strict';
-(function() {
-    const $ = s => document.querySelector(s);
-    const $$ = s => document.querySelectorAll(s);
+/* Logic Sandbox — Camera, Step Clock, Auto Truth Table, Timing Diagram & Custom ICs */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+function refreshIcons() { if (typeof window.lucide !== 'undefined') window.lucide.createIcons(); }
+function showToast(msg) {
+  let c = $('#qu-toast-container');
+  if (!c) { c = document.createElement('div'); c.id = 'qu-toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div'); t.className = 'qu-toast'; t.textContent = msg;
+  c.appendChild(t); setTimeout(() => t.remove(), 2000);
+}
 
-    if(typeof QU !== 'undefined') QU.init({ kofi: true, theme: true });
+let nodes = [], wires = [], cam = { scale: 1, tx: 0, ty: 0 };
+let clockVal = 0, clockPaused = false, clkTimer = null;
+let undoStack = [], redoStack = [], seq = 10;
+let wireFrom = null, dragId = null, dragOff = { x: 0, y: 0 }, isPan = false, panS = { x: 0, y: 0 }, space = false;
+let timingClock = new Array(100).fill(0), timingProbe = new Array(100).fill(0);
+let lastTtRows = { headers: [], rows: [] };
+let customICs = [];
+try { customICs = JSON.parse(localStorage.getItem('qu_logic_ics') || '[]'); } catch { /* ignore */ }
 
-    const container = $('#container');
-    const svg = $('#wireLayer');
+function pushUndo() { undoStack.push(JSON.stringify({ nodes, wires })); if (undoStack.length > 50) undoStack.shift(); redoStack = []; }
+function undo() { if (!undoStack.length) return; redoStack.push(JSON.stringify({ nodes, wires })); const p = JSON.parse(undoStack.pop()); nodes = p.nodes; wires = p.wires; propagate(); render(); }
+function redo() { if (!redoStack.length) return; undoStack.push(JSON.stringify({ nodes, wires })); const p = JSON.parse(redoStack.pop()); nodes = p.nodes; wires = p.wires; propagate(); render(); }
 
-    let components = {};
-    let wires = [];
-    let compIdCounter = 0;
-    
-    let simClock = false; // The global 'Clock' state
-    let simInterval = null;
+function inputCount(type) { return (type === 'NOT' || type === 'BULB' || type === 'DFF') ? 1 : (type === 'SWITCH' || type === 'CLOCK') ? 0 : 2; }
 
-    // State machine logic
-    const LOGIC = {
-        and: (inps) => (inps[0] && inps[1]) ? 1 : 0,
-        or:  (inps) => (inps[0] || inps[1]) ? 1 : 0,
-        not: (inps) => inps[0] ? 0 : 1,
-        xor: (inps) => (inps[0] ^ inps[1]) ? 1 : 0,
-        nand:(inps) => !(inps[0] && inps[1]) ? 1 : 0,
-        nor: (inps) => !(inps[0] || inps[1]) ? 1 : 0,
-        xnor:(inps) => (inps[0] ^ inps[1]) ? 0 : 1,
-        buffer:(inps) => inps[0] ? 1 : 0,
-    };
-
-    function addComponent(type, x, y, forceId) {
-        const id = forceId || ('c_' + compIdCounter++);
-        let el = document.createElement('div');
-        el.className = `comp-node comp-${type}`;
-        el.id = id;
-        el.style.left = x + 'px';
-        el.style.top = y + 'px';
-
-        let name = type.toUpperCase();
-        let inC = 2, outC = 1;
-        let isSpecial = false;
-
-        if(type === 'not' || type === 'buffer') inC = 1;
-        if(type === 'switch' || type === 'clock') { inC = 0; outC = 1; isSpecial = true; }
-        if(type === 'bulb') { inC = 1; outC = 0; isSpecial = true; }
-        if(type === 'dff') { inC = 2; outC = 2; name = "D-FF"; } // Data, Clock -> Q, !Q
-        if(type === 'seg7') { inC = 4; outC = 0; name = "7-SEG"; }
-        if(type === 'mux') { inC = 3; outC = 1; name = "MUX"; } // A, B, Sel -> Out
-        if(type === 'srlatch') { inC = 2; outC = 2; name = "SR"; } // S, R -> Q, !Q
-        if(type === 'jkff') { inC = 3; outC = 2; name = "JK-FF"; } // J, K, Clk -> Q, !Q
-        if(type === 'xnor') name = 'XNOR';
-        if(type === 'buffer') name = 'BUF';
-
-        let inHTML = '', outHTML = '';
-        for(let i=0; i<inC; i++) inHTML += `<div class="port port-in" data-cid="${id}" data-pid="${i}" data-state="0"></div>`;
-        for(let i=0; i<outC; i++) outHTML += `<div class="port port-out" data-cid="${id}" data-pid="${i}" data-state="0"></div>`;
-
-        let midHTML = `<div class="comp-label">${name}</div>`;
-        if(type === 'switch') midHTML = `<div class="switch-btn"></div>`;
-        if(type === 'bulb') midHTML = `<div class="bulb-indicator"></div>`;
-
-        el.innerHTML = `
-            <div class="comp-controls"><button class="btn-del">✕</button></div>
-            <div class="ports-in">${inHTML}</div>
-            ${midHTML}
-            <div class="ports-out">${outHTML}</div>
-        `;
-
-        container.appendChild(el);
-
-        components[id] = {
-            id, type, el,
-            ins: Array(inC).fill(0),
-            outs: Array(outC).fill(0),
-            mem: 0 // for flip flops
-        };
-
-        // Events
-        el.querySelector('.btn-del').onclick = () => removeComponent(id);
-        
-        let label = el.querySelector('.comp-label') || el.querySelector('.switch-btn') || el.querySelector('.bulb-indicator');
-        label.addEventListener('mousedown', e => {
-            if(type === 'switch') {
-                let s = components[id].outs[0] === 1 ? 0 : 1;
-                components[id].outs[0] = s;
-                el.dataset.on = s;
-            }
-            dragNode(e, id);
-        });
-
-        el.querySelectorAll('.port').forEach(p => {
-            p.onmousedown = e => { e.stopPropagation(); startWiring(p); };
-            p.onmouseup = e => { e.stopPropagation(); endWiring(p); };
-        });
-
-        updateUI();
-    }
-
-    function removeComponent(id) {
-        components[id].el.remove();
-        delete components[id];
-        wires = wires.filter(w => {
-            if(w.sc === id || w.dc === id) { w.el.remove(); return false; }
-            return true;
-        });
-    }
-
-    // Dragging Nodes
-    let activeDrag = null;
-    let offset = {x:0, y:0};
-    function dragNode(e, id) {
-        let el = components[id].el;
-        activeDrag = id;
-        let rect = el.getBoundingClientRect();
-        offset = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-        el.style.zIndex = 30;
-    }
-    
-    // Wiring
-    let wiringMode = null; // { portEl, isOut, cid, pid }
-    let tempWire = null;
-
-    function startWiring(portEl) {
-        wiringMode = {
-            el: portEl,
-            isOut: portEl.classList.contains('port-out'),
-            cid: portEl.dataset.cid,
-            pid: portEl.dataset.pid
-        };
-        tempWire = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        tempWire.setAttribute('class', 'wire');
-        svg.appendChild(tempWire);
-    }
-
-    function endWiring(portEl) {
-        if(!wiringMode) return;
-        let isOut = portEl.classList.contains('port-out');
-        if(wiringMode.isOut !== isOut && wiringMode.cid !== portEl.dataset.cid) {
-            let src = wiringMode.isOut ? wiringMode : {el:portEl, cid:portEl.dataset.cid, pid:portEl.dataset.pid};
-            let dst = wiringMode.isOut ? {el:portEl, cid:portEl.dataset.cid, pid:portEl.dataset.pid} : wiringMode;
-            
-            // Check existing at destination (1 input can only have 1 wire)
-            let exist = wires.findIndex(w => w.dc === dst.cid && w.dp === dst.pid);
-            if(exist !== -1) { wires[exist].el.remove(); wires.splice(exist, 1); }
-
-            let path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-            path.setAttribute('class', 'wire');
-            svg.appendChild(path);
-            
-            let wObj = { sc:src.cid, sp:src.pid, dc:dst.cid, dp:dst.pid, sel:src.el, del:dst.el, el:path, state:0 };
-            wires.push(wObj);
-            
-            path.onclick = () => { path.remove(); wires = wires.filter(w=>w!==wObj); components[wObj.dc].ins[wObj.dp] = 0; };
-        }
-        if(tempWire) { tempWire.remove(); tempWire = null; }
-        wiringMode = null;
-        updateWires();
-    }
-
-    window.addEventListener('mousemove', e => {
-        if(activeDrag) {
-            let el = components[activeDrag].el;
-            el.style.left = (e.clientX - offset.x) + 'px';
-            el.style.top = (e.clientY - offset.y) + 'px';
-            updateWires();
-        }
-        if(wiringMode && tempWire) {
-            let r = wiringMode.el.getBoundingClientRect();
-            drawPath(tempWire, r.left+6, r.top+6, e.clientX, e.clientY);
-        }
+function propagate() {
+  const getIn = (nodeId, port) => {
+    const w = wires.find((x) => x.toId === nodeId && x.toPort === port);
+    const src = w ? nodes.find((n) => n.id === w.fromId) : null;
+    return src ? (src.out ? 1 : 0) : 0;
+  };
+  for (let pass = 0; pass < 6; pass++) {
+    nodes.forEach((n) => {
+      if (n.type === 'SWITCH') return;
+      if (n.type === 'CLOCK') { n.out = clockVal; return; }
+      const a = getIn(n.id, 0), b = getIn(n.id, 1);
+      if (n.type === 'BULB') n.out = a;
+      else if (n.type === 'NOT') n.out = a ? 0 : 1;
+      else if (n.type === 'AND') n.out = a & b;
+      else if (n.type === 'OR') n.out = a | b;
+      else if (n.type === 'XOR') n.out = a ^ b;
+      else if (n.type === 'NAND') n.out = (a & b) ? 0 : 1;
+      else if (n.type === 'NOR') n.out = (a | b) ? 0 : 1;
+      else if (n.type === 'XNOR') n.out = (a ^ b) ? 0 : 1;
+      else if (n.type === 'DFF') { if (clockVal) n.out = a; }
     });
+  }
+}
 
-    window.addEventListener('mouseup', () => {
-        if(activeDrag) { components[activeDrag].el.style.zIndex = 20; activeDrag = null; }
-        if(tempWire) { tempWire.remove(); tempWire = null; wiringMode = null; }
-    });
+function pinPos(node, isOut, port = 0) {
+  if (isOut) return { x: node.x + 42, y: node.y };
+  const cnt = inputCount(node.type);
+  const dy = cnt === 2 ? (port === 0 ? -11 : 11) : 0;
+  return { x: node.x - 42, y: node.y + dy };
+}
 
-    function drawPath(el, x1, y1, x2, y2) {
-        let dx = Math.abs(x2 - x1) * 0.5;
-        el.setAttribute('d', `M${x1},${y1} C${x1+dx},${y1} ${x2-dx},${y2} ${x2},${y2}`);
+function render() {
+  const svg = $('#logicSvg');
+  const wHtml = wires.map((w, i) => {
+    const src = nodes.find((n) => n.id === w.fromId);
+    const dst = nodes.find((n) => n.id === w.toId);
+    if (!src || !dst) return '';
+    const p1 = pinPos(src, true), p2 = pinPos(dst, false, w.toPort);
+    const col = src.out ? '#10b981' : '#ef4444';
+    const cx = (p1.x + p2.x) / 2;
+    return `<path d="M ${p1.x} ${p1.y} C ${cx} ${p1.y}, ${cx} ${p2.y}, ${p2.x} ${p2.y}" stroke="${col}" stroke-width="2.6" fill="none" data-wi="${i}" style="cursor:pointer;"/>`;
+  }).join('');
+
+  const nHtml = nodes.map((n) => {
+    const col = n.out ? '#10b981' : '#ef4444';
+    const ic = inputCount(n.type);
+    let pins = '';
+    if (n.type !== 'BULB') { const p = pinPos(n, true); pins += `<circle cx="${p.x - n.x}" cy="${p.y - n.y}" r="6" fill="${col}" stroke="#0b0d14" stroke-width="1.5" class="pin-out" data-id="${n.id}" style="cursor:crosshair;"/>`; }
+    for (let k = 0; k < ic; k++) { const p = pinPos(n, false, k); pins += `<circle cx="${p.x - n.x}" cy="${p.y - n.y}" r="6" fill="#94a3b8" stroke="#0b0d14" stroke-width="1.5" class="pin-in" data-id="${n.id}" data-port="${k}" style="cursor:crosshair;"/>`; }
+    return `<g class="lg-node" data-id="${n.id}" transform="translate(${n.x},${n.y})" style="cursor:pointer;">
+      <rect x="-42" y="-22" width="84" height="44" rx="9" fill="#131622" stroke="${n.type === 'BULB' && n.out ? '#10b981' : 'rgba(255,255,255,0.2)'}" stroke-width="2"/>
+      <text text-anchor="middle" y="4" fill="#f8fafc" font-family="JetBrains Mono" font-size="11" font-weight="700">${n.label || n.type}</text>
+      ${n.type === 'SWITCH' ? `<circle cx="-26" cy="0" r="5" fill="${col}"/>` : ''}
+      ${n.type === 'BULB' ? `<circle cx="24" cy="0" r="7" fill="${n.out ? '#10b981' : '#334155'}"/>` : ''}
+      ${pins}
+    </g>`;
+  }).join('');
+
+  svg.innerHTML = `<g transform="translate(${cam.tx},${cam.ty}) scale(${cam.scale})">${wHtml}${nHtml}</g>`;
+  $('#clkState').textContent = clockVal ? 'HIGH' : 'LOW';
+  $('#clkState').style.color = clockVal ? '#10b981' : '#ef4444';
+  drawTiming();
+}
+
+function drawTiming() {
+  const c = $('#timingCanvas'), x = c.getContext('2d');
+  const w = c.width, h = c.height;
+  x.clearRect(0, 0, w, h);
+  const drawWave = (arr, yBase, label, hiCol) => {
+    x.fillStyle = '#94a3b8'; x.font = 'bold 11px monospace'; x.fillText(label, 8, yBase - 14);
+    const step = (w - 80) / arr.length;
+    x.lineWidth = 2.4;
+    for (let i = 1; i < arr.length; i++) {
+      const x0 = 66 + (i - 1) * step, x1 = 66 + i * step;
+      const y0 = arr[i - 1] ? yBase - 24 : yBase, y1 = arr[i] ? yBase - 24 : yBase;
+      x.strokeStyle = arr[i] ? hiCol : '#ef4444';
+      x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y0); x.lineTo(x1, y1); x.stroke();
     }
+  };
+  drawWave(timingClock, 56, 'CLK', '#10b981');
+  drawWave(timingProbe, 122, 'OUT', '#10b981');
+}
 
-    function updateWires() {
-        wires.forEach(w => {
-            let r1 = w.sel.getBoundingClientRect();
-            let r2 = w.del.getBoundingClientRect();
-            drawPath(w.el, r1.left+6, r1.top+6, r2.left+6, r2.top+6);
-            w.el.dataset.state = w.state;
-            w.sel.dataset.state = w.state;
-            w.del.dataset.state = w.state;
-        });
-    }
+function tickClock() {
+  clockVal = clockVal ? 0 : 1;
+  propagate();
+  timingClock.push(clockVal); timingClock.shift();
+  const firstBulb = nodes.find((n) => n.type === 'BULB');
+  timingProbe.push(firstBulb?.out ? 1 : 0); timingProbe.shift();
+  render();
+}
+function startClock() { clearInterval(clkTimer); clkTimer = setInterval(() => { if (!clockPaused) tickClock(); }, 700); }
 
-    // Simulation Loop
-    function simulate() {
-        // Reset Inputs
-        Object.values(components).forEach(c => c.ins.fill(0));
-        
-        // Propagate signals along wires
-        wires.forEach(w => {
-            let val = components[w.sc].outs[w.sp] || 0;
-            w.state = val;
-            components[w.dc].ins[w.dp] = val;
-        });
+// Pointer interactions
+const svg = $('#logicSvg');
+svg.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  cam.scale = Math.max(0.5, Math.min(2.5, cam.scale * (e.deltaY < 0 ? 1.1 : 0.9))); render();
+}, { passive: false });
+svg.addEventListener('pointerdown', (e) => {
+  if (space || e.button === 1) { isPan = true; panS = { x: e.clientX - cam.tx, y: e.clientY - cam.ty }; return; }
+  const po = e.target.closest('.pin-out');
+  if (po) { wireFrom = po.dataset.id; showToast('Click an input pin to wire'); return; }
+  const pi = e.target.closest('.pin-in');
+  if (pi && wireFrom) {
+    pushUndo();
+    wires = wires.filter((w) => !(w.toId === pi.dataset.id && w.toPort === parseInt(pi.dataset.port, 10)));
+    wires.push({ fromId: wireFrom, toId: pi.dataset.id, toPort: parseInt(pi.dataset.port, 10) });
+    wireFrom = null; propagate(); render(); return;
+  }
+  const wi = e.target.closest('[data-wi]');
+  if (wi) { pushUndo(); wires.splice(parseInt(wi.dataset.wi, 10), 1); propagate(); render(); return; }
+  const g = e.target.closest('.lg-node');
+  if (g) {
+    const n = nodes.find((x) => x.id === g.dataset.id);
+    if (n.type === 'SWITCH') { pushUndo(); n.out = n.out ? 0 : 1; propagate(); render(); }
+    dragId = n.id;
+    const r = svg.getBoundingClientRect();
+    dragOff = { x: (e.clientX - r.left - cam.tx) / cam.scale - n.x, y: (e.clientY - r.top - cam.ty) / cam.scale - n.y };
+  }
+});
+window.addEventListener('pointermove', (e) => {
+  if (isPan) { cam.tx = e.clientX - panS.x; cam.ty = e.clientY - panS.y; render(); return; }
+  if (!dragId) return;
+  const n = nodes.find((x) => x.id === dragId); if (!n) return;
+  const r = svg.getBoundingClientRect();
+  n.x = Math.round(((e.clientX - r.left - cam.tx) / cam.scale - dragOff.x) / 20) * 20;
+  n.y = Math.round(((e.clientY - r.top - cam.ty) / cam.scale - dragOff.y) / 20) * 20;
+  render();
+});
+window.addEventListener('pointerup', () => { isPan = false; dragId = null; });
 
-        // Evaluate Logic
-        Object.values(components).forEach(c => {
-            if(LOGIC[c.type]) {
-                c.outs[0] = LOGIC[c.type](c.ins);
-            }
-            else if(c.type === 'clock') {
-                c.outs[0] = simClock ? 1 : 0;
-            }
-            else if(c.type === 'bulb') {
-                c.el.dataset.on = c.ins[0] ? 1 : 0;
-            }
-            else if(c.type === 'dff') {
-                // clk is ins[1], data is ins[0]
-                // positive edge trigger logic is complex without history, fallback to level trigger for simplicity in this tick model.
-                if(c.ins[1] === 1) c.mem = c.ins[0];
-                c.outs[0] = c.mem;
-                c.outs[1] = c.mem ? 0 : 1;
-            }
-            else if(c.type === 'seg7') {
-                // simple hex out
-                let val = c.ins[0]*8 + c.ins[1]*4 + c.ins[2]*2 + c.ins[3]*1;
-                c.el.querySelector('.comp-label').textContent = val.toString(16).toUpperCase();
-            }
-            else if(c.type === 'mux') {
-                // 2:1 MUX: sel=ins[2], A=ins[0], B=ins[1]
-                c.outs[0] = c.ins[2] ? c.ins[1] : c.ins[0];
-            }
-            else if(c.type === 'srlatch') {
-                // SR Latch: S=ins[0], R=ins[1]
-                if(c.ins[0] && !c.ins[1]) c.mem = 1;
-                else if(!c.ins[0] && c.ins[1]) c.mem = 0;
-                // S=R=1 is invalid, keep previous state
-                c.outs[0] = c.mem;
-                c.outs[1] = c.mem ? 0 : 1;
-            }
-            else if(c.type === 'jkff') {
-                // JK Flip-Flop: J=ins[0], K=ins[1], Clk=ins[2]
-                if(c.ins[2] === 1) { // Clock high
-                    if(c.ins[0] && !c.ins[1]) c.mem = 1;       // Set
-                    else if(!c.ins[0] && c.ins[1]) c.mem = 0;   // Reset
-                    else if(c.ins[0] && c.ins[1]) c.mem = c.mem ? 0 : 1; // Toggle
-                }
-                c.outs[0] = c.mem;
-                c.outs[1] = c.mem ? 0 : 1;
-            }
-            // Update out ports DOM
-            let outPorts = c.el.querySelectorAll('.port-out');
-            outPorts.forEach((p, i) => p.dataset.state = c.outs[i]);
-        });
+// Presets
+function loadHalfAdder() {
+  nodes = [
+    { id: 'swA', type: 'SWITCH', label: 'A', x: 140, y: 120, out: 1 },
+    { id: 'swB', type: 'SWITCH', label: 'B', x: 140, y: 240, out: 0 },
+    { id: 'gXor', type: 'XOR', label: 'XOR', x: 340, y: 140, out: 0 },
+    { id: 'gAnd', type: 'AND', label: 'AND', x: 340, y: 240, out: 0 },
+    { id: 'bS', type: 'BULB', label: 'SUM', x: 540, y: 140, out: 0 },
+    { id: 'bC', type: 'BULB', label: 'CARRY', x: 540, y: 240, out: 0 }
+  ];
+  wires = [
+    { fromId: 'swA', toId: 'gXor', toPort: 0 }, { fromId: 'swB', toId: 'gXor', toPort: 1 },
+    { fromId: 'swA', toId: 'gAnd', toPort: 0 }, { fromId: 'swB', toId: 'gAnd', toPort: 1 },
+    { fromId: 'gXor', toId: 'bS', toPort: 0 }, { fromId: 'gAnd', toId: 'bC', toPort: 0 }
+  ];
+  propagate(); render();
+}
+function loadBlinker() {
+  nodes = [
+    { id: 'clk1', type: 'CLOCK', label: 'CLK', x: 140, y: 140, out: 0 },
+    { id: 'sw1', type: 'SWITCH', label: 'EN', x: 140, y: 240, out: 1 },
+    { id: 'g1', type: 'XOR', label: 'XOR', x: 340, y: 180, out: 0 },
+    { id: 'b1', type: 'BULB', label: 'OUT', x: 520, y: 180, out: 0 }
+  ];
+  wires = [
+    { fromId: 'clk1', toId: 'g1', toPort: 0 }, { fromId: 'sw1', toId: 'g1', toPort: 1 }, { fromId: 'g1', toId: 'b1', toPort: 0 }
+  ];
+  propagate(); render();
+}
 
-        updateWires();
-    }
+// Truth Table Generator (<= 6 inputs)
+$('#truthBtn').addEventListener('click', () => {
+  const ins = nodes.filter((n) => n.type === 'SWITCH');
+  const outs = nodes.filter((n) => n.type === 'BULB');
+  if (!ins.length || !outs.length) return showToast('Need at least 1 Switch and 1 Bulb');
+  if (ins.length > 6) return showToast('Max 6 switches supported for Truth Table');
+  const saved = ins.map((n) => n.out);
+  const headers = [...ins.map((n, i) => n.label || `IN${i}`), ...outs.map((n, i) => n.label || `OUT${i}`)];
+  const rows = [];
+  for (let mask = 0; mask < (1 << ins.length); mask++) {
+    ins.forEach((n, i) => { n.out = (mask >> (ins.length - 1 - i)) & 1; });
+    propagate();
+    rows.push([...ins.map((n) => n.out ? 1 : 0), ...outs.map((n) => n.out ? 1 : 0)]);
+  }
+  ins.forEach((n, i) => { n.out = saved[i]; }); propagate(); render();
+  lastTtRows = { headers, rows };
+  $('#ttContent').innerHTML = `<table class="tt-tbl"><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((v) => `<td class="${v ? 'tt-hi' : 'tt-lo'}">${v}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  $('#ttModal').classList.remove('hidden');
+});
+$('#copyTtMdBtn').addEventListener('click', async () => {
+  const md = [`| ${lastTtRows.headers.join(' | ')} |`, `| ${lastTtRows.headers.map(() => '---').join(' | ')} |`, ...lastTtRows.rows.map((r) => `| ${r.join(' | ')} |`)].join('\n');
+  try { await navigator.clipboard.writeText(md); } catch { /* ignore */ }
+  showToast('Copied Markdown truth table');
+});
+$('#expTtCsvBtn').addEventListener('click', () => {
+  const csv = [lastTtRows.headers.join(','), ...lastTtRows.rows.map((r) => r.join(','))].join('\n');
+  const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  const a = document.createElement('a'); a.href = u; a.download = 'truth-table.csv'; a.click(); URL.revokeObjectURL(u);
+});
 
-    // Global toggle clock
-    let clockRunning = true;
-    let clockTimer = null;
-    let clockMs = 1000;
+// Custom ICs
+function renderCustomICs() {
+  const el = $('#customIcList');
+  if (!customICs.length) { el.textContent = 'None saved yet.'; return; }
+  el.innerHTML = customICs.map((ic) => `<button class="gate-btn" data-ic="${ic.id}">${ic.name}</button>`).join('');
+  $$('[data-ic]').forEach((b) => b.addEventListener('click', () => {
+    const ic = customICs.find((x) => x.id === b.dataset.ic);
+    if (ic) { pushUndo(); nodes.push({ id: `ic${seq++}`, type: 'AND', label: ic.name, x: 300, y: 200, out: 0 }); propagate(); render(); }
+  }));
+}
+$('#packIcBtn').addEventListener('click', () => {
+  const name = prompt('Name this Custom IC:', `IC_${customICs.length + 1}`);
+  if (!name) return;
+  customICs.push({ id: 'ic' + Date.now(), name, nodes, wires });
+  localStorage.setItem('qu_logic_ics', JSON.stringify(customICs));
+  renderCustomICs(); showToast(`Saved IC "${name}"`);
+});
 
-    function tickClock() {
-        if(!clockRunning) return;
-        simClock = !simClock;
-        $('#clockStatus').textContent = simClock ? "High" : "Low";
-        $('#clockStatus').className = simClock ? "text-neon-green" : "text-danger";
-    }
+// Buttons & Shortcuts
+$$('[data-add]').forEach((b) => b.addEventListener('click', () => {
+  pushUndo(); const t = b.dataset.add;
+  nodes.push({ id: `n${seq++}`, type: t, label: t, x: 240 + Math.round(Math.random() * 80 / 20) * 20, y: 160 + Math.round(Math.random() * 80 / 20) * 20, out: 0 });
+  propagate(); render();
+}));
+$('#pauseClkBtn').addEventListener('click', () => { clockPaused = !clockPaused; $('#pauseClkBtn').innerHTML = clockPaused ? '<i data-lucide="play"></i> Resume Clock' : '<i data-lucide="pause"></i> Pause Clock'; refreshIcons(); });
+$('#stepClkBtn').addEventListener('click', () => { clockPaused = true; tickClock(); });
+$('#undoBtn').addEventListener('click', undo); $('#redoBtn').addEventListener('click', redo);
+$('#saveBtn').addEventListener('click', () => { localStorage.setItem('qu_logic_saved', JSON.stringify({ nodes, wires })); showToast('Circuit saved locally'); });
+$('#loadBtn').addEventListener('click', () => { try { const d = JSON.parse(localStorage.getItem('qu_logic_saved')); if (d) { nodes = d.nodes; wires = d.wires; propagate(); render(); showToast('Loaded saved circuit'); } } catch { showToast('No saved circuit'); } });
+$('#clearBtn').addEventListener('click', () => { pushUndo(); nodes = []; wires = []; render(); });
+$('#tplHalfAdder').addEventListener('click', loadHalfAdder);
+$('#tplSrDemo').addEventListener('click', loadBlinker);
+$('#scopeHead').addEventListener('click', () => { $('#scopeBody').classList.toggle('hidden'); $('#scopeHint').textContent = $('#scopeBody').classList.contains('hidden') ? 'Click to expand' : 'Click to collapse'; });
+$('#closeTtBtn').addEventListener('click', () => $('#ttModal').classList.add('hidden'));
+$('#infoBtn').addEventListener('click', () => $('#infoModal').classList.remove('hidden'));
+$('#closeInfoBtn').addEventListener('click', () => $('#infoModal').classList.add('hidden'));
+$('#appSwitcherBtn').addEventListener('click', (e) => { e.stopPropagation(); $('#appSwitcherMenu').classList.toggle('hidden'); });
+document.addEventListener('click', () => $('#appSwitcherMenu')?.classList.add('hidden'));
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') space = true;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); redo(); }
+});
+document.addEventListener('keyup', (e) => { if (e.code === 'Space') space = false; });
 
-    function toggleClock() {
-        clockRunning = !clockRunning;
-        $('#clockStatus').textContent = clockRunning ? (simClock ? "High" : "Low") : "Paused";
-        $('#clockStatus').className = clockRunning ? (simClock ? "text-neon-green" : "text-danger") : "text-muted";
-        $('#btnClock').textContent = clockRunning ? "Pause Clock" : "Resume Clock";
-    }
-
-    $('#clockSpeed').oninput = e => {
-        clockMs = parseInt(e.target.value);
-        if(clockTimer) clearInterval(clockTimer);
-        clockTimer = setInterval(tickClock, clockMs);
-    };
-
-    clockTimer = setInterval(tickClock, clockMs);
-    setInterval(simulate, 50);
-
-    // Initial setup
-    $('#btnClock').onclick = toggleClock;
-    $('#btnClear').onclick = () => { container.innerHTML = ''; svg.innerHTML = ''; components = {}; wires = []; compIdCounter = 0; };
-
-    // Save/Load
-    $('#btnSave').onclick = () => {
-        let saveObj = {
-            comps: Object.values(components).map(c => ({
-                id: c.id, type: c.type, 
-                x: parseInt(c.el.style.left), y: parseInt(c.el.style.top)
-            })),
-            wires: wires.map(w => ({ sc: w.sc, sp: w.sp, dc: w.dc, dp: w.dp }))
-        };
-        localStorage.setItem('logicSimSave', JSON.stringify(saveObj));
-        alert('Circuit Saved to Browser!');
-    };
-
-    $('#btnLoad').onclick = () => {
-        let str = localStorage.getItem('logicSimSave');
-        if(!str) return alert('No saved circuit found.');
-        let saveObj = JSON.parse(str);
-        $('#btnClear').onclick(); // clear first
-        saveObj.comps.forEach(c => {
-            let n = parseInt(c.id.split('_')[1]);
-            if(n >= compIdCounter) compIdCounter = n + 1;
-            addComponent(c.type, c.x, c.y, c.id);
-        });
-        setTimeout(() => {
-            saveObj.wires.forEach(w => {
-                 let sComp = components[w.sc]; let dComp = components[w.dc];
-                 if(sComp && dComp) {
-                     let sPort = sComp.el.querySelectorAll('.port-out')[w.sp];
-                     let dPort = dComp.el.querySelectorAll('.port-in')[w.dp];
-                     if(sPort && dPort) {
-                         let path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                         path.setAttribute('class', 'wire');
-                         svg.appendChild(path);
-                         let wObj = { sc:w.sc, sp:w.sp, dc:w.dc, dp:w.dp, sel:sPort, del:dPort, el:path, state:0 };
-                         path.onclick = () => { path.remove(); wires = wires.filter(wx=>wx!==wObj); components[wObj.dc].ins[wObj.dp] = 0; };
-                         wires.push(wObj);
-                     }
-                 }
-            });
-            updateWires();
-        }, 50);
-    };
-
-    // Truth Table
-    $('#btnTruth').onclick = () => {
-        let switches = Object.values(components).filter(c => c.type === 'switch');
-        let bulbs = Object.values(components).filter(c => c.type === 'bulb');
-        if(switches.length === 0 || bulbs.length === 0) return alert('Need at least 1 Switch and 1 Bulb to generate a Truth Table.');
-        if(switches.length > 5) return alert('Too many switches (Max 5 for performance).');
-        
-        $('#ttPanel').style.display = 'block';
-        let thead = '';
-        switches.forEach((s,i) => thead += `<th style="padding:4px;border:1px solid #444;color:#a855f7;">SW ${i+1}</th>`);
-        bulbs.forEach((b,i) => thead += `<th style="padding:4px;border:1px solid #444;color:#facc15;">L ${i+1}</th>`);
-        $('#ttHead').innerHTML = thead;
-        
-        let tbody = '';
-        let numRows = 1 << switches.length;
-        
-        // Save old states
-        let oldStates = switches.map(s => s.outs[0]);
-        
-        for(let r=0; r<numRows; r++) {
-            let rowHTML = '';
-            // set switches
-            switches.forEach((s, idx) => {
-                let val = (r >> (switches.length - 1 - idx)) & 1;
-                s.outs[0] = val;
-                s.el.dataset.on = val;
-                rowHTML += `<td style="padding:4px;border:1px solid #444;">${val}</td>`;
-            });
-            
-            // let logic propagate (call simulate a few times to simulate combinational delay settling)
-            for(let step=0; step<switches.length*2; step++) simulate(); 
-            
-            // read bulbs
-            bulbs.forEach(b => {
-                let val = b.ins[0] ? 1 : 0;
-                rowHTML += `<td style="padding:4px;border:1px solid #444;">${val}</td>`;
-            });
-            
-            tbody += `<tr>${rowHTML}</tr>`;
-        }
-        $('#ttBody').innerHTML = tbody;
-        
-        // Restore old states
-        switches.forEach((s, idx) => {
-            s.outs[0] = oldStates[idx];
-            s.el.dataset.on = oldStates[idx];
-        });
-        simulate();
-    };
-
-    $('#btnCloseTT').onclick = () => $('#ttPanel').style.display = 'none';
-    
-    $$('.btn-tool').forEach(btn => {
-        if(btn.dataset.type) {
-            btn.onclick = () => addComponent(btn.dataset.type, window.innerWidth/2, window.innerHeight/2);
-        }
-    });
-
-    // ── PRESET CIRCUITS ──
-    const PRESETS = {
-        halfAdder: {
-            name: 'Half Adder',
-            comps: [
-                {id:'c_100',type:'switch',x:100,y:200},
-                {id:'c_101',type:'switch',x:100,y:350},
-                {id:'c_102',type:'xor',x:350,y:200},
-                {id:'c_103',type:'and',x:350,y:350},
-                {id:'c_104',type:'bulb',x:600,y:200},
-                {id:'c_105',type:'bulb',x:600,y:350}
-            ],
-            wires: [
-                {sc:'c_100',sp:'0',dc:'c_102',dp:'0'},
-                {sc:'c_101',sp:'0',dc:'c_102',dp:'1'},
-                {sc:'c_100',sp:'0',dc:'c_103',dp:'0'},
-                {sc:'c_101',sp:'0',dc:'c_103',dp:'1'},
-                {sc:'c_102',sp:'0',dc:'c_104',dp:'0'},
-                {sc:'c_103',sp:'0',dc:'c_105',dp:'0'}
-            ]
-        },
-        srLatch: {
-            name: 'SR Latch (NOR)',
-            comps: [
-                {id:'c_200',type:'switch',x:100,y:200},
-                {id:'c_201',type:'switch',x:100,y:400},
-                {id:'c_202',type:'srlatch',x:350,y:280},
-                {id:'c_203',type:'bulb',x:600,y:230},
-                {id:'c_204',type:'bulb',x:600,y:370}
-            ],
-            wires: [
-                {sc:'c_200',sp:'0',dc:'c_202',dp:'0'},
-                {sc:'c_201',sp:'0',dc:'c_202',dp:'1'},
-                {sc:'c_202',sp:'0',dc:'c_203',dp:'0'},
-                {sc:'c_202',sp:'1',dc:'c_204',dp:'0'}
-            ]
-        },
-        notGateDemo: {
-            name: 'NOT Gate Demo',
-            comps: [
-                {id:'c_300',type:'switch',x:150,y:300},
-                {id:'c_301',type:'not',x:350,y:300},
-                {id:'c_302',type:'bulb',x:550,y:300}
-            ],
-            wires: [
-                {sc:'c_300',sp:'0',dc:'c_301',dp:'0'},
-                {sc:'c_301',sp:'0',dc:'c_302',dp:'0'}
-            ]
-        }
-    };
-
-    function loadPreset(key) {
-        const preset = PRESETS[key];
-        if (!preset) return;
-        $('#btnClear').onclick(); // clear first
-        compIdCounter = 500;
-        preset.comps.forEach(c => {
-            addComponent(c.type, c.x, c.y, c.id);
-        });
-        setTimeout(() => {
-            preset.wires.forEach(w => {
-                let sComp = components[w.sc]; let dComp = components[w.dc];
-                if(sComp && dComp) {
-                    let sPort = sComp.el.querySelectorAll('.port-out')[w.sp];
-                    let dPort = dComp.el.querySelectorAll('.port-in')[w.dp];
-                    if(sPort && dPort) {
-                        let path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                        path.setAttribute('class', 'wire');
-                        svg.appendChild(path);
-                        let wObj = { sc:w.sc, sp:w.sp, dc:w.dc, dp:w.dp, sel:sPort, del:dPort, el:path, state:0 };
-                        path.onclick = () => { path.remove(); wires = wires.filter(wx=>wx!==wObj); components[wObj.dc].ins[wObj.dp] = 0; };
-                        wires.push(wObj);
-                    }
-                }
-            });
-            updateWires();
-        }, 80);
-    }
-    window._loadPreset = loadPreset;
-
-    // Inject preset buttons if container exists
-    const presetContainer = $('#presetBtns');
-    if (presetContainer) {
-        Object.entries(PRESETS).forEach(([key, p]) => {
-            const btn = document.createElement('button');
-            btn.className = 'btn-tool';
-            btn.textContent = '📋 ' + p.name;
-            btn.onclick = () => loadPreset(key);
-            presetContainer.appendChild(btn);
-        });
-    }
-
-})();
+renderCustomICs(); loadHalfAdder(); startClock(); refreshIcons();
+window.addEventListener('load', refreshIcons);

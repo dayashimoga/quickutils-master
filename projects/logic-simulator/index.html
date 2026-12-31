@@ -1,144 +1,147 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Digital Logic Simulator | QuickUtils</title>
-    <meta name="keywords" content="QuickUtils, logic, simulator, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    <meta property="og:title" content="Digital Logic Simulator | QuickUtils">
-    <meta property="og:description" content="Build working digital circuits and computers using logic gates.">
-    <meta property="og:url" content="https://logicsim.quickutils.top/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Logic Sandbox — Gate Simulator, Truth Table &amp; Timing Diagram | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Digital Logic Simulator",
-    "url": "https://logicsim.quickutils.top/",
-    "description": "Build working digital circuits and computers using logic gates.",
+    "name": "Logic Sandbox",
+    "url": "https://logic.quickutils.top/",
+    "description": "Digital logic gate simulator with dot-matrix zoom/pan canvas, step clock, auto truth table generator (Markdown/CSV), timing diagram oscilloscope, and custom IC packaging.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://logicsim.quickutils.top/">
-    <meta name="description" content="Build working digital circuits and computers using logic gates.">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://logic.quickutils.top/">
+  <meta name="description" content="Build digital logic circuits with AND/OR/XOR/NOT/NAND/NOR/D-FF gates, auto-generate truth tables, view live square-wave timing diagrams, and package custom ICs.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Logic Sandbox | QuickUtils">
+  <meta property="og:url" content="https://logic.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
-<body class="logic-bg">
-    <nav class="navbar glass-nav">
-        <div class="container nav-inner px-4">
-            <a href="https://quickutils.top" class="brand holo-text">🔌 Logic Sandbox</a>
-            <div id="nav-actions" class="d-flex align-items-center">
-                <span class="badge me-2" style="white-space:nowrap;">Clock: <span id="clockStatus" class="text-neon-green">Running</span></span>
-                <input type="range" id="clockSpeed" min="100" max="2500" step="100" value="1000" style="width: 80px; accent-color: var(--neon-green);" class="me-2" title="Clock Interval (ms)">
-                <button class="btn btn-primary btn-sm me-2" id="btnClock">Pause Clock</button>
-                <button class="btn btn-outline btn-sm me-1" id="btnSave" title="Save Circuit">💾 Save</button>
-                <button class="btn btn-outline btn-sm me-2" id="btnLoad" title="Load Circuit">📂 Load</button>
-                <button class="btn btn-outline btn-sm me-2" id="btnTruth" title="Generate Truth Table (from Switches to Bulbs)" style="border-color:var(--neon-amber);color:var(--neon-amber);">🧮 Truth Table</button>
-                <button class="btn btn-outline btn-sm" id="btnClear">Clear</button>
-            </div>
+<body>
+  <div class="shell">
+    <header class="qu-navbar">
+      <div class="nav-left">
+        <a href="https://quickutils.top" class="brand"><i data-lucide="cpu"></i><span>Logic Sandbox</span></a>
+        <span class="mono" style="font-size:0.74rem;">CLK: <strong id="clkState" style="color:#ef4444;">LOW</strong></span>
+        <button class="btn" id="pauseClkBtn"><i data-lucide="pause"></i> Pause Clock</button>
+        <button class="btn" id="stepClkBtn" title="Step +1 Tick"><i data-lucide="step-forward"></i> +1 Tick</button>
+        <button class="btn btn-icon" id="undoBtn" title="Undo (Ctrl+Z)"><i data-lucide="undo-2"></i></button>
+        <button class="btn btn-icon" id="redoBtn" title="Redo (Ctrl+Y)"><i data-lucide="redo-2"></i></button>
+      </div>
+      <div class="nav-right">
+        <button class="btn" id="truthBtn"><i data-lucide="table"></i> Truth Table</button>
+        <button class="btn" id="packIcBtn"><i data-lucide="box"></i> Save IC</button>
+        <button class="btn" id="saveBtn"><i data-lucide="save"></i> Save</button>
+        <button class="btn" id="loadBtn"><i data-lucide="folder-open"></i> Load</button>
+        <button class="btn" id="clearBtn"><i data-lucide="trash-2"></i> Clear</button>
+        <button class="btn btn-icon" id="infoBtn" title="Info &amp; Links"><i data-lucide="help-circle"></i></button>
+        <div class="switcher-wrap">
+          <button class="btn" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+          <div class="switcher-menu hidden" id="appSwitcherMenu">
+            <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+            <a class="switcher-item" href="https://algo.quickutils.top"><i data-lucide="bar-chart-3"></i> Algorithm Visualizer</a>
+            <a class="switcher-item" href="https://speed.quickutils.top"><i data-lucide="gauge"></i> Speed Test</a>
+            <a class="switcher-item" href="https://codearena.quickutils.top"><i data-lucide="code-2"></i> CodeArena</a>
+            <a class="switcher-item" href="https://cyber.quickutils.top"><i data-lucide="shield-alert"></i> Cyber Defense</a>
+          </div>
         </div>
-    </nav>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn"><i data-lucide="heart"></i> Support</a>
+      </div>
+    </header>
 
-    <!-- Truth Table Panel -->
-    <div id="ttPanel" class="glass-card p-3" style="display:none; position:absolute; top: 80px; left: 20px; z-index: 1000; max-height: 400px; max-width: 500px; overflow-y:auto; background: rgba(10,15,30,0.95); border: 1px solid var(--neon-blue);">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <h4 class="text-sm text-neon-blue m-0">Truth Table Generator</h4>
-            <button class="btn-del" id="btnCloseTT" style="background:none; border:none; color:#fff; cursor:pointer;">✕</button>
-        </div>
-        <div class="text-xs text-muted mb-2">Evaluates combinational logic from current Switches to Bulbs.</div>
-        <table class="table text-center text-xs" style="color:#fff; border-collapse: collapse; width: 100%;" id="ttTable">
-            <thead><tr id="ttHead" style="border-bottom: 1px solid #444;"></tr></thead>
-            <tbody id="ttBody"></tbody>
-        </table>
-    </div>
-
-    <!-- Sidebar Toolbox -->
-    <div class="toolbox glass-card p-3">
-        <h4 class="mb-3 text-uppercase text-xs text-muted">Inputs / Outputs</h4>
-        <div class="d-flex gap-2 mb-3">
-            <button class="btn-tool bg-hover flex-grow-1" data-type="switch">Switch</button>
-            <button class="btn-tool bg-hover flex-grow-1" data-type="clock">Clock</button>
-            <button class="btn-tool bg-hover flex-grow-1" data-type="bulb">Bulb</button>
-        </div>
-
-        <h4 class="mb-3 text-uppercase text-xs text-muted">Logic Gates</h4>
+    <aside class="sidebar">
+      <div>
+        <div class="sec-lbl">Inputs / Outputs</div>
         <div class="gate-grid">
-            <button class="btn-tool gate-btn" data-type="and">AND</button>
-            <button class="btn-tool gate-btn" data-type="or">OR</button>
-            <button class="btn-tool gate-btn" data-type="not">NOT</button>
-            <button class="btn-tool gate-btn" data-type="xor">XOR</button>
-            <button class="btn-tool gate-btn" data-type="nand">NAND</button>
-            <button class="btn-tool gate-btn" data-type="nor">NOR</button>
-            <button class="btn-tool gate-btn" data-type="xnor">XNOR</button>
-            <button class="btn-tool gate-btn" data-type="buffer">BUF</button>
+          <button class="gate-btn" data-add="SWITCH">Switch</button>
+          <button class="gate-btn" data-add="CLOCK">Clock</button>
+          <button class="gate-btn" data-add="BULB">Bulb</button>
         </div>
-
-        <h4 class="mb-3 mt-3 text-uppercase text-xs text-muted">Advanced</h4>
-        <div class="d-flex gap-2 flex-wrap">
-            <button class="btn-tool bg-hover flex-grow-1" data-type="dff">D-FF</button>
-            <button class="btn-tool bg-hover flex-grow-1" data-type="seg7">7-Seg</button>
-            <button class="btn-tool bg-hover flex-grow-1" data-type="mux">MUX</button>
-            <button class="btn-tool bg-hover flex-grow-1" data-type="srlatch">SR Latch</button>
-            <button class="btn-tool bg-hover flex-grow-1" data-type="jkff">JK-FF</button>
+      </div>
+      <div>
+        <div class="sec-lbl">Logic Gates</div>
+        <div class="gate-grid">
+          <button class="gate-btn" data-add="AND">AND</button>
+          <button class="gate-btn" data-add="OR">OR</button>
+          <button class="gate-btn" data-add="NOT">NOT</button>
+          <button class="gate-btn" data-add="XOR">XOR</button>
+          <button class="gate-btn" data-add="NAND">NAND</button>
+          <button class="gate-btn" data-add="NOR">NOR</button>
+          <button class="gate-btn" data-add="XNOR">XNOR</button>
+          <button class="gate-btn" data-add="DFF">D-FF</button>
         </div>
+      </div>
+      <div>
+        <div class="sec-lbl">Presets</div>
+        <div style="display:flex;flex-direction:column;gap:0.35rem;">
+          <button class="btn" id="tplHalfAdder" style="width:100%;">Half Adder</button>
+          <button class="btn" id="tplSrDemo" style="width:100%;">XOR Blinker</button>
+        </div>
+      </div>
+      <div>
+        <div class="sec-lbl">Custom ICs</div>
+        <div id="customIcList" style="display:flex;flex-direction:column;gap:0.3rem;font-size:0.74rem;color:var(--text-muted);">None saved yet.</div>
+      </div>
+    </aside>
 
-        <h4 class="mb-3 mt-3 text-uppercase text-xs text-muted">Preset Circuits</h4>
-        <div id="presetBtns" class="d-flex gap-2 flex-wrap"></div>
-        
-        <p class="text-xs text-muted mt-4">Drag from OUT (right) to IN (left) to wire. Click wire to delete. Green=High, Red=Low.</p>
+    <main class="canvas-area" id="canvasArea">
+      <svg id="logicSvg"></svg>
+    </main>
+
+    <section class="scope-dock">
+      <div class="scope-head" id="scopeHead">
+        <span>Timing Diagram (100-tick square wave ring buffer · Green=HIGH, Red=LOW)</span>
+        <span id="scopeHint">Click to collapse</span>
+      </div>
+      <div class="scope-body" id="scopeBody"><canvas id="timingCanvas" width="1000" height="148"></canvas></div>
+    </section>
+  </div>
+
+  <!-- Truth Table Modal -->
+  <div class="modal-overlay hidden" id="ttModal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+        <h2 style="font-size:1.05rem;">Auto-Generated Truth Table</h2>
+        <button class="btn btn-icon" id="closeTtBtn"><i data-lucide="x"></i></button>
+      </div>
+      <div style="display:flex;gap:0.45rem;">
+        <button class="btn" id="copyTtMdBtn">Copy Markdown</button>
+        <button class="btn" id="expTtCsvBtn">Export CSV</button>
+      </div>
+      <div id="ttContent"></div>
     </div>
+  </div>
 
-    <!-- Canvas Area -->
-    <div class="workspace" id="workspace">
-        <svg id="wireLayer" class="wire-layer"></svg>
-        <div id="container"></div>
+  <!-- Info Modal -->
+  <div class="modal-overlay hidden" id="infoModal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;">
+        <h2 style="font-size:1.05rem;">About Logic Sandbox</h2>
+        <button class="btn btn-icon" id="closeInfoBtn"><i data-lucide="x"></i></button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--text-muted);line-height:1.65;">Click a Switch to toggle HIGH/LOW. Click an OUT pin (right) then an IN pin (left) to wire gates. Use Space+Drag to pan, wheel to zoom, and +1 Tick to step sequential circuits.</p>
+      <div style="margin-top:0.85rem;padding-top:0.75rem;border-top:1px solid var(--border);display:flex;gap:0.9rem;flex-wrap:wrap;font-size:0.78rem;">
+        <a href="https://quickutils.top/" style="color:var(--accent);">QuickUtils Home</a>
+        <a href="https://quickutils.top/privacy.html" style="color:var(--accent);">Privacy Policy</a>
+        <a href="https://quickutils.top/terms.html" style="color:var(--accent);">Terms of Use</a>
+      </div>
     </div>
+  </div>
 
-    <script src="quickutils-core.js"></script>
-    <script src="script.js"></script>
-    <script src="premium_injection.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Digital Logic Simulator — Developer & Engineering Reference</h2>
-    <p style="margin-bottom:1.1rem;">Build working digital circuits and computers using logic gates. Built as part of the open-source QuickUtils ecosystem, Digital Logic Simulator delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Validate edge cases directly in the browser before pasting expressions, schemas, or configurations into production repositories.</li>
-      <li style="margin-bottom:0.45rem;">Use keyboard shortcuts (press ? anytime) to speed up repeated formatting, testing, or debugging cycles.</li>
-      <li style="margin-bottom:0.45rem;">Because every calculation runs strictly in local client-side JavaScript, proprietary code, internal IP ranges, and API payloads never leave your machine.</li>
-      <li style="margin-bottom:0.45rem;">Bookmark or share your session configuration cleanly without creating accounts or exposing API tokens.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this developer utility transmit my code, JSON, or network inputs to a remote server?</summary>
-      <p style="margin-top:0.45rem;">No. Core parsing, simulation, and formatting run 100% locally in your browser runtime so sensitive developer data remains private.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Digital Logic Simulator work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
-
+  <div id="qu-toast-container"></div>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>

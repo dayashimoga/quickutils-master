@@ -1,240 +1,142 @@
-(() => {
-'use strict';
-const $ = s => document.querySelector(s);
+/* CodeArena — Local Bank, Daily Selector & Sandboxed Web Worker Runner (3000ms timeout) */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+function refreshIcons() { if (typeof window.lucide !== 'undefined') window.lucide.createIcons(); }
+function showToast(msg) {
+  let c = $('#qu-toast-container');
+  if (!c) { c = document.createElement('div'); c.id = 'qu-toast-container'; document.body.appendChild(c); }
+  const t = document.createElement('div'); t.className = 'qu-toast'; t.textContent = msg;
+  c.appendChild(t); setTimeout(() => t.remove(), 2000);
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])); }
 
-const CHALLENGES = [
-    {
-        id: 1,
-        title: "Two Sum",
-        difficulty: "easy",
-        points: 10,
-        desc: "Write a function <code>twoSum(nums, target)</code> that returns the indices of the two numbers such that they add up to target. You may assume exactly one solution.",
-        initial: "function twoSum(nums, target) {\n  // Your code here\n  \n}",
-        tests: [
-            { input: "twoSum([2, 7, 11, 15], 9)", expected: "[0, 1]" },
-            { input: "twoSum([3, 2, 4], 6)", expected: "[1, 2]" },
-            { input: "twoSum([3, 3], 6)", expected: "[0, 1]" }
-        ]
-    },
-    {
-        id: 2,
-        title: "Reverse Vowels",
-        difficulty: "easy",
-        points: 10,
-        desc: "Write a function <code>reverseVowels(s)</code> that takes a string s and reverses only the vowels in it. Vowels are a, e, i, o, u (both lower and upper case).",
-        initial: "function reverseVowels(s) {\n  // Your code here\n  \n}",
-        tests: [
-            { input: "reverseVowels('hello')", expected: "'holle'" },
-            { input: "reverseVowels('leetcode')", expected: "'leotcede'" },
-            { input: "reverseVowels('aA')", expected: "'Aa'" }
-        ]
-    },
-    {
-        id: 3,
-        title: "Longest Substring Without Repeating Characters",
-        difficulty: "medium",
-        points: 30,
-        desc: "Write a function <code>lengthOfLongestSubstring(s)</code> that finds the length of the longest substring without repeating characters.",
-        initial: "function lengthOfLongestSubstring(s) {\n  // Your code here\n  \n}",
-        tests: [
-            { input: "lengthOfLongestSubstring('abcabcbb')", expected: "3" },
-            { input: "lengthOfLongestSubstring('bbbbb')", expected: "1" },
-            { input: "lengthOfLongestSubstring('pwwkew')", expected: "3" }
-        ]
-    }
-];
+let challenges = [];
+let activeId = null;
+let stats = { solved: [], points: 0, streak: 0 };
+try { stats = { ...stats, ...JSON.parse(localStorage.getItem('qu_codearena_stats') || '{}') }; } catch { /* ignore */ }
+function saveStats() { localStorage.setItem('qu_codearena_stats', JSON.stringify(stats)); }
 
-let currentChallengeIndex = 0;
-let timeLeft = 300; // 5 mins
-let timerInterval;
-const stats = {
-    solved: parseInt(localStorage.getItem('qu_arena_solved') || 0),
-    streak: parseInt(localStorage.getItem('qu_arena_streak') || 0),
-    points: parseInt(localStorage.getItem('qu_arena_points') || 0),
-    bestTime: localStorage.getItem('qu_arena_best_time') || '-'
-};
+function syncGutter() {
+  const n = $('#codeInput').value.split('\n').length;
+  $('#gutter').textContent = Array.from({ length: n }, (_, i) => i + 1).join('\n');
+}
+$('#codeInput').addEventListener('input', syncGutter);
+$('#codeInput').addEventListener('scroll', () => { $('#gutter').scrollTop = $('#codeInput').scrollTop; });
+$('#codeInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = e.target.selectionStart, end = e.target.selectionEnd;
+    e.target.value = e.target.value.slice(0, s) + '  ' + e.target.value.slice(end);
+    e.target.selectionStart = e.target.selectionEnd = s + 2;
+    syncGutter();
+  }
+});
 
-function updateStatsUI() {
-    $('#solvedCount').textContent = stats.solved;
-    $('#streakCount').textContent = `${stats.streak} 🔥`;
-    $('#totalPoints').textContent = stats.points;
-    $('#bestTime').textContent = stats.bestTime;
+function renderStats() {
+  $('#stSolved').textContent = stats.solved.length;
+  $('#stPoints').textContent = stats.points;
+  $('#stStreak').textContent = stats.streak;
 }
 
-let editor;
-
-function loadChallenge(index) {
-    if (index >= CHALLENGES.length) index = 0;
-    currentChallengeIndex = index;
-    const c = CHALLENGES[index];
-    
-    $('#challengeTitle').textContent = c.title;
-    const diffEl = $('#challengeDifficulty');
-    diffEl.textContent = c.difficulty;
-    diffEl.className = `difficulty ${c.difficulty}`;
-    $('#challengePoints').textContent = `${c.points} pts`;
-    $('#challengeDesc').innerHTML = c.desc;
-    
-    if (editor) {
-        editor.setValue(c.initial);
-    } else {
-        // Fallback or wait
-        setTimeout(() => { if (editor) editor.setValue(c.initial); }, 500);
-    }
-    
-    $('#testResults').innerHTML = '';
-    
-    startTimer();
+function renderList() {
+  const df = $('#diffFilter').value;
+  const list = challenges.filter((c) => df === 'all' || c.difficulty === df);
+  $('#chList').innerHTML = list.map((c) => `<button class="ch-pill ${c.id === activeId ? 'active' : ''} ${stats.solved.includes(c.id) ? 'solved' : ''}" data-id="${c.id}">${esc(c.title)}</button>`).join('');
+  $$('#chList .ch-pill').forEach((b) => b.addEventListener('click', () => selectChallenge(b.dataset.id)));
 }
 
-function startTimer() {
-    clearInterval(timerInterval);
-    timeLeft = 300;
-    updateTimerUI();
-    const fill = $('#timerFill');
-    fill.style.transition = 'none';
-    fill.style.width = '100%';
-    setTimeout(() => fill.style.transition = 'width 1s linear', 50);
-    
-    timerInterval = setInterval(() => {
-        timeLeft--;
-        updateTimerUI();
-        fill.style.width = `${(timeLeft / 300) * 100}%`;
-        
-        if (timeLeft <= 0) {
-            clearInterval(timerInterval);
-            $('#testResults').innerHTML = '<div style="color:#ef4444;font-weight:bold;margin-top:1rem">Time\'s up! Click Skip to try another.</div>';
+function selectChallenge(id) {
+  const c = challenges.find((x) => x.id === id); if (!c) return;
+  activeId = id;
+  $('#stActiveMeta').textContent = `${c.category} · ${c.difficulty} · ${c.points} pts`;
+  $('#codeInput').value = c.starterCode;
+  syncGutter();
+  $('#problemDetail').innerHTML = `
+    <h1 style="font-size:1.25rem;margin-bottom:0.35rem;">${esc(c.title)}</h1>
+    <div style="font-size:0.76rem;color:#c4b5fd;margin-bottom:0.75rem;">${c.difficulty} · ${c.category} · ${c.points} pts · Time ${c.timeComplexity} · Space ${c.spaceComplexity}</div>
+    <p style="font-size:0.9rem;line-height:1.6;margin-bottom:0.9rem;">${esc(c.description)}</p>
+    <div style="font-size:0.76rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;margin-bottom:0.35rem;">Examples</div>
+    ${c.examples.map((ex) => `<pre class="mono" style="background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:0.65rem;font-size:0.78rem;margin-bottom:0.5rem;">Input: ${esc(ex.input)}\nOutput: ${esc(ex.output)}</pre>`).join('')}
+    <div style="font-size:0.76rem;color:var(--text-muted);font-weight:700;text-transform:uppercase;margin:0.75rem 0 0.35rem;">Constraints</div>
+    <ul style="padding-left:1.2rem;font-size:0.82rem;color:var(--text-muted);">${c.constraints.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+    <details style="margin-top:0.9rem;padding:0.6rem;background:var(--bg-card);border:1px solid var(--border);border-radius:8px;">
+      <summary style="cursor:pointer;font-size:0.82rem;font-weight:700;">Solution Hint</summary>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-top:0.35rem;">${esc(c.solution)}</p>
+    </details>`;
+  renderList();
+}
+
+function runInWorker(code, fnName, allTests) {
+  return new Promise((resolve) => {
+    const workerSrc = `
+      self.onmessage = function(e) {
+        const { code, fnName, tests } = e.data;
+        const logs = [];
+        const console = { log: (...a) => logs.push(a.map(x => String(x)).join(' ')) };
+        try {
+          const fn = new Function('console', code + '; return typeof ' + fnName + ' === "function" ? ' + fnName + ' : null;')(console);
+          if (!fn) return self.postMessage({ error: 'Function "' + fnName + '" not found.' });
+          const results = tests.map((tc, i) => {
+            const t0 = performance.now();
+            const actual = fn(...JSON.parse(JSON.stringify(tc.args)));
+            const ms = (performance.now() - t0).toFixed(2);
+            const pass = JSON.stringify(actual) === JSON.stringify(tc.expected);
+            return { idx: i + 1, pass, args: tc.args, expected: tc.expected, actual, ms, hidden: Boolean(tc.hidden) };
+          });
+          self.postMessage({ results, logs });
+        } catch (err) {
+          self.postMessage({ error: err.message });
         }
-    }, 1000);
+      };
+    `;
+    const blob = new Blob([workerSrc], { type: 'application/javascript' });
+    const worker = new Worker(URL.createObjectURL(blob));
+    const timer = setTimeout(() => { worker.terminate(); resolve({ error: 'Time Limit Exceeded (3000ms)' }); }, 3000);
+    worker.onmessage = (ev) => { clearTimeout(timer); worker.terminate(); resolve(ev.data); };
+    worker.onerror = (err) => { clearTimeout(timer); worker.terminate(); resolve({ error: err.message }); };
+    worker.postMessage({ code, fnName, tests: allTests });
+  });
 }
 
-function updateTimerUI() {
-    const m = Math.floor(timeLeft / 60);
-    const s = timeLeft % 60;
-    $('#timerDisplay').textContent = `${m}:${s.toString().padStart(2, '0')}`;
-}
-
-$('#runBtn').addEventListener('click', () => {
-    if (!editor) return;
-    const code = editor.getValue();
-    const c = CHALLENGES[currentChallengeIndex];
-    const resultsContainer = $('#testResults');
-    resultsContainer.innerHTML = 'Running...';
-    
-    setTimeout(() => {
-        let passedAll = true;
-        let html = '';
-        
-        // Very basic safe evaluation via Function constructor (sandboxed enough for basic algo without DOM access)
-        for (let i = 0; i < c.tests.length; i++) {
-            const test = c.tests[i];
-            try {
-                // Prepend code, then run test case
-                // Use a wrapper to capture output
-                const wrapper = `
-                    ${code}
-                    function deepEqual(x, y) {
-                      if (x === y) return true;
-                      if (typeof x == "object" && x != null && typeof y == "object" && y != null) {
-                        if (Object.keys(x).length != Object.keys(y).length) return false;
-                        for (var prop in x) {
-                          if (y.hasOwnProperty(prop)) { if (!deepEqual(x[prop], y[prop])) return false; }
-                          else return false;
-                        }
-                        return true;
-                      }
-                      return false;
-                    }
-                    const result = ${test.input};
-                    const expected = ${test.expected};
-                    return {pass: deepEqual(result, expected), result: JSON.stringify(result)};
-                `;
-                
-                const testFn = new Function(wrapper);
-                const out = testFn();
-                
-                if (out.pass) {
-                    html += `<div class="test-case pass">✅ Case ${i+1}: ${test.input} => ${out.result}</div>`;
-                } else {
-                    passedAll = false;
-                    html += `<div class="test-case fail">❌ Case ${i+1}: Expected ${test.expected}, got ${out.result}</div>`;
-                }
-            } catch (e) {
-                passedAll = false;
-                html += `<div class="test-case fail">❌ Case ${i+1}: Error: ${e.message}</div>`;
-            }
-        }
-        
-        resultsContainer.innerHTML = html;
-        
-        if (passedAll) {
-            clearInterval(timerInterval);
-            resultsContainer.innerHTML += `<div style="margin-top:1rem;color:#10b981;font-weight:bold">🎉 All tests passed! (+${c.points} pts)</div>`;
-            
-            stats.solved++;
-            stats.streak++;
-            stats.points += c.points;
-            
-            const timeTaken = 300 - timeLeft;
-            const timeStr = `${Math.floor(timeTaken/60)}m ${timeTaken%60}s`;
-            if (stats.bestTime === '-' || timeTaken < parseInt(stats.bestTime.split('m')[0])*60 + parseInt(stats.bestTime.split('m')[1])) {
-                stats.bestTime = timeStr;
-            }
-            
-            localStorage.setItem('qu_arena_solved', stats.solved);
-            localStorage.setItem('qu_arena_streak', stats.streak);
-            localStorage.setItem('qu_arena_points', stats.points);
-            localStorage.setItem('qu_arena_best_time', stats.bestTime);
-            updateStatsUI();
-            
-            setTimeout(() => {
-                loadChallenge(currentChallengeIndex + 1);
-            }, 3000);
-        } else {
-            stats.streak = 0;
-            localStorage.setItem('qu_arena_streak', 0);
-            updateStatsUI();
-        }
-    }, 100);
+$('#runTestsBtn').addEventListener('click', async () => {
+  const c = challenges.find((x) => x.id === activeId); if (!c) return;
+  const cons = $('#testConsole');
+  cons.innerHTML = '<div class="mono" style="color:var(--text-muted);">Executing in sandboxed Web Worker...</div>';
+  const allTests = [...c.tests.map((t) => ({ ...t, hidden: false })), ...(c.hiddenTests || []).map((t) => ({ ...t, hidden: true }))];
+  const res = await runInWorker($('#codeInput').value, c.fnName, allTests);
+  if (res.error) {
+    cons.innerHTML = `<div class="case-card case-fail"><strong>Runtime Error:</strong> ${esc(res.error)}</div>`;
+    return;
+  }
+  const allPass = res.results.every((r) => r.pass);
+  if (allPass && !stats.solved.includes(c.id)) {
+    stats.solved.push(c.id); stats.points += c.points; stats.streak++; saveStats(); renderStats(); renderList();
+    showToast(`Accepted! +${c.points} pts`);
+  }
+  cons.innerHTML = `
+    <div style="font-weight:700;font-size:0.84rem;margin-bottom:0.5rem;color:${allPass ? '#34d399' : '#fca5a5'};">${allPass ? '✓ All Test Cases Passed' : '✕ Some Tests Failed'}</div>
+    ${res.results.map((r) => `<div class="case-card ${r.pass ? 'case-pass' : 'case-fail'}">
+      <strong>Case ${r.idx}${r.hidden ? ' (Hidden)' : ''}: ${r.pass ? 'PASS' : 'FAIL'}</strong> (${r.ms}ms)<br>
+      Input: ${esc(JSON.stringify(r.args))} | Expected: ${esc(JSON.stringify(r.expected))} | Actual: ${esc(JSON.stringify(r.actual))}
+    </div>`).join('')}
+    ${res.logs?.length ? `<pre class="mono" style="font-size:0.72rem;color:var(--text-muted);margin-top:0.35rem;">Logs:\n${esc(res.logs.join('\n'))}</pre>` : ''}`;
 });
 
-$('#skipBtn').addEventListener('click', () => {
-    loadChallenge(currentChallengeIndex + 1);
+$('#dailyBtn').addEventListener('click', () => {
+  if (!challenges.length) return;
+  const ds = new Date().toISOString().slice(0, 10);
+  const hash = ds.split('').reduce((s, ch) => s + ch.charCodeAt(0), 0);
+  selectChallenge(challenges[hash % challenges.length].id);
+  showToast(`Loaded Daily Challenge (${ds})`);
 });
+$('#diffFilter').addEventListener('change', renderList);
+$('#appSwitcherBtn').addEventListener('click', (e) => { e.stopPropagation(); $('#appSwitcherMenu').classList.toggle('hidden'); });
+document.addEventListener('click', () => $('#appSwitcherMenu')?.classList.add('hidden'));
 
-$('#hintBtn').addEventListener('click', () => {
-    alert("Think about optimal time complexity! Can you do it in O(n) or O(n log n)?");
+fetch('./data/challenges.json').then((r) => r.json()).then((d) => {
+  challenges = d;
+  renderStats();
+  selectChallenge(challenges[0].id);
 });
-
-// Theme
-if (typeof QU !== 'undefined') QU.initTheme();
-else {
-    $('#themeBtn').addEventListener('click', () => { const h = document.documentElement; const d = h.dataset.theme === 'dark'; h.dataset.theme = d ? 'light' : 'dark'; $('#themeBtn').textContent = d ? '☀️' : '🌙'; localStorage.setItem('theme', h.dataset.theme); });
-    if (localStorage.getItem('theme') === 'light') { document.documentElement.dataset.theme = 'light'; $('#themeBtn').textContent = '☀️'; }
-}
-
-// Load Monaco Editor
-require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.38.0/min/vs' }});
-require(['vs/editor/editor.main'], function() {
-    editor = monaco.editor.create(document.getElementById('editorContainer'), {
-        value: CHALLENGES[0].initial,
-        language: 'javascript',
-        theme: document.documentElement.dataset.theme === 'dark' ? 'vs-dark' : 'vs',
-        minimap: { enabled: false },
-        automaticLayout: true,
-        fontSize: 14,
-        fontFamily: 'JetBrains Mono, monospace'
-    });
-    
-    updateStatsUI();
-    loadChallenge(0);
-});
-
-// Theme update for monaco
-$('#themeBtn').addEventListener('click', () => {
-    if (editor) {
-        monaco.editor.setTheme(document.documentElement.dataset.theme === 'dark' ? 'vs-dark' : 'vs');
-    }
-});
-
-})();
+refreshIcons();
+window.addEventListener('load', refreshIcons);

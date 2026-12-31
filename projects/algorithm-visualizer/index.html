@@ -1,211 +1,142 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Algorithm Visualizer — Sorting & Pathfinding Animations | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Algorithm Visualizer — Sorting Race, Pathfinding &amp; Trees | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Algorithm Visualizer \u2014 Sorting & Pathfinding Animations",
-    "url": "https://algorithms.quickutils.top/",
-    "description": "Watch sorting and pathfinding algorithms in real-time. Bubble sort, quicksort, merge sort, A*, BFS, DFS \u2014 all animated step by step.",
+    "name": "Algorithm Visualizer",
+    "url": "https://algo.quickutils.top/",
+    "description": "Deterministic trace-driven algorithm visualizer: 8 sorting algorithms with Race Mode, pseudocode sync, Web Audio tones, weighted A*/Dijkstra pathfinding, maze generators, and BST traversal.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://algorithms.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, algorithm, visualizer, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Algorithm Visualizer — Sorting & Pathfinding Animations | QuickUtils">
-    <meta property="og:description" content="Watch sorting and pathfinding algorithms in real-time. Bubble sort, quicksort, merge sort, A*, BFS, DFS — all animated step by step.">
-    <meta property="og:url" content="https://quickutils.top/algorithm-visualizer/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Watch sorting and pathfinding algorithms in real-time. Bubble sort, quicksort, merge sort, A*, BFS, DFS — all animated step by step.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://algo.quickutils.top/">
+  <meta name="description" content="Visualize Bubble, Selection, Insertion, Merge, Quick, Heap, Shell & Radix sort with step playback, Race Mode, pseudocode sync, and A*/Dijkstra/BFS pathfinding mazes.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Algorithm Visualizer | QuickUtils">
+  <meta property="og:url" content="https://algo.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-<nav class="navbar"><div class="container nav-inner">
-    <a href="/" class="brand">📊 <span>AlgoViz</span></a>
-    <div class="nav-links">
-        <a href="#sorting" class="active">Sorting</a>
-        <a href="#pathfinding">Pathfinding</a>
-        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-        <a href="https://quickutils.top" target="_blank">QuickUtils</a>
+  <nav class="qu-navbar">
+    <div class="nav-left">
+      <a href="https://quickutils.top" class="brand"><i data-lucide="bar-chart-3"></i><span>AlgoViz</span></a>
+      <div class="nav-tabs" id="mainTabs">
+        <button class="btn btn-sm active" data-tab="sort">Sorting</button>
+        <button class="btn btn-sm" data-tab="path">Pathfinding</button>
+        <button class="btn btn-sm" data-tab="tree">Trees &amp; Graphs</button>
+      </div>
     </div>
-    <button class="theme-btn" id="themeBtn">🌙</button>
-</div></nav>
-<main class="container">
-    <section class="hero">
-        <h1>Algorithm <span class="gradient-text">Visualizer</span></h1>
-        <p class="hero-sub">Watch algorithms work step-by-step with beautiful animations</p>
-    </section>
-
-    <!-- Sorting Section -->
-    <section class="glass-card" id="sorting">
-        <div class="controls-bar">
-            <div class="control-group">
-                <label>Algorithm</label>
-    <select id="sortAlgo">
-                    <optgroup label="O(n²) — Basic">
-                        <option value="bubble">Bubble Sort</option>
-                        <option value="selection">Selection Sort</option>
-                        <option value="insertion">Insertion Sort</option>
-                        <option value="cocktail">Cocktail Shaker Sort</option>
-                    </optgroup>
-                    <optgroup label="O(n log n) — Efficient">
-                        <option value="merge">Merge Sort</option>
-                        <option value="quick">Quick Sort</option>
-                        <option value="heap">Heap Sort</option>
-                        <option value="shell">Shell Sort</option>
-                        <option value="comb">Comb Sort</option>
-                    </optgroup>
-                    <optgroup label="O(nk) — Non-Comparative">
-                        <option value="radix">Radix Sort (LSD)</option>
-                        <option value="counting">Counting Sort</option>
-                    </optgroup>
-                </select>
-            </div>
-            <div class="control-group">
-                <label>Size</label>
-                <input type="range" id="arraySize" min="10" max="200" value="50">
-                <span id="sizeLabel">50</span>
-            </div>
-            <div class="control-group">
-                <label>Speed</label>
-                <input type="range" id="sortSpeed" min="1" max="100" value="50">
-            </div>
-            <button class="btn btn-primary" id="startSortBtn">▶ Start</button>
-            <button class="btn btn-secondary" id="resetBtn">🔄 New Array</button>
+    <div class="nav-right">
+      <button class="btn btn-icon" id="muteBtn" title="Toggle Audio"><i data-lucide="volume-2"></i></button>
+      <button class="btn btn-icon" id="helpBtn" title="About (?)"><i data-lucide="help-circle"></i></button>
+      <div class="switcher-wrap">
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://speed.quickutils.top"><i data-lucide="gauge"></i> Speed Test</a>
+          <a class="switcher-item" href="https://codearena.quickutils.top"><i data-lucide="code-2"></i> CodeArena</a>
+          <a class="switcher-item" href="https://logic.quickutils.top"><i data-lucide="cpu"></i> Logic Sandbox</a>
+          <a class="switcher-item" href="https://cyber.quickutils.top"><i data-lucide="shield-alert"></i> Cyber Defense</a>
         </div>
-        <div class="stats-row">
-            <span>Comparisons: <strong id="compCount">0</strong></span>
-            <span>Swaps: <strong id="swapCount">0</strong></span>
-            <span>Time: <strong id="sortTime">0ms</strong></span>
-        </div>
-        <div class="sort-canvas" id="sortCanvas"></div>
-    </section>
-
-    <!-- Pathfinding Section -->
-    <section class="glass-card mt-4" id="pathfinding">
-        <h2>🗺️ Pathfinding Visualizer</h2>
-        <div class="controls-bar mt-2">
-            <div class="control-group">
-                <label>Algorithm</label>
-                <select id="pathAlgo">
-                    <option value="bfs">BFS (Breadth-First)</option>
-                    <option value="dfs">DFS (Depth-First)</option>
-                    <option value="dijkstra">Dijkstra's</option>
-                    <option value="astar">A* Search</option>
-                    <option value="greedy">Greedy Best-First</option>
-                </select>
-            </div>
-            <button class="btn btn-primary" id="startPathBtn">▶ Find Path</button>
-            <button class="btn btn-secondary" id="clearPathBtn">🗑️ Clear</button>
-            <button class="btn btn-secondary" id="mazeBtn">🏗️ Generate Maze</button>
-        </div>
-        <p class="text-muted text-sm">Click to place walls. Green = Start, Red = End. Drag them to move.</p>
-        <div class="path-grid-container">
-            <div class="path-grid" id="pathGrid"></div>
-        </div>
-        <div class="legend mt-2">
-            <span class="legend-item"><span class="legend-color" style="background:#10b981"></span>Start</span>
-            <span class="legend-item"><span class="legend-color" style="background:#ef4444"></span>End</span>
-            <span class="legend-item"><span class="legend-color" style="background:#6366f1"></span>Visited</span>
-            <span class="legend-item"><span class="legend-color" style="background:#f59e0b"></span>Path</span>
-            <span class="legend-item"><span class="legend-color" style="background:#374151"></span>Wall</span>
-        </div>
-    </section>
-
-    <!-- Live Complexity Panel -->
-    <section class="glass-card mt-4" id="complexityPanel">
-        <h2>🧮 Current Algorithm Analysis</h2>
-        <div id="algoInfo" class="algo-info-panel">
-            <div class="algo-info-header">
-                <h3 id="algoInfoName">Bubble Sort</h3>
-                <div class="complexity-badges">
-                    <span class="badge badge-time" id="algoTimeBest">Best: O(n)</span>
-                    <span class="badge badge-time" id="algoTimeAvg">Avg: O(n²)</span>
-                    <span class="badge badge-time" id="algoTimeWorst">Worst: O(n²)</span>
-                    <span class="badge badge-space" id="algoSpace">Space: O(1)</span>
-                    <span class="badge badge-stable" id="algoStable">Stable ✓</span>
-                </div>
-            </div>
-            <p id="algoDescription" class="text-muted text-sm">Repeatedly swaps adjacent elements if they are in wrong order. Simple but inefficient for large datasets.</p>
-        </div>
-    </section>
-
-    <section class="info-section">
-        <h2>📚 Algorithm Complexity Reference</h2>
-        <div class="complexity-table-wrapper">
-            <table class="complexity-table">
-                <thead>
-                    <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr>
-                </thead>
-                <tbody>
-                    <tr><td>Bubble Sort</td><td>O(n)</td><td class="warn">O(n²)</td><td class="warn">O(n²)</td><td class="good">O(1)</td><td>✓</td></tr>
-                    <tr><td>Selection Sort</td><td class="warn">O(n²)</td><td class="warn">O(n²)</td><td class="warn">O(n²)</td><td class="good">O(1)</td><td>✗</td></tr>
-                    <tr><td>Insertion Sort</td><td>O(n)</td><td class="warn">O(n²)</td><td class="warn">O(n²)</td><td class="good">O(1)</td><td>✓</td></tr>
-                    <tr><td>Cocktail Shaker</td><td>O(n)</td><td class="warn">O(n²)</td><td class="warn">O(n²)</td><td class="good">O(1)</td><td>✓</td></tr>
-                    <tr><td>Merge Sort</td><td class="good">O(n log n)</td><td class="good">O(n log n)</td><td class="good">O(n log n)</td><td class="warn">O(n)</td><td>✓</td></tr>
-                    <tr><td>Quick Sort</td><td class="good">O(n log n)</td><td class="good">O(n log n)</td><td class="warn">O(n²)</td><td class="good">O(log n)</td><td>✗</td></tr>
-                    <tr><td>Heap Sort</td><td class="good">O(n log n)</td><td class="good">O(n log n)</td><td class="good">O(n log n)</td><td class="good">O(1)</td><td>✗</td></tr>
-                    <tr><td>Shell Sort</td><td class="good">O(n log n)</td><td>O(n^1.3)</td><td class="warn">O(n²)</td><td class="good">O(1)</td><td>✗</td></tr>
-                    <tr><td>Comb Sort</td><td class="good">O(n log n)</td><td>O(n²/2^p)</td><td class="warn">O(n²)</td><td class="good">O(1)</td><td>✗</td></tr>
-                    <tr><td>Radix Sort</td><td class="good">O(nk)</td><td class="good">O(nk)</td><td class="good">O(nk)</td><td>O(n+k)</td><td>✓</td></tr>
-                    <tr><td>Counting Sort</td><td class="good">O(n+k)</td><td class="good">O(n+k)</td><td class="good">O(n+k)</td><td>O(k)</td><td>✓</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-</main>
-<footer class="footer"><div class="container footer-inner">
-    <div class="footer-brand"><span>📊 AlgoViz</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-    <p class="copyright">© 2026 QuickUtils. All rights reserved.</p>
-</div></footer>
-<script src="script.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Algorithm Visualizer — Sorting & Pathfinding Animations — Developer & Engineering Reference</h2>
-    <p style="margin-bottom:1.1rem;">Watch sorting and pathfinding algorithms in real-time. Bubble sort, quicksort, merge sort, A*, BFS, DFS — all animated step by step. Built as part of the open-source QuickUtils ecosystem, Algorithm Visualizer — Sorting & Pathfinding Animations delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Validate edge cases directly in the browser before pasting expressions, schemas, or configurations into production repositories.</li>
-      <li style="margin-bottom:0.45rem;">Use keyboard shortcuts (press ? anytime) to speed up repeated formatting, testing, or debugging cycles.</li>
-      <li style="margin-bottom:0.45rem;">Because every calculation runs strictly in local client-side JavaScript, proprietary code, internal IP ranges, and API payloads never leave your machine.</li>
-      <li style="margin-bottom:0.45rem;">Bookmark or share your session configuration cleanly without creating accounts or exposing API tokens.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this developer utility transmit my code, JSON, or network inputs to a remote server?</summary>
-      <p style="margin-top:0.45rem;">No. Core parsing, simulation, and formatting run 100% locally in your browser runtime so sensitive developer data remains private.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Algorithm Visualizer — Sorting & Pathfinding Animations work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-sm"><i data-lucide="heart"></i> Support</a>
     </div>
-  </section>
+  </nav>
 
+  <main class="container">
+    <!-- TAB 1: SORTING -->
+    <section id="tab-sort" class="tab-view">
+      <div class="card">
+        <div class="toolbar">
+          <select id="algoA"><option value="bubble">Bubble Sort</option><option value="selection">Selection Sort</option><option value="insertion">Insertion Sort</option><option value="merge">Merge Sort</option><option value="quick" selected>Quick Sort</option><option value="heap">Heap Sort</option><option value="shell">Shell Sort</option><option value="radix">Radix Sort</option></select>
+          <select id="algoB" class="hidden"><option value="bubble" selected>Bubble Sort</option><option value="selection">Selection Sort</option><option value="insertion">Insertion Sort</option><option value="merge">Merge Sort</option><option value="quick">Quick Sort</option><option value="heap">Heap Sort</option><option value="shell">Shell Sort</option><option value="radix">Radix Sort</option></select>
+          <button class="btn btn-sm" id="raceToggleBtn"><i data-lucide="swords"></i> Race Mode</button>
+          <span class="mono" style="font-size:0.72rem;color:var(--text-muted);">Size</span>
+          <input type="range" id="sizeSlider" min="10" max="60" value="28" style="width:90px;">
+          <span class="mono" style="font-size:0.72rem;color:var(--text-muted);">Delay</span>
+          <input type="range" id="speedSlider" min="1" max="250" value="35" style="width:90px;">
+          <button class="btn btn-primary btn-sm" id="playSortBtn"><i data-lucide="play"></i> Play</button>
+          <button class="btn btn-icon" id="stepBackBtn" title="Step Back"><i data-lucide="step-back"></i></button>
+          <button class="btn btn-icon" id="stepFwdBtn" title="Step Forward"><i data-lucide="step-forward"></i></button>
+          <button class="btn btn-sm" id="shuffleBtn"><i data-lucide="shuffle"></i> New Array</button>
+        </div>
+
+        <div id="singleSortWrap" class="sort-grid">
+          <div>
+            <div class="bars-box" id="barsA"></div>
+            <input type="range" id="scrubber" min="0" max="0" value="0" style="width:100%;margin-top:0.65rem;">
+            <div class="stats-row" id="statsA"></div>
+          </div>
+          <div class="pseudo-box" id="pseudoBox"></div>
+        </div>
+
+        <div id="raceWrap" class="race-grid hidden">
+          <div><div class="mono" style="font-size:0.8rem;margin-bottom:0.35rem;font-weight:700;" id="raceTitleA"></div><div class="bars-box" id="raceBarsA"></div><div class="stats-row" id="raceStatsA"></div></div>
+          <div><div class="mono" style="font-size:0.8rem;margin-bottom:0.35rem;font-weight:700;" id="raceTitleB"></div><div class="bars-box" id="raceBarsB"></div><div class="stats-row" id="raceStatsB"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PATHFINDING -->
+    <section id="tab-path" class="tab-view hidden">
+      <div class="card">
+        <div class="toolbar">
+          <select id="pfAlgo"><option value="astar">A* Search</option><option value="dijkstra">Dijkstra</option><option value="greedy">Greedy Best-First</option><option value="bfs">BFS</option></select>
+          <button class="btn btn-sm active" id="brushWallBtn">Wall Brush</button>
+          <button class="btn btn-sm" id="brushWeightBtn">Mud (Weight 5)</button>
+          <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;"><input type="checkbox" id="diagCheck"> Diagonal (Octile)</label>
+          <button class="btn btn-sm" id="mazeDivBtn">Recursive Division</button>
+          <button class="btn btn-sm" id="mazePrimBtn">Prim's Maze</button>
+          <button class="btn btn-primary btn-sm" id="runPfBtn"><i data-lucide="play"></i> Find Path</button>
+          <button class="btn btn-sm" id="clearPfBtn">Clear</button>
+        </div>
+        <div class="pf-grid" id="pfGrid"></div>
+        <div class="stats-row" id="pfStats">Green = Start · Red = End · Brown = Weight 5 · Click/drag to paint walls or mud.</div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TREES & GRAPHS -->
+    <section id="tab-tree" class="tab-view hidden">
+      <div class="card">
+        <div class="toolbar">
+          <input type="number" id="bstInput" placeholder="Insert value (e.g. 42)" style="width:160px;">
+          <button class="btn btn-primary btn-sm" id="bstInsertBtn">Insert</button>
+          <button class="btn btn-sm" id="bstInorderBtn">In-Order</button>
+          <button class="btn btn-sm" id="bstBfsBtn">BFS</button>
+          <button class="btn btn-sm" id="bstResetBtn">Reset</button>
+        </div>
+        <svg id="bstSvg" viewBox="0 0 900 340" style="width:100%;height:340px;background:#0d111a;border-radius:10px;border:1px solid var(--border);"></svg>
+        <div class="mono" id="bstOutput" style="font-size:0.82rem;color:#34d399;margin-top:0.65rem;"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-overlay hidden" id="helpModal">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <h2>About Algorithm Visualizer</h2>
+        <button class="btn btn-icon" id="closeHelpBtn"><i data-lucide="x"></i></button>
+      </div>
+      <p style="font-size:0.85rem;color:var(--text-muted);line-height:1.65;">Deterministic trace-driven visualizer supporting 8 sorting algorithms with side-by-side Race Mode, synchronized pseudocode highlighting, Web Audio pitch tones, weighted pathfinding with Octile A*, maze generators, and BST traversals. 100% browser-based.</p>
+    </div>
+  </div>
+
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils Algorithm Visualizer. Deterministic client-side simulation.</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
