@@ -1,60 +1,161 @@
-/* decision-maker */
+/* decision-maker — Weighted Decision Matrix + Animated Wheel Spinner + Crypto Coin Flip */
 'use strict';
-(function(){
-    const $ = s => document.querySelector(s);
-    const $$ = s => document.querySelectorAll(s);
-    if(typeof QU !== 'undefined') QU.init({ kofi: true, discover: true });
-    
-    let options = ['Pizza','Sushi','Tacos','Burgers','Salad'];
-    let spinning = false, angle = 0, heads = 0, tails = 0;
-    const colors = ['#ef4444','#f59e0b','#22c55e','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f97316'];
-    const wCtx = $('#wheelCanvas').getContext('2d');
 
-    function drawWheel(highlight) {
-        const cx=175,cy=175,r=160;
-        wCtx.clearRect(0,0,350,350);
-        if(options.length===0) return;
-        const slice = (Math.PI*2)/options.length;
-        options.forEach((o,i) => {
-            wCtx.beginPath(); wCtx.moveTo(cx,cy);
-            wCtx.arc(cx,cy,r,angle+i*slice,angle+(i+1)*slice);
-            wCtx.fillStyle = colors[i%colors.length]; wCtx.fill();
-            if (wCtx.save) {
-                wCtx.save(); wCtx.translate(cx,cy); wCtx.rotate(angle+(i+0.5)*slice);
-                wCtx.fillStyle='#fff'; wCtx.font='bold 13px Inter'; wCtx.textAlign='right';
-                wCtx.fillText(o.substring(0,12),r-15,5); wCtx.restore();
-            }
-        });
-        // Arrow
-        wCtx.fillStyle='#fff'; wCtx.beginPath(); wCtx.moveTo(cx+r+5,cy); wCtx.lineTo(cx+r+20,cy-10); wCtx.lineTo(cx+r+20,cy+10); wCtx.fill();
-    }
+(function () {
+  const $ = s => document.querySelector(s);
+  if (typeof QU !== 'undefined') QU.init({ kofi: true, discover: true });
 
-    function renderOpts() {
-        $('#optList').innerHTML = options.map((o,i) => '<div style="display:flex;justify-content:space-between;padding:4px 8px;margin:2px 0;background:rgba(255,255,255,0.05);border-radius:4px;"><span>'+o+'</span><button onclick="QU_DM.rm('+i+')" style="background:none;border:none;color:#ef4444;cursor:pointer;">✕</button></div>').join('');
-        drawWheel();
-    }
-    window.QU_DM = { rm: i => { options.splice(i,1); renderOpts(); } };
+  let state = {
+    options: ['Option A (Remote Role)', 'Option B (Hybrid Startup)', 'Option C (Enterprise)'],
+    criteria: [
+      { name: 'Compensation', weight: 8 },
+      { name: 'Work-Life Balance', weight: 9 },
+      { name: 'Career Growth', weight: 7 }
+    ],
+    scores: [
+      [8, 9, 7],
+      [7, 6, 9],
+      [9, 7, 6]
+    ]
+  };
 
-    $('#addOpt').addEventListener('click', () => { const v=$('#optionInput').value.trim(); if(v){options.push(v);$('#optionInput').value='';renderOpts();} });
-    $('#optionInput').addEventListener('keypress', e => { if(e.key==='Enter') $('#addOpt').click(); });
+  if (typeof QU !== 'undefined' && QU.loadSharedState) {
+    const shared = QU.loadSharedState();
+    if (shared && Array.isArray(shared.options) && Array.isArray(shared.criteria)) state = shared;
+  }
 
-    $('#spinBtn').addEventListener('click', () => {
-        if(spinning||options.length<2) return;
-        spinning = true;
-        let vel = 0.3 + Math.random()*0.2, decay = 0.985;
-        function spin() {
-            angle += vel; vel *= decay; drawWheel();
-            if(vel > 0.002) requestAnimationFrame(spin);
-            else { spinning=false; const slice=(Math.PI*2)/options.length; const idx=Math.floor(((2*Math.PI-(angle%(Math.PI*2)))%(Math.PI*2))/slice)%options.length; alert('🎉 '+options[idx]+'!'); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); }
+
+  function renderMatrix() {
+    let html = '<table class="matrix-table"><thead><tr><th>Criterion</th><th>Weight (1-10)</th>';
+    state.options.forEach((opt, oi) => {
+      html += `<th><input type="text" data-opt="${oi}" value="${esc(opt)}" style="width:130px;padding:0.25rem 0.4rem;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:#16161d;color:#e8e8ef;"></th>`;
+    });
+    html += '</tr></thead><tbody>';
+
+    state.criteria.forEach((c, ci) => {
+      html += `<tr>
+        <td><input type="text" data-cname="${ci}" value="${esc(c.name)}" style="width:130px;padding:0.25rem 0.4rem;border-radius:6px;border:1px solid rgba(255,255,255,0.15);background:#16161d;color:#e8e8ef;"></td>
+        <td><input type="number" min="1" max="10" data-cweight="${ci}" value="${c.weight}"></td>`;
+      state.options.forEach((_, oi) => {
+        const val = (state.scores[oi] && state.scores[oi][ci]) || 5;
+        html += `<td><input type="number" min="1" max="10" data-score="${oi}:${ci}" value="${val}"></td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    $('#matrixWrap').innerHTML = html;
+
+    $('#matrixWrap').querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const el = e.target;
+        if (el.dataset.opt !== undefined) state.options[+el.dataset.opt] = el.value;
+        if (el.dataset.cname !== undefined) state.criteria[+el.dataset.cname].name = el.value;
+        if (el.dataset.cweight !== undefined) state.criteria[+el.dataset.cweight].weight = Math.max(1, Math.min(10, +el.value || 1));
+        if (el.dataset.score !== undefined) {
+          const [oi, ci] = el.dataset.score.split(':').map(Number);
+          state.scores[oi][ci] = Math.max(1, Math.min(10, +el.value || 1));
         }
-        spin();
+        renderRanking();
+        drawWheel(wheelAngle);
+      });
     });
 
-    $('#flipBtn').addEventListener('click', () => {
-        const r = Math.random() > 0.5;
-        $('#coinResult').style.transition='transform 0.5s'; $('#coinResult').style.transform='rotateY(360deg)';
-        setTimeout(()=>{ $('#coinResult').textContent = r ? '🪙' : '⭐'; $('#coinResult').style.transform=''; if(r)heads++;else tails++; $('#headsCount').textContent=heads; $('#tailsCount').textContent=tails; },500);
-    });
-    renderOpts();
+    renderRanking();
+    drawWheel(wheelAngle);
+  }
 
+  function renderRanking() {
+    const maxPossible = state.criteria.reduce((s, c) => s + c.weight * 10, 0) || 1;
+    const ranked = state.options.map((name, oi) => {
+      const total = state.criteria.reduce((s, c, ci) => s + c.weight * ((state.scores[oi] && state.scores[oi][ci]) || 5), 0);
+      return { name: name || `Option ${oi + 1}`, total, pct: Math.round((total / maxPossible) * 100) };
+    }).sort((a, b) => b.total - a.total);
+
+    $('#rankResults').innerHTML = ranked.map((r, i) => `
+      <div style="margin-bottom:0.65rem;">
+        <div style="display:flex;justify-content:space-between;font-size:0.9rem;">
+          <span>${i === 0 ? '🏆 ' : `${i + 1}. `}<strong>${esc(r.name)}</strong></span>
+          <span>${r.total} pts (${r.pct}%)</span>
+        </div>
+        <div class="score-bar"><div class="score-fill" style="width:${r.pct}%;"></div></div>
+      </div>`).join('');
+  }
+
+  // Wheel Spinner
+  const wCanvas = $('#wheelCanvas');
+  const wCtx = wCanvas.getContext('2d');
+  const COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#3b82f6', '#8b5cf6', '#14b8a6'];
+  let wheelAngle = 0;
+
+  function drawWheel(angle) {
+    const n = Math.max(1, state.options.length);
+    const r = 125, cx = 140, cy = 140;
+    wCtx.clearRect(0, 0, 280, 280);
+    const slice = (Math.PI * 2) / n;
+    for (let i = 0; i < n; i++) {
+      wCtx.beginPath();
+      wCtx.moveTo(cx, cy);
+      wCtx.arc(cx, cy, r, angle + i * slice, angle + (i + 1) * slice);
+      wCtx.closePath();
+      wCtx.fillStyle = COLORS[i % COLORS.length];
+      wCtx.fill();
+      wCtx.save();
+      wCtx.translate(cx, cy);
+      wCtx.rotate(angle + (i + 0.5) * slice);
+      wCtx.fillStyle = '#fff';
+      wCtx.font = 'bold 12px Inter, sans-serif';
+      wCtx.textAlign = 'right';
+      wCtx.fillText((state.options[i] || `Opt ${i + 1}`).slice(0, 14), r - 10, 4);
+      wCtx.restore();
+    }
+    // Pointer at top
+    wCtx.fillStyle = '#fff';
+    wCtx.beginPath(); wCtx.moveTo(cx - 8, 6); wCtx.lineTo(cx + 8, 6); wCtx.lineTo(cx, 22); wCtx.closePath(); wCtx.fill();
+  }
+
+  $('#spinBtn').addEventListener('click', () => {
+    const targetDelta = Math.PI * 6 + Math.random() * Math.PI * 4;
+    const start = wheelAngle, duration = 1800, t0 = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      wheelAngle = start + targetDelta * ease;
+      drawWheel(wheelAngle);
+      if (p < 1) requestAnimationFrame(step);
+      else {
+        const n = state.options.length;
+        const norm = (Math.PI * 1.5 - (wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        const idx = Math.floor(norm / ((Math.PI * 2) / n)) % n;
+        $('#wheelResult').textContent = `Selected: ${state.options[idx]}`;
+      }
+    }
+    requestAnimationFrame(step);
+  });
+
+  $('#flipBtn').addEventListener('click', () => {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    const heads = (buf[0] % 2) === 0;
+    $('#coinFace').textContent = heads ? '👑' : '🦅';
+    $('#coinResult').textContent = heads ? 'HEADS!' : 'TAILS!';
+  });
+
+  $('#addOptBtn').addEventListener('click', () => {
+    state.options.push(`Option ${String.fromCharCode(65 + state.options.length)}`);
+    state.scores.push(state.criteria.map(() => 5));
+    renderMatrix();
+  });
+
+  $('#addCritBtn').addEventListener('click', () => {
+    state.criteria.push({ name: `Factor ${state.criteria.length + 1}`, weight: 5 });
+    state.scores.forEach(row => row.push(5));
+    renderMatrix();
+  });
+
+  $('#shareBtn').addEventListener('click', () => {
+    if (typeof QU !== 'undefined' && QU.shareState) QU.shareState(state);
+  });
+
+  renderMatrix();
 })();

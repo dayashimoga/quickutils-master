@@ -3,67 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Decision Maker | QuickUtils</title>
+    <title>Decision Maker — Weighted Matrix, Wheel Spinner &amp; Coin Flip | QuickUtils</title>
     <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Decision Maker",
-    "url": "https://decide.quickutils.top/",
-    "description": "Make better decisions with weighted pros/cons analysis, random wheel spinner, and coin flip simulator.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
+    {"@context":"https://schema.org","@type":"WebApplication","name":"Decision Maker","url":"https://decide.quickutils.top/","applicationCategory":"ProductivityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Make objective choices with a weighted decision matrix, animated wheel spinner, coin flip, and shareable URLs."}
+    </script>
     <link rel="canonical" href="https://decide.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, decision, maker, code, design, productivity, online tools">
+    <meta name="description" content="Compare complex choices objectively using a weighted decision matrix, animated random wheel spinner, and coin flip simulator — 100% private in your browser.">
     <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Decision Maker | QuickUtils">
-    <meta property="og:description" content="Make better decisions with weighted pros/cons analysis, random wheel spinner, and coin flip simulator.">
-    <meta property="og:url" content="https://quickutils.top/decision-maker/">
+    <meta property="og:title" content="Decision Maker — Weighted Matrix &amp; Wheel Spinner | QuickUtils">
+    <meta property="og:description" content="Score options across weighted criteria or spin a random wheel locally in your browser.">
+    <meta property="og:url" content="https://decide.quickutils.top/">
+    <meta property="og:site_name" content="QuickUtils">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Make better decisions with weighted pros/cons analysis, random wheel spinner, and coin flip simulator.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+    <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="quickutils-core.css">
     <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#0f0f14">
+    <style>
+      .dm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1.25rem; }
+      .score-bar { height:10px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden; margin-top:0.35rem; }
+      .score-fill { height:100%; background:linear-gradient(90deg,#6366f1,#22c55e); }
+      .matrix-table { width:100%; border-collapse:collapse; font-size:0.86rem; margin-top:0.75rem; }
+      .matrix-table th, .matrix-table td { padding:0.45rem; border-bottom:1px solid rgba(255,255,255,0.08); text-align:left; }
+      .matrix-table input[type="number"] { width:64px; padding:0.25rem 0.4rem; border-radius:6px; border:1px solid rgba(255,255,255,0.15); background:#16161d; color:#e8e8ef; }
+    </style>
 </head>
 <body class="grid-bg">
     <nav class="navbar glass-nav"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand holo-text">🎯 Decision Maker</a>
+        <a href="https://quickutils.top" class="brand holo-text">⚖️ Decision Maker</a>
         <div class="nav-links">
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
+            <a href="https://quickutils.top/tools.html">All Tools</a>
+            <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
+            <button id="themeBtn" class="theme-btn" aria-label="Toggle theme">🌙</button>
         </div>
     </div></nav>
+
     <main class="container py-4">
-        <div class="hero-section text-center mb-4"><h1 class="gradient-text">Decision Maker</h1><p class="text-muted">Never be stuck choosing again</p></div>
-    <div class="d-flex gap-4" style="flex-wrap:wrap;">
-        <div class="glass-card p-4" style="flex:1;min-width:300px;">
-            <h3>🎡 Spin the Wheel</h3>
-            <canvas id="wheelCanvas" width="350" height="350" style="display:block;margin:1rem auto;"></canvas>
-            <input type="text" id="optionInput" class="form-control mb-2" placeholder="Add an option...">
-            <div class="d-flex gap-2"><button class="btn btn-secondary" id="addOpt">Add</button><button class="btn btn-primary" id="spinBtn">🎡 SPIN!</button></div>
-            <div id="optList" class="mt-3"></div>
+        <div class="hero-section text-center mb-4">
+            <h1 class="gradient-text">Weighted Decision Maker &amp; Spinner</h1>
+            <p class="text-muted">Score multi-factor decisions objectively with weighted criteria, or break ties with the wheel spinner and coin flip.</p>
         </div>
-        <div class="glass-card p-4" style="flex:1;min-width:300px;">
-            <h3>🪙 Coin Flip</h3>
-            <div id="coinResult" style="font-size:6rem;text-align:center;padding:2rem;">🪙</div>
-            <button class="btn btn-primary w-100" id="flipBtn">Flip Coin</button>
-            <div class="d-flex justify-content-center gap-4 mt-3"><span>Heads: <strong id="headsCount">0</strong></span><span>Tails: <strong id="tailsCount">0</strong></span></div>
+
+        <div class="glass-card p-4 mb-4">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.75rem;">
+                <h2 style="font-size:1.15rem;margin:0;">1. Weighted Decision Matrix</h2>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <button class="btn btn-secondary" id="addOptBtn" type="button">+ Add Option</button>
+                    <button class="btn btn-secondary" id="addCritBtn" type="button">+ Add Criterion</button>
+                    <button class="btn btn-secondary" id="shareBtn" type="button">🔗 Share Matrix</button>
+                </div>
+            </div>
+            <div style="overflow-x:auto;" id="matrixWrap"></div>
+            <div id="rankResults" class="mt-3"></div>
         </div>
-    </div>
+
+        <div class="dm-grid">
+            <div class="glass-card p-4 text-center">
+                <h2 style="font-size:1.15rem;margin-bottom:0.75rem;">2. Random Wheel Spinner</h2>
+                <canvas id="wheelCanvas" width="280" height="280" style="max-width:100%;"></canvas>
+                <div class="mt-3">
+                    <button class="btn btn-primary" id="spinBtn" type="button">🎡 Spin the Wheel</button>
+                </div>
+                <div id="wheelResult" class="mt-2" style="font-weight:700;color:#4ade80;"></div>
+            </div>
+            <div class="glass-card p-4 text-center" style="display:flex;flex-direction:column;justify-content:center;align-items:center;">
+                <h2 style="font-size:1.15rem;margin-bottom:0.75rem;">3. Instant Coin Flip</h2>
+                <div id="coinFace" style="font-size:4rem;margin:1rem 0;">🪙</div>
+                <button class="btn btn-secondary" id="flipBtn" type="button">Flip Fair Coin</button>
+                <div id="coinResult" class="mt-2 text-muted">Click to flip (crypto-random 50/50)</div>
+            </div>
+        </div>
+
+        <section class="qu-guide-section glass-card p-4 mt-4" id="quGuideSection" style="line-height:1.75;color:var(--text-secondary,#a0a0b8);">
+            <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">How a Weighted Decision Matrix Removes Bias</h2>
+            <p style="margin-bottom:1rem;">Complex life and engineering decisions (choosing a job offer, apartment, tech stack, or vendor) often trigger analysis paralysis because we mentally overweight whichever factor we read about last. A <strong>Weighted Decision Matrix</strong> assigns an explicit importance weight (1–10) to each criterion, then scores every option objectively from 1–10 to compute a transparent weighted total.</p>
+            <ul style="padding-left:1.35rem;margin-bottom:1rem;">
+                <li><strong>Assign Weights First:</strong> Decide how much Cost, Commute, Growth, or Reliability matters <em>before</em> scoring individual options to minimize confirmation bias.</li>
+                <li><strong>Use the Wheel for Low-Stakes Ties:</strong> When two options score within 3–5%, the analytical difference is negligible — spin the wheel to break inertia immediately.</li>
+                <li><strong>Share with Teammates or Family:</strong> Click <em>Share Matrix</em> to copy a private client-side URL containing your criteria and scores.</li>
+            </ul>
+            <details>
+                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Is my decision matrix stored on a server?</summary>
+                <p style="margin-top:0.4rem;">No. All options, weights, and scores stay locally in your browser unless you choose to copy a shareable URL.</p>
+            </details>
+        </section>
     </main>
-    <footer class="footer"><div class="container copyright text-center py-4">© 2026 QuickUtils. All rights reserved.</div></footer>
+
+    <footer class="footer">
+        <div class="container text-center py-4" style="font-size:0.85rem;color:var(--text-muted,#8888a0);">
+            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:0.5rem;">
+                <a href="https://quickutils.top/">QuickUtils Home</a>
+                <a href="https://quickutils.top/about.html">About</a>
+                <a href="https://quickutils.top/contact.html">Contact</a>
+                <a href="https://quickutils.top/privacy.html">Privacy Policy</a>
+                <a href="https://quickutils.top/terms.html">Terms of Use</a>
+            </div>
+            <div>&copy; 2026 QuickUtils. All rights reserved.</div>
+        </div>
+    </footer>
+
     <script src="quickutils-core.js"></script>
     <script src="script.js"></script>
-
 </body>
 </html>

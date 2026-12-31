@@ -52,6 +52,9 @@ jobs:
         env:
           NODE_ENV: test
 
+      - name: Run Ecosystem-Wide SEO & AdSense Compliance Gate
+        run: node scripts/audit_ecosystem_all.mjs
+
       - name: Upload Coverage Reports
         if: always()
         uses: actions/upload-artifact@v4

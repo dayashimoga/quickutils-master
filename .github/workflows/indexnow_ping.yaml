@@ -1,0 +1,37 @@
+name: IndexNow Search Engine Discovery
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'projects/boringwebsite/content/blog/**'
+      - 'projects/boringwebsite/src/**'
+  workflow_dispatch:
+
+jobs:
+  ping-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Ping IndexNow (Bing / Yandex / Seznam)
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: |
+          if [ -z "$INDEXNOW_KEY" ]; then
+            echo "ℹ️ INDEXNOW_KEY secret not set — skipping live IndexNow ping (set INDEXNOW_KEY in repo secrets to activate)."
+            exit 0
+          fi
+          curl -s https://quickutils.top/sitemap.xml -o sitemap_live.xml
+          python -c "
+          import os
+          from scripts.indexnow_submit import parse_sitemap, submit_to_indexnow
+          urls = parse_sitemap('sitemap_live.xml')
+          print(f'Parsed {len(urls)} URLs from live sitemap')
+          submit_to_indexnow('quickutils.top', os.environ['INDEXNOW_KEY'], urls)
+          "

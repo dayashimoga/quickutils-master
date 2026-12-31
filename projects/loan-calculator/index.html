@@ -3,138 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Loan Calculator | QuickUtils</title>
+    <title>Loan Calculator — Amortization Schedule &amp; Extra Payment Savings | QuickUtils</title>
     <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Loan Calculator",
-    "url": "https://loan.quickutils.top/",
-    "description": "Free online loan calculator with amortization schedules, extra payments, and interactive charts.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
+    {"@context":"https://schema.org","@type":"WebApplication","name":"Loan Calculator","url":"https://loan.quickutils.top/","applicationCategory":"FinanceApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free loan & mortgage calculator with amortization schedule, extra payment interest savings, and CSV export."}
+    </script>
     <link rel="canonical" href="https://loan.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, loan, calculator, code, design, productivity, online tools">
+    <meta name="description" content="Calculate monthly loan payments, total interest, extra payment savings, and full amortization schedules with CSV export — 100% private in your browser.">
     <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Loan Calculator | QuickUtils">
-    <meta property="og:description" content="Free online loan calculator with amortization schedules, extra payments, and interactive charts.">
-    <meta property="og:url" content="https://quickutils.top/loan-calculator/">
+    <meta property="og:title" content="Loan Calculator — Amortization &amp; Extra Payment Savings | QuickUtils">
+    <meta property="og:description" content="Interactive loan and mortgage calculator with extra payment modeling, amortization table, and CSV export.">
+    <meta property="og:url" content="https://loan.quickutils.top/">
+    <meta property="og:site_name" content="QuickUtils">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Free online loan calculator with amortization schedules, extra payments, and interactive charts.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏦</text></svg>">
+    <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="quickutils-core.css">
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="theme-color" content="#0f0f14">
     <style>
-        .input-group { margin-bottom: 1rem; }
-        .input-group label { display: block; margin-bottom: 0.5rem; color: var(--clr-text-muted); }
-        .summary-card { background: var(--bg-surface-2); padding: 1.5rem; border-radius: 8px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
-        .summary-value { font-size: 2rem; font-weight: bold; color: var(--clr-primary); margin: 0.5rem 0; }
-        .table-wrap { overflow-x: auto; margin-top: 2rem; max-height: 400px; overflow-y: auto; }
-        table { width: 100%; border-collapse: collapse; text-align: right; }
-        th, td { padding: 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        th { background: rgba(0,0,0,0.2); position: sticky; top: 0; }
-        .chart-container { position: relative; height: 300px; width: 100%; }
-        input[type=range] { width: 100%; margin-top: 0.5rem; cursor: pointer; }
+      .loan-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:1.25rem; }
+      .kpi-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:0.75rem; margin-bottom:1rem; }
+      .kpi { padding:0.9rem; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); text-align:center; }
+      .kpi-lbl { font-size:0.75rem; color:var(--text-muted,#8888a0); text-transform:uppercase; }
+      .kpi-val { font-size:1.3rem; font-weight:800; margin-top:0.25rem; color:var(--text,#e8e8ef); }
+      .bar-track { height:14px; border-radius:999px; overflow:hidden; background:rgba(255,255,255,0.08); display:flex; margin:0.75rem 0; }
+      .bar-p { background:#6366f1; } .bar-i { background:#f59e0b; }
+      .amort-wrap { max-height:360px; overflow:auto; border:1px solid rgba(255,255,255,0.08); border-radius:10px; }
+      .amort-table { width:100%; border-collapse:collapse; font-size:0.84rem; font-family:var(--font-mono,monospace); }
+      .amort-table th, .amort-table td { padding:0.5rem 0.7rem; text-align:right; border-bottom:1px solid rgba(255,255,255,0.06); }
+      .amort-table th { position:sticky; top:0; background:#16161d; color:var(--text-muted,#a0a0b8); }
     </style>
-    <meta name="theme-color" content="#ffffff">
 </head>
 <body class="grid-bg">
     <nav class="navbar glass-nav"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand holo-text">🚀 Loan Calculator</a>
+        <a href="https://quickutils.top" class="brand holo-text">🏦 Loan Calculator</a>
         <div class="nav-links">
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
+            <a href="https://quickutils.top/tools.html">All Calculators</a>
+            <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
+            <button id="themeBtn" class="theme-btn" aria-label="Toggle theme">🌙</button>
         </div>
     </div></nav>
+
     <main class="container py-4">
         <div class="hero-section text-center mb-4">
-            <h1 class="gradient-text">Advanced Loan & Mortgage Calculator</h1>
-            <p class="text-muted">Calculate monthly payments, see amortization schedules, and learn how extra payments save you money.</p>
+            <h1 class="gradient-text">Loan &amp; Amortization Calculator</h1>
+            <p class="text-muted">Calculate monthly payments, extra-payment interest savings, and exportable amortization schedules locally in your browser.</p>
         </div>
 
-        <div class="d-flex gap-4" style="flex-wrap:wrap;">
-            <!-- Inputs -->
-            <div class="glass-card p-4" style="flex:1; min-width:300px;">
-                <h3 class="mb-4">Loan Details</h3>
-                <div class="input-group">
-                    <label>Loan Amount ($)</label>
-                    <input type="number" id="principal" class="form-control" value="300000" min="0" step="1000">
-                </div>
-                <div class="input-group">
-                    <label>Interest Rate (%)</label>
-                    <input type="number" id="rate" class="form-control" value="6.5" min="0" step="0.1">
-                </div>
-                <div class="input-group">
-                    <label>Loan Term (Years)</label>
-                    <input type="number" id="years" class="form-control" value="30" min="1" max="50">
-                    <input type="range" id="yearsSlider" min="1" max="50" value="30">
-                </div>
-                <div class="input-group">
-                    <label>Extra Monthly Payment ($)</label>
-                    <input type="number" id="extra" class="form-control" value="0" min="0" step="50">
-                    <p class="text-xs text-muted mt-1">See how much interest you save by paying extra!</p>
+        <div class="loan-grid">
+            <div class="glass-card p-4">
+                <h2 style="font-size:1.1rem;margin-bottom:1rem;">Loan Parameters</h2>
+                <div class="mb-3"><label for="amount" class="text-muted text-sm">Loan Principal ($)</label><input type="number" id="amount" class="form-control" value="250000" min="100" step="1000"></div>
+                <div class="mb-3"><label for="rate" class="text-muted text-sm">Annual Interest Rate (%)</label><input type="number" id="rate" class="form-control" value="6.5" min="0" max="40" step="0.1"></div>
+                <div class="mb-3"><label for="years" class="text-muted text-sm">Loan Term (Years)</label><input type="number" id="years" class="form-control" value="30" min="1" max="50" step="1"></div>
+                <div class="mb-3"><label for="extra" class="text-muted text-sm">Extra Monthly Principal Payment ($)</label><input type="number" id="extra" class="form-control" value="200" min="0" step="50"></div>
+                <div class="d-flex gap-2 mt-3" style="flex-wrap:wrap;">
+                    <button class="btn btn-primary" id="calcBtn" type="button">Calculate</button>
+                    <button class="btn btn-secondary" id="exportCsvBtn" type="button">⬇️ Export CSV</button>
+                    <button class="btn btn-secondary" id="shareBtn" type="button">🔗 Share</button>
                 </div>
             </div>
 
-            <!-- Visualization -->
-            <div class="glass-card p-4 text-center" style="flex:1; min-width:300px;">
-                <h3 class="mb-4">Summary</h3>
-                <div class="d-flex justify-content-center gap-2 mb-4" style="flex-wrap:wrap;">
-                    <div class="summary-card flex-1">
-                        <div class="text-sm">Monthly Payment</div>
-                        <div class="summary-value" id="resMonthly">$0</div>
-                    </div>
-                    <div class="summary-card flex-1">
-                        <div class="text-sm">Total Interest Paid</div>
-                        <div class="summary-value text-neon-amber" id="resInterest">$0</div>
-                    </div>
-                </div>
-                
-                <div id="savingsAlert" class="mb-3 text-neon-green" style="font-weight:bold; display:none;">
-                    By paying extra, you save <span id="saveAmount">$0</span> in interest and pay off the loan <span id="saveMonths">0</span> early!
-                </div>
-
-                <div class="chart-container">
-                    <canvas id="loanChart"></canvas>
-                </div>
+            <div class="glass-card p-4">
+                <h2 style="font-size:1.1rem;margin-bottom:1rem;">Payment Summary</h2>
+                <div class="kpi-row" id="kpiRow"></div>
+                <div class="bar-track"><div class="bar-p" id="barP" style="width:50%;"></div><div class="bar-i" id="barI" style="width:50%;"></div></div>
+                <div id="barLegend" style="font-size:0.82rem;color:var(--text-muted,#a0a0b8);margin-bottom:1rem;"></div>
+                <div id="extraSavingsBox" style="padding:0.85rem;border-radius:10px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);font-size:0.9rem;"></div>
             </div>
         </div>
 
         <div class="glass-card p-4 mt-4">
-            <h3>Amortization Schedule</h3>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="text-align:left;">Month</th>
-                            <th>Payment</th>
-                            <th>Principal</th>
-                            <th>Interest</th>
-                            <th>Total Interest</th>
-                            <th>Balance</th>
-                        </tr>
-                    </thead>
-                    <tbody id="scheduleBody">
-                        <!-- JS gen -->
-                    </tbody>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.85rem;">
+                <h2 style="font-size:1.1rem;margin:0;">Yearly Amortization Schedule</h2>
+                <span class="text-muted" style="font-size:0.82rem;">Full month-by-month breakdown included in CSV export</span>
+            </div>
+            <div class="amort-wrap">
+                <table class="amort-table">
+                    <thead><tr><th>Year</th><th>Principal Paid</th><th>Interest Paid</th><th>Extra Paid</th><th>Ending Balance</th></tr></thead>
+                    <tbody id="amortBody"></tbody>
                 </table>
             </div>
         </div>
 
+        <section class="qu-guide-section glass-card p-4 mt-4" id="quGuideSection" style="line-height:1.75;color:var(--text-secondary,#a0a0b8);">
+            <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">How Loan Amortization &amp; Extra Payments Work</h2>
+            <p style="margin-bottom:1rem;">Fixed-rate installment loans (mortgages, auto loans, and personal loans) use the standard annuity formula <code>M = P · r(1+r)^n / ((1+r)^n - 1)</code> where <code>r</code> is the monthly interest rate and <code>n</code> is the total number of monthly payments. In the early years, a larger share of each payment covers accrued interest; over time, the principal share accelerates.</p>
+            <ul style="padding-left:1.35rem;margin-bottom:1.1rem;">
+                <li><strong>Power of Early Extra Payments:</strong> Every extra dollar applied directly to principal immediately reduces the balance on which future interest compounds, cutting both total interest cost and payoff duration.</li>
+                <li><strong>Compare Loan Terms:</strong> Test a 15-year vs. 30-year schedule side-by-side to weigh lower monthly cash-flow obligations against lifetime interest paid.</li>
+                <li><strong>100% Local Privacy:</strong> Your loan amounts, rates, and schedules stay entirely inside your browser.</li>
+            </ul>
+            <details style="margin-bottom:0.6rem;">
+                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this include property taxes, PMI, or homeowner insurance?</summary>
+                <p style="margin-top:0.4rem;">This calculator models Principal &amp; Interest (P&amp;I). For total monthly mortgage PITI, add your local escrow estimates for taxes and insurance.</p>
+            </details>
+            <details>
+                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Can I export the month-by-month table to Excel or Google Sheets?</summary>
+                <p style="margin-top:0.4rem;">Yes — click <strong>Export CSV</strong> to download the complete monthly amortization schedule for spreadsheet analysis.</p>
+            </details>
+        </section>
     </main>
-    <footer class="footer"><div class="container copyright text-center py-4">© 2026 QuickUtils. All rights reserved.</div></footer>
+
+    <footer class="footer">
+        <div class="container text-center py-4" style="font-size:0.85rem;color:var(--text-muted,#8888a0);">
+            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:0.5rem;">
+                <a href="https://quickutils.top/">QuickUtils Home</a>
+                <a href="https://quickutils.top/about.html">About</a>
+                <a href="https://quickutils.top/contact.html">Contact</a>
+                <a href="https://quickutils.top/privacy.html">Privacy Policy</a>
+                <a href="https://quickutils.top/terms.html">Terms of Use</a>
+            </div>
+            <div>&copy; 2026 QuickUtils. All rights reserved.</div>
+        </div>
+    </footer>
+
     <script src="quickutils-core.js"></script>
     <script src="script.js"></script>
-
 </body>
 </html>

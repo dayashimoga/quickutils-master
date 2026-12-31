@@ -1,30 +1,114 @@
-/* meme-generator */
+/* meme-generator — Zero-Watermark Canvas Meme Studio */
 'use strict';
-(function(){
-    const $ = s => document.querySelector(s);
-    const $$ = s => document.querySelectorAll(s);
-    if(typeof QU !== 'undefined') QU.init({ kofi: true, discover: true });
-    
-    const canvas=$('#memeCanvas'),ctx=canvas.getContext('2d');
-    let bgColor='#333',bgImage=null;
-    const colors=['#ef4444','#f59e0b','#22c55e','#3b82f6','#8b5cf6','#ec4899','#000','#333','#fff'];
-    colors.forEach(c=>{const d=document.createElement('div');d.style.cssText='width:36px;height:36px;border-radius:6px;cursor:pointer;background:'+c+';border:2px solid rgba(255,255,255,0.2);';d.addEventListener('click',()=>{bgColor=c;bgImage=null;renderMeme();});$('#colorPicker').appendChild(d);});
-    
-    $('#uploadBg').addEventListener('click',()=>$('#bgUpload').click());
-    $('#bgUpload').addEventListener('change',e=>{if(e.target.files[0]){const img=new Image();img.onload=()=>{bgImage=img;renderMeme();};img.src=URL.createObjectURL(e.target.files[0]);}});
-    
-    function renderMeme(){
-        ctx.fillStyle=bgColor; ctx.fillRect(0,0,600,600);
-        if(bgImage) ctx.drawImage(bgImage,0,0,600,600);
-        const fs=parseInt($('#fontSize').value);
-        ctx.font='bold '+fs+'px Impact,sans-serif'; ctx.textAlign='center'; ctx.lineWidth=3;
-        const top=$('#topText').value.toUpperCase();
-        const bot=$('#bottomText').value.toUpperCase();
-        if(top){ctx.strokeStyle='#000';ctx.fillStyle='#fff';ctx.strokeText(top,300,fs+20);ctx.fillText(top,300,fs+20);}
-        if(bot){ctx.strokeStyle='#000';ctx.fillStyle='#fff';ctx.strokeText(bot,300,580);ctx.fillText(bot,300,580);}
-    }
-    ['#topText','#bottomText','#fontSize'].forEach(s=>$(s).addEventListener('input',renderMeme));
-    $('#downloadMeme').addEventListener('click',()=>{const a=document.createElement('a');a.download='meme.png';a.href=canvas.toDataURL();a.click();});
-    renderMeme();
 
+(function () {
+  const $ = s => document.querySelector(s);
+  if (typeof QU !== 'undefined') QU.init({ kofi: true, discover: true });
+
+  const canvas = $('#memeCanvas');
+  const ctx = canvas.getContext('2d');
+  let uploadedImg = null;
+
+  const RATIOS = { '1:1': [800, 800], '16:9': [960, 540], '4:5': [800, 1000] };
+
+  function drawPreset(preset, w, h) {
+    if (preset === 'split') {
+      ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 0, w / 2, h);
+      ctx.fillStyle = '#064e3b'; ctx.fillRect(w / 2, 0, w / 2, h);
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(w / 2, 0); ctx.lineTo(w / 2, h); ctx.stroke();
+      return;
+    }
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    if (preset === 'sunset') { g.addColorStop(0, '#f97316'); g.addColorStop(1, '#db2777'); }
+    else if (preset === 'terminal') { g.addColorStop(0, '#052e16'); g.addColorStop(1, '#0f172a'); }
+    else if (preset === 'classic') { g.addColorStop(0, '#18181b'); g.addColorStop(1, '#27272a'); }
+    else { g.addColorStop(0, '#312e81'); g.addColorStop(0.5, '#6366f1'); g.addColorStop(1, '#0f172a'); }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function wrapLines(text, maxWidth) {
+    const words = text.toUpperCase().split(/\s+/).filter(Boolean);
+    const lines = [];
+    let cur = '';
+    for (const word of words) {
+      const test = cur ? `${cur} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && cur) {
+        lines.push(cur); cur = word;
+      } else cur = test;
+    }
+    if (cur) lines.push(cur);
+    return lines;
+  }
+
+  function render() {
+    const [w, h] = RATIOS[$('#aspectRatio').value] || [800, 800];
+    canvas.width = w; canvas.height = h;
+    ctx.clearRect(0, 0, w, h);
+
+    if (uploadedImg) {
+      const scale = Math.max(w / uploadedImg.width, h / uploadedImg.height);
+      const dw = uploadedImg.width * scale, dh = uploadedImg.height * scale;
+      ctx.drawImage(uploadedImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    } else {
+      drawPreset($('#bgPreset').value, w, h);
+    }
+
+    const size = parseInt($('#fontSize').value, 10) || 52;
+    $('#fontSizeVal').textContent = size;
+    ctx.font = `900 ${size}px Impact, "Arial Black", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = Math.max(4, Math.round(size / 8));
+    ctx.lineJoin = 'round';
+
+    const maxW = w * 0.9;
+    const topLines = wrapLines($('#topText').value, maxW);
+    topLines.forEach((line, i) => {
+      const y = size + 20 + i * (size * 1.12);
+      ctx.strokeText(line, w / 2, y);
+      ctx.fillText(line, w / 2, y);
+    });
+
+    const botLines = wrapLines($('#bottomText').value, maxW);
+    botLines.forEach((line, i) => {
+      const y = h - 24 - (botLines.length - 1 - i) * (size * 1.12);
+      ctx.strokeText(line, w / 2, y);
+      ctx.fillText(line, w / 2, y);
+    });
+  }
+
+  $('#imgUpload').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { uploadedImg = img; render(); URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+
+  $('#bgPreset').addEventListener('change', () => { uploadedImg = null; render(); });
+  ['#aspectRatio', '#topText', '#bottomText', '#fontSize'].forEach(s => $(s).addEventListener('input', render));
+
+  $('#downloadBtn').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = `quickutils-meme-${Date.now()}.png`;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+  });
+
+  $('#copyImgBtn').addEventListener('click', () => {
+    canvas.toBlob(async blob => {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        if (typeof QU !== 'undefined') QU.showToast('Meme image copied to clipboard!', 'success');
+      } catch {
+        if (typeof QU !== 'undefined') QU.showToast('Clipboard image copy not supported — use Download PNG.', 'info');
+      }
+    });
+  });
+
+  render();
 })();

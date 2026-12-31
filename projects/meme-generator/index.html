@@ -3,68 +3,112 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Meme Generator | QuickUtils</title>
+    <title>Meme Generator — Zero-Watermark Canvas Studio | QuickUtils</title>
     <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Meme Generator",
-    "url": "https://memes.quickutils.top/",
-    "description": "Create hilarious memes with templates, custom text, and instant download. Zero accounts required.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
+    {"@context":"https://schema.org","@type":"WebApplication","name":"Meme Generator","url":"https://memes.quickutils.top/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Create crisp, zero-watermark memes locally in your browser with custom uploads, built-in templates, aspect ratios, and instant PNG export."}
+    </script>
     <link rel="canonical" href="https://memes.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, meme, generator, code, design, productivity, online tools">
+    <meta name="description" content="Create crisp, zero-watermark memes locally in your browser with built-in templates, custom photo uploads, Impact typography controls, aspect ratios, and instant PNG export.">
     <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Meme Generator | QuickUtils">
-    <meta property="og:description" content="Create hilarious memes with templates, custom text, and instant download. Zero accounts required.">
-    <meta property="og:url" content="https://quickutils.top/meme-generator/">
+    <meta property="og:title" content="Meme Generator — Zero-Watermark Browser Studio | QuickUtils">
+    <meta property="og:description" content="Design memes locally with custom uploads, built-in layouts, typography controls, and watermark-free PNG downloads.">
+    <meta property="og:url" content="https://memes.quickutils.top/">
+    <meta property="og:site_name" content="QuickUtils">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Create hilarious memes with templates, custom text, and instant download. Zero accounts required.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>😂</text></svg>">
+    <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="quickutils-core.css">
     <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#0f0f14">
 </head>
 <body class="grid-bg">
     <nav class="navbar glass-nav"><div class="container nav-inner">
         <a href="https://quickutils.top" class="brand holo-text">😂 Meme Generator</a>
         <div class="nav-links">
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
+            <a href="https://quickutils.top/tools.html">All Tools</a>
+            <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
+            <button id="themeBtn" class="theme-btn" aria-label="Toggle theme">🌙</button>
         </div>
     </div></nav>
+
     <main class="container py-4">
-        <div class="hero-section text-center mb-4"><h1 class="gradient-text">Meme Generator</h1><p class="text-muted">Create memes in seconds</p></div>
-    <div class="d-flex gap-4" style="flex-wrap:wrap;">
-        <div class="glass-card p-4" style="flex:1;min-width:280px;">
-            <h3>Choose Background</h3>
-            <div class="d-flex gap-2 mt-3" style="flex-wrap:wrap;" id="colorPicker"></div>
-            <input type="file" id="bgUpload" accept="image/*" style="display:none;">
-            <button class="btn btn-secondary mt-3 w-100" id="uploadBg">📁 Upload Image</button>
-            <div class="mt-4"><label class="text-muted text-sm">Top Text</label><input type="text" id="topText" class="form-control" placeholder="TOP TEXT"></div>
-            <div class="mt-3"><label class="text-muted text-sm">Bottom Text</label><input type="text" id="bottomText" class="form-control" placeholder="BOTTOM TEXT"></div>
-            <div class="mt-3"><label class="text-muted text-sm">Font Size</label><input type="range" id="fontSize" min="20" max="80" value="40" class="w-100"></div>
-            <button class="btn btn-primary mt-3 w-100" id="downloadMeme">⬇️ Download Meme</button>
+        <div class="hero-section text-center mb-4">
+            <h1 class="gradient-text">Zero-Watermark Meme Studio</h1>
+            <p class="text-muted">Upload any photo or pick a built-in canvas layout, customize Impact typography, and download crisp PNGs locally.</p>
         </div>
-        <div class="glass-card p-4 text-center" style="flex:1;min-width:280px;">
-            <canvas id="memeCanvas" width="600" height="600" style="width:100%;background:#222;border-radius:8px;"></canvas>
+
+        <div class="d-flex gap-4" style="flex-wrap:wrap;">
+            <div class="glass-card p-4" style="flex:1;min-width:280px;">
+                <h2 style="font-size:1.1rem;margin-bottom:1rem;">Controls</h2>
+                <div class="mb-3">
+                    <label for="imgUpload" class="text-muted text-sm">Upload Custom Image</label>
+                    <input type="file" id="imgUpload" accept="image/*" class="form-control">
+                </div>
+                <div class="mb-3">
+                    <label for="bgPreset" class="text-muted text-sm">Or Built-In Canvas Preset</label>
+                    <select id="bgPreset" class="form-control">
+                        <option value="cosmic">🌌 Cosmic Gradient</option>
+                        <option value="split">⚡ Two-Panel Comparison</option>
+                        <option value="classic">🎬 Classic Cinema Dark</option>
+                        <option value="sunset">🔥 Viral Sunset</option>
+                        <option value="terminal">💻 Developer Terminal</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="aspectRatio" class="text-muted text-sm">Aspect Ratio</label>
+                    <select id="aspectRatio" class="form-control">
+                        <option value="1:1">1:1 Square (800×800)</option>
+                        <option value="16:9">16:9 Widescreen (960×540)</option>
+                        <option value="4:5">4:5 Portrait (800×1000)</option>
+                    </select>
+                </div>
+                <div class="mb-3"><label for="topText" class="text-muted text-sm">Top Caption</label><input type="text" id="topText" class="form-control" value="WHEN YOUR CODE COMPILES"></div>
+                <div class="mb-3"><label for="bottomText" class="text-muted text-sm">Bottom Caption</label><input type="text" id="bottomText" class="form-control" value="ON THE VERY FIRST TRY"></div>
+                <div class="mb-3">
+                    <label for="fontSize" class="text-muted text-sm">Font Size (<span id="fontSizeVal">52</span>px)</label>
+                    <input type="range" id="fontSize" min="24" max="96" value="52" style="width:100%;">
+                </div>
+                <div class="d-flex gap-2 mt-3" style="flex-wrap:wrap;">
+                    <button class="btn btn-primary" id="downloadBtn" type="button">⬇️ Download PNG</button>
+                    <button class="btn btn-secondary" id="copyImgBtn" type="button">📋 Copy Image</button>
+                </div>
+            </div>
+
+            <div class="glass-card p-4 text-center" style="flex:1.2;min-width:300px;">
+                <canvas id="memeCanvas" width="800" height="800" style="max-width:100%;height:auto;border-radius:10px;background:#111;"></canvas>
+            </div>
         </div>
-    </div>
+
+        <section class="qu-guide-section glass-card p-4 mt-4" id="quGuideSection" style="line-height:1.75;color:var(--text-secondary,#a0a0b8);">
+            <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">How to Design Crisp, High-Impact Memes Without Watermarks</h2>
+            <p style="margin-bottom:1rem;">Most online meme makers upload your personal photos to remote servers and stamp intrusive watermarks on every export. QuickUtils Meme Studio renders everything locally using the HTML5 Canvas 2D API, giving you instant, crisp PNG downloads with classic outlined Impact-style typography.</p>
+            <ul style="padding-left:1.35rem;margin-bottom:1rem;">
+                <li><strong>Keep Captions Punchy:</strong> Short 4–8 word top and bottom lines stay readable on mobile feeds without covering the subject.</li>
+                <li><strong>Match Platform Aspect Ratios:</strong> Use 1:1 for X/Instagram, 4:5 for vertical feeds, and 16:9 for YouTube thumbnails or Slack/Discord shares.</li>
+                <li><strong>100% Private Local Processing:</strong> Uploaded photos never leave your browser memory.</li>
+            </ul>
+            <details>
+                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Are my uploaded photos stored anywhere?</summary>
+                <p style="margin-top:0.4rem;">No. Images are read locally via <code>FileReader</code> / <code>createObjectURL</code> and rendered purely inside your browser.</p>
+            </details>
+        </section>
     </main>
-    <footer class="footer"><div class="container copyright text-center py-4">© 2026 QuickUtils. All rights reserved.</div></footer>
+
+    <footer class="footer">
+        <div class="container text-center py-4" style="font-size:0.85rem;color:var(--text-muted,#8888a0);">
+            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:0.5rem;">
+                <a href="https://quickutils.top/">QuickUtils Home</a>
+                <a href="https://quickutils.top/about.html">About</a>
+                <a href="https://quickutils.top/contact.html">Contact</a>
+                <a href="https://quickutils.top/privacy.html">Privacy Policy</a>
+                <a href="https://quickutils.top/terms.html">Terms of Use</a>
+            </div>
+            <div>&copy; 2026 QuickUtils. All rights reserved.</div>
+        </div>
+    </footer>
+
     <script src="quickutils-core.js"></script>
     <script src="script.js"></script>
-
 </body>
 </html>
-<!-- redeploy retry -->
