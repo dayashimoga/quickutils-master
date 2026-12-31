@@ -131,4 +131,4 @@ The objective of a routine is to elevate your **baseline**. By integrating physi
 Routines compound. A 1% improvement every single day mathematically results in you being thirty-seven times better by the end of a single calendar year. Start small today. Pick one block. Master it. And then build from there.
 
 ---
-*Looking for tools to boost your productivity blocks? Check out our [Web Setup Tools](/tools/) or completely overhaul your development stack with our curated [Open Source Alternatives](/opensource/).*
+*Looking for tools to boost your productivity blocks? Check out our [Web Setup Tools](/tools.html) or completely overhaul your development stack with our curated [Open Source Alternatives](https://opensource.quickutils.top).*

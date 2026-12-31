@@ -1,5 +1,5 @@
 /* ============================================================
-   app.js — Main application logic for DailyLift
+   app.js — Main application logic for QuickUtils
    ============================================================ */
 
 (function () {
@@ -159,7 +159,7 @@
     page.drawText('500+ Motivational Quotes', {
       x: 50, y: 750, size: 28, font: boldFont, color: rgb(0.3, 0.2, 0.6)
     });
-    page.drawText('Curated by DailyLift', {
+    page.drawText('Curated by QuickUtils', {
       x: 50, y: 710, size: 14, font: font, color: rgb(0.4, 0.4, 0.5)
     });
     page.drawText('quickutils.top', {
@@ -210,7 +210,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'DailyLift-500-Quotes.pdf';
+    a.download = 'QuickUtils-500-Quotes.pdf';
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -276,7 +276,7 @@
 
       initScrollAnimations();
     } catch (e) {
-      grid.innerHTML = '<p style="text-align:center; color: var(--clr-text-muted);">Blog articles coming soon!</p>';
+      // Preserve statically pre-rendered blog cards if blog-index.json is unavailable
     }
   }
 

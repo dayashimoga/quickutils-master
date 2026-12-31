@@ -110,4 +110,4 @@ By intentionally restricting your digital intake, you are performing a radical a
 You are trading the cheap, fleeting dopamine of the digital slot machine for the profound, lasting satisfaction of the analog world. The screen is a terrible master, but a remarkably useful servant. It is time to put it back in its place.
 
 ---
-*Ready to take the next step in optimizing your digital life? Explore our curated directory of strictly functional [Free Tools](/tools/) or completely overhaul your software dependencies with privacy-respecting [Open Source Alternatives](/opensource/).*
+*Ready to take the next step in optimizing your digital life? Explore our curated directory of strictly functional [Free Tools](/tools.html) or completely overhaul your software dependencies with privacy-respecting [Open Source Alternatives](https://opensource.quickutils.top).*

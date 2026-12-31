@@ -3,67 +3,127 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>FIRE Simulator | QuickUtils</title>
+    <title>FIRE Simulator — Financial Independence, Coast-FIRE &amp; SWR Calculator | QuickUtils</title>
     <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "FIRE Simulator",
-    "url": "https://firesimulator.quickutils.top/",
-    "description": "Financial Independence calculator with compound growth projections over 40 years.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "FIRE Simulator",
+        "url": "https://firesimulator.quickutils.top/",
+        "description": "Financial Independence Retire Early (FIRE) calculator with inflation adjustment, Coast-FIRE & Barista-FIRE milestones, Safe Withdrawal Rate, and CSV export.",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "All",
+        "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
     }
-}
-</script>
+    </script>
     <link rel="canonical" href="https://firesimulator.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, fire, simulator, code, design, productivity, online tools">
+    <meta name="keywords" content="FIRE calculator, financial independence simulator, Coast FIRE, Barista FIRE, safe withdrawal rate, 4 percent rule, retirement projection">
     <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="FIRE Simulator | QuickUtils">
-    <meta property="og:description" content="Financial Independence calculator with compound growth projections over 40 years.">
-    <meta property="og:url" content="https://quickutils.top/fire-simulator/">
+    <meta property="og:title" content="FIRE Simulator — Financial Independence &amp; Coast-FIRE Calculator | QuickUtils">
+    <meta property="og:description" content="Model your path to Financial Independence with inflation-adjusted returns, Coast-FIRE & Barista-FIRE targets, CSV export, and shareable URLs.">
+    <meta property="og:url" content="https://firesimulator.quickutils.top/">
+    <meta property="og:site_name" content="QuickUtils">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Financial Independence calculator with compound growth projections over 40 years.">
+    <meta name="description" content="Model your path to Financial Independence (FIRE) with real inflation-adjusted returns, Coast-FIRE & Barista-FIRE milestones, Safe Withdrawal Rate controls, and CSV export.">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+    <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="quickutils-core.css">
     <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#0f0f14">
+    <style>
+      .milestone-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:0.75rem; margin:1rem 0; }
+      .milestone-card { padding:0.85rem; border-radius:10px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); text-align:center; }
+      .milestone-label { font-size:0.78rem; color:var(--text-muted,#8888a0); text-transform:uppercase; letter-spacing:0.5px; }
+      .milestone-val { font-size:1.25rem; font-weight:700; margin-top:0.25rem; color:var(--text,#e8e8ef); }
+      .milestone-sub { font-size:0.78rem; color:#818cf8; margin-top:0.15rem; }
+      .action-row { display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:1rem; }
+    </style>
 </head>
 <body class="grid-bg">
     <nav class="navbar glass-nav"><div class="container nav-inner">
         <a href="https://quickutils.top" class="brand holo-text">📈 FIRE Simulator</a>
         <div class="nav-links">
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
+            <a href="https://quickutils.top/tools.html">All Calculators</a>
+            <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
+            <button id="themeBtn" class="theme-btn" aria-label="Toggle theme">🌙</button>
         </div>
     </div></nav>
+
     <main class="container py-4">
-        <div class="hero-section text-center mb-4"><h1 class="gradient-text">FIRE Simulator</h1><p class="text-muted">Calculate your path to Financial Independence</p></div>
-    <div class="d-flex gap-4" style="flex-wrap:wrap;">
-        <div class="glass-card p-4" style="flex:1;min-width:280px;">
-            <h3>Your Numbers</h3>
-            <div class="mb-3"><label class="text-muted text-sm">Current Savings ($)</label><input type="number" id="savings" class="form-control" value="50000"></div>
-            <div class="mb-3"><label class="text-muted text-sm">Annual Income ($)</label><input type="number" id="income" class="form-control" value="80000"></div>
-            <div class="mb-3"><label class="text-muted text-sm">Annual Expenses ($)</label><input type="number" id="expenses" class="form-control" value="40000"></div>
-            <div class="mb-3"><label class="text-muted text-sm">Expected ROI (%)</label><input type="number" id="roi" class="form-control" value="7" step="0.5"></div>
-            <div class="mb-3"><label class="text-muted text-sm">Withdrawal Rate (%)</label><input type="number" id="withdraw" class="form-control" value="4" step="0.5"></div>
-            <button class="btn btn-primary w-100" id="calcBtn">Calculate FIRE Number</button>
+        <div class="hero-section text-center mb-4">
+            <h1 class="gradient-text">FIRE Simulator</h1>
+            <p class="text-muted">Model Lean-FIRE, Full FIRE, Coast-FIRE, and inflation-adjusted compounding — 100% locally in your browser.</p>
         </div>
-        <div class="glass-card p-4" style="flex:1;min-width:280px;">
-            <div id="fireResult" class="text-center mb-3"></div>
-            <canvas id="fireChart" height="300" style="width:100%;"></canvas>
+
+        <div class="d-flex gap-4" style="flex-wrap:wrap;">
+            <div class="glass-card p-4" style="flex:1;min-width:290px;">
+                <h2 style="font-size:1.15rem;margin-bottom:1rem;">Your Financial Profile</h2>
+                <div class="mb-3"><label for="currentAge" class="text-muted text-sm">Current Age</label><input type="number" id="currentAge" class="form-control" value="30" min="18" max="80"></div>
+                <div class="mb-3"><label for="savings" class="text-muted text-sm">Current Invested Portfolio ($)</label><input type="number" id="savings" class="form-control" value="50000" min="0" step="1000"></div>
+                <div class="mb-3"><label for="income" class="text-muted text-sm">Annual After-Tax Income ($)</label><input type="number" id="income" class="form-control" value="85000" min="0" step="1000"></div>
+                <div class="mb-3"><label for="expenses" class="text-muted text-sm">Annual Living Expenses ($)</label><input type="number" id="expenses" class="form-control" value="42000" min="1000" step="1000"></div>
+                <div class="mb-3"><label for="roi" class="text-muted text-sm">Expected Annual Return (%)</label><input type="number" id="roi" class="form-control" value="7.5" step="0.5" min="1" max="20"></div>
+                <div class="mb-3"><label for="inflation" class="text-muted text-sm">Expected Inflation (%)</label><input type="number" id="inflation" class="form-control" value="2.5" step="0.5" min="0" max="12"></div>
+                <div class="mb-3"><label for="withdraw" class="text-muted text-sm">Safe Withdrawal Rate — SWR (%)</label><input type="number" id="withdraw" class="form-control" value="4" step="0.25" min="2" max="8"></div>
+                <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.88rem;margin-bottom:1rem;cursor:pointer;">
+                    <input type="checkbox" id="useRealReturn" checked> Use inflation-adjusted (real) returns
+                </label>
+                <button class="btn btn-primary w-100" id="calcBtn" type="button">Recalculate Projection</button>
+                <div class="action-row">
+                    <button class="btn btn-secondary" id="exportCsvBtn" type="button">⬇️ Export CSV</button>
+                    <button class="btn btn-secondary" id="shareBtn" type="button">🔗 Share Scenario</button>
+                </div>
+            </div>
+
+            <div class="glass-card p-4" style="flex:1.4;min-width:300px;">
+                <div id="fireResult" class="text-center mb-3"></div>
+                <div class="milestone-grid" id="milestoneGrid"></div>
+                <canvas id="fireChart" height="300" style="width:100%;"></canvas>
+            </div>
         </div>
-    </div>
+
+        <section class="glass-card p-4 mt-4" style="line-height:1.75;color:var(--text-secondary,#a0a0b8);">
+            <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">Understanding FIRE Math: The 4% Rule, Coast-FIRE &amp; Savings Rate</h2>
+            <p style="margin-bottom:1rem;">
+                <strong>FIRE (Financial Independence, Retire Early)</strong> is reached when your invested net worth can sustainably fund your annual living expenses without active employment.
+                Using the classic Trinity Study <strong>Safe Withdrawal Rate (SWR)</strong> formula, your target FIRE number equals <code>Annual Expenses ÷ SWR</code> (25× annual expenses at a 4% withdrawal rate, or 28.6× at a more conservative 3.5% rate).
+            </p>
+            <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
+                <li><strong>Savings Rate Drives Speed:</strong> Increasing your savings rate has a dual impact — it raises annual investments while simultaneously shrinking the target portfolio required to sustain your lifestyle.</li>
+                <li><strong>Coast-FIRE Milestone:</strong> The amount you need invested today so compound growth alone reaches your full FIRE number by traditional retirement age (65), even if you never contribute another dollar.</li>
+                <li><strong>Barista-FIRE Milestone:</strong> Typically 50% of your full FIRE target, where part-time or lower-stress work covers half your living costs while your portfolio continues compounding.</li>
+                <li><strong>Real vs. Nominal Returns:</strong> Adjusting expected return for inflation (Real Return ≈ <code>(1 + r) / (1 + i) - 1</code>) keeps all projected numbers expressed in today's purchasing power.</li>
+            </ul>
+            <details style="margin-bottom:0.65rem;">
+                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Why does inflation adjustment matter over 20–40 years?</summary>
+                <p style="margin-top:0.4rem;">At 2.5% annual inflation, $1,000,000 in 30 years has roughly the same purchasing power as $476,000 today. Modeling with real returns prevents underestimating future living expenses.</p>
+            </details>
+            <details style="margin-bottom:0.65rem;">
+                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Is my financial information sent to a server?</summary>
+                <p style="margin-top:0.4rem;">No. All compound-growth calculations and CSV exports execute strictly inside your browser.</p>
+            </details>
+            <details>
+                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Disclaimer</summary>
+                <p style="margin-top:0.4rem;">This simulator assumes constant annualized returns for educational planning and does not model sequence-of-returns risk or personal tax liability. Consult a fiduciary financial planner before making major retirement decisions.</p>
+            </details>
+        </section>
     </main>
-    <footer class="footer"><div class="container copyright text-center py-4">© 2026 QuickUtils. All rights reserved.</div></footer>
+
+    <footer class="footer">
+        <div class="container text-center py-4" style="font-size:0.85rem;color:var(--text-muted,#8888a0);">
+            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:0.5rem;">
+                <a href="https://quickutils.top/">QuickUtils Home</a>
+                <a href="https://quickutils.top/about.html">About</a>
+                <a href="https://quickutils.top/contact.html">Contact</a>
+                <a href="https://quickutils.top/privacy.html">Privacy Policy</a>
+                <a href="https://quickutils.top/terms.html">Terms of Use</a>
+            </div>
+            <div>&copy; 2026 QuickUtils. All rights reserved.</div>
+        </div>
+    </footer>
+
     <script src="quickutils-core.js"></script>
     <script src="script.js"></script>
-
 </body>
 </html>

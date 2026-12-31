@@ -1,7 +1,7 @@
 ---
 title: "Why Your Insurance Premium Keeps Rising: Factors You Can Control"
 date: 2026-03-01
-author: DailyLift
+author: QuickUtils
 description: "Understand the key factors that determine insurance premiums and discover actionable ways to reduce your health, auto, and life insurance costs."
 tags: [insurance, finance, health, money-saving]
 ---

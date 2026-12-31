@@ -210,5 +210,42 @@ hello@world.co.uk</textarea>
     <script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
     <script>kofiWidgetOverlay.draw('dayatin',{'type':'floating-chat','floating-chat.donateButton.text':'Support Us','floating-chat.donateButton.background-color':'#ff5e5b','floating-chat.donateButton.text-color':'#fff'});</script>
 
+
+  <!-- Substantive Educational Guide & FAQ (QuickUtils Quality Standard) -->
+  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.75));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
+    <h2 style="font-size:1.45rem;margin-bottom:0.85rem;color:var(--text,#e8e8ef);">Regular Expressions Reference, Flags & Debugging Tips</h2>
+    <p style="margin-bottom:1.25rem;">Regular expressions (regex) provide a concise pattern-matching language used across JavaScript, Python, Go, SQL, and shell tooling for validation, log parsing, and text extraction. Testing expressions interactively with live match highlighting eliminates guesswork and prevents subtle edge-case bugs.</p>
+    <h3 style="font-size:1.1rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">How to Get the Best Results</h3>
+    <ul style="padding-left:1.35rem;margin-bottom:1.5rem;">
+          <li style="margin-bottom:0.5rem;">Enter your pattern without surrounding slashes and select flags such as g (global), i (case-insensitive), or m (multiline).</li>
+          <li style="margin-bottom:0.5rem;">Paste realistic test strings — including both valid matches and tricky edge cases that should NOT match.</li>
+          <li style="margin-bottom:0.5rem;">Inspect highlighted capture groups to verify that parentheses extract the exact substrings your code expects.</li>
+          <li style="margin-bottom:0.5rem;">Prefer specific character classes (like [^"]+ instead of .*) to avoid catastrophic backtracking on long inputs.</li>
+    </ul>
+    <h3 style="font-size:1.1rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
+
+        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
+          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">What is the difference between greedy (*) and lazy (*?) quantifiers?</summary>
+          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Greedy quantifiers match as many characters as possible, while lazy quantifiers (*?, +?) stop at the earliest valid match.</p>
+        </details>
+
+        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
+          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">What is catastrophic backtracking (ReDoS)?</summary>
+          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Nested quantifiers like (a+)+ can cause exponential runtime on non-matching strings. Keep patterns linear and unambiguous.</p>
+        </details>
+
+        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
+          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Which regex flavor does this playground use?</summary>
+          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Patterns execute directly in your browser using the standard ECMAScript (JavaScript) RegExp engine.</p>
+        </details>
+    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border,rgba(255,255,255,0.1));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
+      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
+      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
+      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
+      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
+      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+    </div>
+  </section>
+
 </body>
 </html>

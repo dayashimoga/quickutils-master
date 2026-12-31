@@ -1,5 +1,6 @@
 /**
- * generate-sitemap.js — Generates sitemap.xml from all HTML files in dist/
+ * generate-sitemap.js — Generates sitemap.xml from all indexable HTML files in dist/
+ * Excludes raw template directories and 404 error pages.
  * Run via: node scripts/generate-sitemap.js
  */
 
@@ -8,16 +9,21 @@ const path = require('path');
 
 const DIST_DIR = path.join(__dirname, '..', 'dist');
 const SITE_URL = process.env.SITE_URL || 'https://quickutils.top';
+const EXCLUDED_DIRS = new Set(['templates']);
+const EXCLUDED_FILES = new Set(['404.html']);
 
 function findHtmlFiles(dir, base = '') {
     const files = [];
     if (!fs.existsSync(dir)) return files;
 
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        const rel = path.join(base, entry.name);
         if (entry.isDirectory()) {
+            if (EXCLUDED_DIRS.has(entry.name)) continue;
+            const rel = path.join(base, entry.name);
             files.push(...findHtmlFiles(path.join(dir, entry.name), rel));
         } else if (entry.name.endsWith('.html')) {
+            if (EXCLUDED_FILES.has(entry.name)) continue;
+            const rel = path.join(base, entry.name);
             files.push(rel.replace(/\\/g, '/'));
         }
     }
@@ -36,7 +42,8 @@ function main() {
             : file === 'tools.html' ? '0.9'
                 : file === 'blog.html' ? '0.8'
                     : file.startsWith('blog/') ? '0.6'
-                        : '0.5';
+                        : file === 'contact.html' ? '0.6'
+                            : '0.5';
         const changefreq = file === 'index.html' ? 'daily'
             : file.startsWith('blog/') ? 'monthly'
                 : 'weekly';

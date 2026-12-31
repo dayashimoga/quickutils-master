@@ -36,6 +36,7 @@
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 
   <!-- Styles -->
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="css/style.css">
 
   <!-- JSON-LD Structured Data -->
@@ -84,6 +85,7 @@
         <a href="tools.html">Tools</a>
         <a href="blog.html">Blog</a>
         <a href="about.html">About</a>
+        <a href="contact.html">Contact</a>
       </div>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
         <span></span><span></span><span></span>
@@ -98,8 +100,8 @@
         <span class="hero-tagline">✨ Updated Daily — 100% Free</span>
         <h1>Your Daily Dose of <span class="gradient-text">Motivation</span> & Free Tools</h1>
         <p class="hero-description">
-          Start every morning with a powerful quote, use our free calculators,
-          and explore expert articles — all automated, all free, forever.
+          Free, privacy-first financial &amp; everyday calculators, in-depth guides, and curated developer directories —
+          all running locally in your browser with zero sign-up required.
         </p>
         <div class="hero-buttons">
           <a href="#quote-section" class="btn btn-primary">Today's Quote ↓</a>
@@ -109,8 +111,8 @@
       <div class="hero-quote">
         <div class="glass-card quote-card" id="heroQuoteCard">
           <span class="quote-icon">❝</span>
-          <p class="quote-text" id="heroQuoteText">Loading today's inspiration...</p>
-          <p class="quote-author" id="heroQuoteAuthor">—</p>
+          <p class="quote-text" id="heroQuoteText">"The secret of getting ahead is getting started."</p>
+          <p class="quote-author" id="heroQuoteAuthor">— Mark Twain</p>
           <p class="quote-date" id="heroQuoteDate"></p>
         </div>
       </div>
@@ -127,8 +129,8 @@
       </div>
       <div class="glass-card quote-card animate-on-scroll" style="max-width: 700px; margin: 0 auto;">
         <span class="quote-icon">❝</span>
-        <p class="quote-text" id="dailyQuoteText">Loading today's quote...</p>
-        <p class="quote-author" id="dailyQuoteAuthor">—</p>
+        <p class="quote-text" id="dailyQuoteText">"The secret of getting ahead is getting started."</p>
+        <p class="quote-author" id="dailyQuoteAuthor">— Mark Twain</p>
         <p class="quote-date" id="dailyQuoteDate"></p>
       </div>
       <div style="text-align:center; margin-top: var(--space-xl);">
@@ -186,7 +188,7 @@
           <p>Concise, printable reference guides for programming languages, frameworks, and shortcuts.</p>
           <span class="btn btn-ghost">Visit Site →</span>
         </a>
-        <a href="https://facts.quickutils.top" class="glass-card tool-card animate-on-scroll" target="_blank">
+        <a href="https://dailyfacts.quickutils.top" class="glass-card tool-card animate-on-scroll" target="_blank">
           <div class="tool-icon">💡</div>
           <h3>Daily Facts</h3>
           <p>Learn something new every day with our curated stream of interesting facts and trivia.</p>
@@ -269,41 +271,44 @@
         <p>Actionable articles on productivity, health, finance, and personal growth.</p>
       </div>
       <div class="blog-grid" id="blogGrid">
-        <!-- Static fallback for SEO and AdSense -->
+        <!-- Static fallback for SEO and AdSense (replaced with live top 3 at build time) -->
         <div class="glass-card blog-card">
           <div class="blog-image" style="background: url('images/pinterest-cover.png') center/cover; height: 150px; border-radius: 8px; margin-bottom: 1rem;"></div>
-          <h3><a href="blog.html">10 Essential Tools Every Developer Needs in 2026</a></h3>
-          <p style="color: var(--clr-text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Discover the most powerful free utilities that can 10x your productivity, from advanced regex testers to automated workflow planners.</p>
+          <h3><a href="blog/loan-emi-calculator-guide.html">How to Calculate Your Loan EMI: The Complete Mathematical Guide</a></h3>
+          <p style="color: var(--clr-text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Derive the amortization formula from first principles and compare mortgage structures across the US, UK, EU, and India.</p>
         </div>
         <div class="glass-card blog-card">
           <div class="blog-image" style="background: url('images/pinterest-cover.png') center/cover; height: 150px; border-radius: 8px; margin-bottom: 1rem;"></div>
-          <h3><a href="blog.html">Why We Built QuickUtils Entirely Free</a></h3>
-          <p style="color: var(--clr-text-muted); font-size: 0.9rem; margin-top: 0.5rem;">The story behind our decision to open-source our entire network of 90+ applications and commit to keeping them free forever without paywalls.</p>
+          <h3><a href="blog/understanding-bmi-health.html">Understanding BMI &amp; Health Metrics: A Complete Evidence-Based Guide</a></h3>
+          <p style="color: var(--clr-text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Learn how Body Mass Index is calculated, where it works well, its limitations, and how to pair it with other health indicators.</p>
         </div>
         <div class="glass-card blog-card">
           <div class="blog-image" style="background: url('images/pinterest-cover.png') center/cover; height: 150px; border-radius: 8px; margin-bottom: 1rem;"></div>
-          <h3><a href="blog.html">Mastering Your Workflow with the Pomodoro Technique</a></h3>
-          <p style="color: var(--clr-text-muted); font-size: 0.9rem; margin-top: 0.5rem;">A deep dive into time management strategies and how combining our Focus Timer with Ambient Sounds can help you achieve deep work.</p>
+          <h3><a href="blog/tax-calculator-guide.html">Income Tax Brackets Explained: Progressive Taxation &amp; Effective Rates</a></h3>
+          <p style="color: var(--clr-text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Understand marginal vs. effective tax rates with step-by-step examples across major tax systems.</p>
         </div>
-      </div>
+      </div> <!-- /blogGrid -->
       <div style="text-align: center; margin-top: var(--space-xl);">
         <a href="blog.html" class="btn btn-secondary">View All Articles →</a>
       </div>
     </div>
   </section>
 
-  <!-- Newsletter Signup -->
+  <!-- Quick-Launch Interactive Calculators CTA -->
   <section class="section cta-section">
     <div class="container">
       <div class="cta-content animate-on-scroll">
-        <span class="badge">Stay Updated</span>
-        <h2>Get <span class="gradient-text">Weekly Inspiration</span></h2>
-        <p>Join our community — get the best quotes, new tools, and curated resources delivered to your inbox every week.</p>
-        <div style="display: flex; gap: var(--space-sm); justify-content: center; flex-wrap: wrap; margin-top: var(--space-lg); max-width: 500px; margin-left: auto; margin-right: auto;">
-          <input type="email" placeholder="your@email.com" style="flex: 1; min-width: 200px; padding: 0.75rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-surface); color: var(--text-primary); font-size: 1rem;" id="newsletterEmail">
-          <button class="btn btn-primary" onclick="alert('Newsletter coming soon! Follow us on Pinterest for updates.');" id="newsletterBtn">Subscribe →</button>
+        <span class="badge">Instant Browser Utilities</span>
+        <h2>Jump Straight Into Our <span class="gradient-text">Free Calculators</span></h2>
+        <p>Run financial, health, and unit calculations privately in your browser — no account, no downloads, and instant results.</p>
+        <div style="display: flex; gap: var(--space-sm); justify-content: center; flex-wrap: wrap; margin-top: var(--space-lg);">
+          <a href="tools.html#loan-emi" class="btn btn-primary">💳 Loan EMI Calculator</a>
+          <a href="tools.html#tax-calculator" class="btn btn-secondary">🧮 Income Tax Calculator</a>
+          <a href="tools.html#bmi-calculator" class="btn btn-secondary">⚖️ BMI Calculator</a>
+          <a href="tools.html#currency-converter" class="btn btn-secondary">💱 Currency Converter</a>
+          <a href="tools.html#bill-splitter" class="btn btn-ghost">💰 Bill Splitter</a>
+          <a href="tools.html#unit-converter" class="btn btn-ghost">🔄 Unit Converter</a>
         </div>
-        <p style="font-size: 0.8rem; color: var(--clr-text-muted); margin-top: var(--space-sm);">No spam, ever. Unsubscribe anytime.</p>
       </div>
     </div>
   </section>
@@ -428,6 +433,7 @@
           <a href="tools.html">Tools</a>
           <a href="blog.html">Blog</a>
           <a href="about.html">About</a>
+          <a href="contact.html">Contact</a>
         </div>
         <div class="footer-col">
           <h4>Network</h4>
@@ -435,7 +441,7 @@
           <a href="https://tools.quickutils.top">Tools</a>
           <a href="https://boilerplates.quickutils.top">Boilerplates</a>
           <a href="https://cheatsheets.quickutils.top">Cheatsheets</a>
-          <a href="https://facts.quickutils.top">Facts</a>
+          <a href="https://dailyfacts.quickutils.top">Daily Facts</a>
           <a href="https://prompts.quickutils.top">Prompts</a>
           <a href="https://prices.quickutils.top">Price Compare</a>
           <a href="https://market.quickutils.top">Market Digest</a>
@@ -456,6 +462,7 @@
           <a href="privacy.html">Privacy Policy</a>
           <a href="terms.html">Terms of Use</a>
           <a href="affiliate-disclosure.html">Affiliate Disclosure</a>
+          <a href="contact.html">Contact Us</a>
           <a href="https://pinterest.com/quickutils" target="_blank" rel="noopener">Pinterest</a>
           <a href="https://github.com/dayashimoga" target="_blank" rel="noopener">GitHub</a>
         </div>

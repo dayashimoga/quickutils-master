@@ -1,7 +1,7 @@
 ---
 title: "Smart Currency Exchange Tips for International Travelers"
 date: 2026-02-28
-author: DailyLift
+author: QuickUtils
 description: "Save money on currency exchange when traveling abroad — practical tips on where to exchange, when to convert, and how to avoid hidden fees."
 tags: [currency, travel, finance, money-saving]
 ---

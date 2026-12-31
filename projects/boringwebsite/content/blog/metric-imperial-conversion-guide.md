@@ -130,4 +130,4 @@ A single misplaced decimal in an engineering conversion caused the $125 million 
 To prevent catastrophic errors in your own workflows—whether baking or building—externalize the cognitive load. Bookmark our rapid [Algorithmic Unit Converter](/tools.html#unit-converter). It handles instantaneous, multi-variable translations for distance, thermodynamics, volume, and velocity without requiring you to remember if you multiply by `1.609` or `0.621`. Let the software do the math.
 
 ---
-*Optimizing your workflow doesn't stop at calculations. Explore our directory of [Free Development Tools](/tools/) or navigate our library of [Open Source Alternatives](/opensource/) to permanently replace your expensive software subscriptions.*
+*Optimizing your workflow doesn't stop at calculations. Explore our directory of [Free Development Tools](/tools.html) or navigate our library of [Open Source Alternatives](https://opensource.quickutils.top) to permanently replace your expensive software subscriptions.*

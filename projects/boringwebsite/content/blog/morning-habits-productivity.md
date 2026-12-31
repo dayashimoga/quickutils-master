@@ -92,4 +92,4 @@ Do not attempt to implement all seven tomorrow. The prefrontal cortex cannot han
 Over the course of six months, you will have constructed an impenetrable, chronobiologically optimized routine that practically guarantees high-velocity output.
 
 ---
-*Is your tech stack slowing down your perfectly optimized brain? Clean out your digital environment. Explore our curated library of [Open Source Alternatives](/opensource/) or instantly deploy the absolute best [Free Developer Tools](/tools/).*
+*Is your tech stack slowing down your perfectly optimized brain? Clean out your digital environment. Explore our curated library of [Open Source Alternatives](https://opensource.quickutils.top) or instantly deploy the absolute best [Free Developer Tools](/tools.html).*

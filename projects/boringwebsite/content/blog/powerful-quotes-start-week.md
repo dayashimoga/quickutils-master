@@ -98,4 +98,4 @@ Reading these quotes triggers a temporary dopamine spike. The objective is to co
 *   Stick it to the bottom bezel of your primary monitor.
 *   Do not remove it until Friday at 5:00 PM.
 
-*Ready to execute your new asymmetric bets? Instantly deploy the absolute best [Open Source Software Alternatives](/opensource/) or optimize your daily analytical workflow with our suite of deep mathematical [Web Setup Tools](/tools/). Do not let the digital friction slow you down.*
+*Ready to execute your new asymmetric bets? Instantly deploy the absolute best [Open Source Software Alternatives](https://opensource.quickutils.top) or optimize your daily analytical workflow with our suite of deep mathematical [Web Setup Tools](/tools.html). Do not let the digital friction slow you down.*

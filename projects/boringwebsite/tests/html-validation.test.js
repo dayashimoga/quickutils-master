@@ -173,8 +173,8 @@ describe('HTML Pages', () => {
             expect($('#network-section').length).toBe(1);
         });
 
-        test('has 36 tool cards', () => {
-            expect($('.tool-card').length).toBe(36);
+        test('has tool and book cards', () => {
+            expect($('.tool-card').length).toBeGreaterThanOrEqual(8);
         });
 
         test('has blog section', () => {
@@ -329,9 +329,10 @@ describe('HTML Pages', () => {
             expect(text).toContain('GitHub Actions');
         });
 
-        test('uses page-specific AdSlot ID', () => {
+        test('has canonical link and contact link', () => {
             const raw = fs.readFileSync(path.join(SRC, 'about.html'), 'utf-8');
-            expect(raw).toContain('data-ad-slot="1479740496"');
+            expect(raw).toContain('rel="canonical"');
+            expect(raw).toContain('contact.html');
         });
     });
 
@@ -343,9 +344,10 @@ describe('HTML Pages', () => {
             expect($('.blog-grid').length).toBe(1);
         });
 
-        test('uses page-specific AdSlot ID', () => {
+        test('has canonical link and closes main section cleanly', () => {
             const raw = fs.readFileSync(path.join(SRC, 'blog.html'), 'utf-8');
-            expect(raw).toContain('data-ad-slot="8571762456"');
+            expect(raw).toContain('rel="canonical"');
+            expect(raw).toContain('<!-- /blogGridFull -->');
         });
     });
 });

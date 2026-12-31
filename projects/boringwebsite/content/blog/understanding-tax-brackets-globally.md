@@ -1,7 +1,7 @@
 ---
 title: "Complete Guide to Understanding Income Tax Brackets in India, US, UK, and Canada"
 date: 2026-03-02
-author: DailyLift
+author: QuickUtils
 description: "A clear comparison of progressive income tax systems across four major countries — understand how tax brackets work and how to calculate your effective tax rate."
 tags: [tax, finance, income-tax, international]
 ---

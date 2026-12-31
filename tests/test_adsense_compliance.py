@@ -16,6 +16,7 @@ HTML_PAGES = [
     "index.html",
     "about.html",
     "blog.html",
+    "contact.html",
     "privacy.html",
     "terms.html",
     "affiliate-disclosure.html",
@@ -61,6 +62,23 @@ class TestContentCompliance:
             pytest.skip("robots.txt not found")
         content = robots_file.read_text(encoding="utf-8").lower()
         assert "sitemap: https://" in content, "Sitemap URL missing from robots.txt"
+
+    def test_contact_page_exists(self):
+        """contact.html exists with a real contact email."""
+        content = _read_page("contact.html").lower()
+        assert "contact@quickutils.top" in content, "Missing contact email in contact.html"
+
+    def test_404_page_exists_without_ads(self):
+        """404.html exists with noindex and no AdSense script."""
+        content = _read_page("404.html").lower()
+        assert "noindex" in content, "404.html should be noindex"
+        assert "adsbygoogle" not in content, "404.html must not load AdSense"
+
+    @pytest.mark.parametrize("page", HTML_PAGES)
+    def test_canonical_tag_present(self, page):
+        """Every indexable page must include a canonical link."""
+        content = _read_page(page).lower()
+        assert 'rel="canonical"' in content, f"{page} missing canonical link"
 
 
 # ── Cookie Consent ────────────────────────────────────────────────

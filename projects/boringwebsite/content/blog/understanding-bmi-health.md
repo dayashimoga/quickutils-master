@@ -117,4 +117,4 @@ However, BMI is the **start** of the conversation, not the conclusion. It is a m
 Run your metrics through our free, client-side [BMI Calculator](/tools.html#bmi-calculator) to establish your statistical baseline, but then immediately advance to measuring your Waist-to-Height Ratio, optimizing your Resistance Training protocols, and assessing your actual blood biometrics. In 2026, absolute health requires absolute, multi-variate data.
 
 ---
-*Take unparalleled control of your digital and physical baselines. Explore our completely free [Web Setup Tools](/tools/) to handle complex algorithms, or fundamentally upgrade your workflow securely with our curated [Open Source Alternatives](/opensource/).*
+*Take unparalleled control of your digital and physical baselines. Explore our completely free [Web Setup Tools](/tools.html) to handle complex algorithms, or fundamentally upgrade your workflow securely with our curated [Open Source Alternatives](https://opensource.quickutils.top).*

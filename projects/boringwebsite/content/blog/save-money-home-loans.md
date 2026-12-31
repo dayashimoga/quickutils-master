@@ -1,7 +1,7 @@
 ---
 title: "How to Save Money on Home Loans: 7 Strategies That Actually Work"
 date: 2026-03-03
-author: DailyLift
+author: QuickUtils
 description: "Learn proven strategies to reduce your home loan EMI, save on interest, and pay off your mortgage faster — with practical examples and calculations."
 tags: [finance, home-loan, EMI, money-saving]
 ---
