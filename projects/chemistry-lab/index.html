@@ -1,251 +1,168 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Virtual Chemistry Lab — Mix Elements & Watch Reactions | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Virtual Chemistry Lab — Beaker, 3D Molecules &amp; Periodic Table | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Virtual Chemistry Lab \u2014 Mix Elements & Watch Reactions",
+    "name": "Virtual Chemistry Lab",
     "url": "https://chemistry.quickutils.top/",
-    "description": "Interactive chemistry lab: drag elements, create reactions, balance equations, and explore pH scales. Free educational tool for students.",
+    "description": "Interactive virtual chemistry lab with animated reaction beaker, 32+ real reactions, Three.js 3D molecule viewer, valence-aware compound builder, and 118-element periodic table.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://chemistry.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, chemistry, lab, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    <meta property="og:url" content="https://quickutils.top/chemistry-lab/">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Interactive chemistry lab: drag elements, create reactions, balance equations, and explore pH scales. Free educational tool for students.">
-    
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
-    <meta property="og:title" content="Virtual Chemistry Lab — Interactive Reactions">
-    <meta property="og:description" content="Mix elements, watch reactions, and learn chemistry interactively.">
-    <meta property="og:type" content="website">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5193703345853377" crossorigin="anonymous"></script>
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://chemistry.quickutils.top/">
+  <meta name="description" content="Explore 32+ chemical reactions in an animated beaker, inspect 20+ 3D molecules, build compounds with valence checks, and browse all 118 elements with Bohr diagrams.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Virtual Chemistry Lab | QuickUtils">
+  <meta property="og:url" content="https://chemistry.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="/" class="brand">🧪 <span>ChemLab</span></a>
-        <div class="nav-links">
-            <a href="#lab" class="active">Lab</a>
-            <a href="#equations">Equations</a>
-            <a href="#learn">Learn</a>
-            <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-            <a href="https://quickutils.top" target="_blank" rel="noopener">QuickUtils</a>
-        </div>
-        <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">🌙</button>
-    </div></nav>
-
-    <main class="container">
-        <section class="hero" id="lab">
-            <h1>Virtual <span class="gradient-text">Chemistry Lab</span></h1>
-            <p class="hero-sub">Drag elements into the beaker, adjust temperature, and watch real chemical reactions unfold.</p>
-        </section>
-
-        <div class="lab-layout">
-            <!-- Element Shelf -->
-            <aside class="element-shelf glass-card">
-                <h3>⚗️ Elements</h3>
-                <div class="element-grid" id="elementGrid"></div>
-                <h3 class="mt-3">🧂 Compounds</h3>
-                <div class="compound-grid" id="compoundGrid"></div>
-            </aside>
-
-            <!-- Beaker Area -->
-            <section class="beaker-area">
-                <div class="beaker-container glass-card">
-                    <div class="beaker" id="beaker">
-                        <div class="beaker-liquid" id="beakerLiquid"></div>
-                        <div class="beaker-label" id="beakerLabel">Drop elements here</div>
-                        <div class="bubbles" id="bubbles"></div>
-                    </div>
-                    <div class="beaker-info">
-                        <div class="info-row"><span>Temperature</span><span id="tempDisplay">25°C</span></div>
-                        <input type="range" id="tempSlider" min="0" max="1000" value="25" class="temp-slider">
-                        <div class="info-row"><span>pH Level</span><span id="phDisplay">7.0</span></div>
-                        <div class="ph-bar"><div class="ph-indicator" id="phIndicator" style="left:50%"></div></div>
-                        <div class="info-row"><span>Contents</span></div>
-                        <div id="beakerContents" class="beaker-contents-list"></div>
-                    </div>
-                    <div class="beaker-actions">
-                        <button class="btn btn-primary" id="reactBtn">⚡ React</button>
-                        <button class="btn btn-secondary" id="clearBeakerBtn">🗑️ Clear</button>
-                        <button class="btn btn-secondary" id="heatBtn">🔥 Heat</button>
-                    </div>
-                </div>
-
-                <!-- Reaction Result -->
-                <div class="reaction-result glass-card" id="reactionResult" style="display:none">
-                    <h3>⚗️ Reaction Result</h3>
-                    <div id="reactionEquation" class="reaction-equation"></div>
-                    <div id="reactionDescription" class="reaction-desc"></div>
-                    <div id="reactionType" class="reaction-type-badge"></div>
-                    <div id="reactionAnimation" class="reaction-anim"></div>
-                    <div style="margin-top: 2rem; width: 100%; height: 250px;">
-                        <canvas id="reactionChart"></canvas>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <!-- Equation Balancer -->
-        <section class="glass-card mt-4" id="equations">
-            <h2>⚖️ Equation Balancer</h2>
-            <p class="text-muted" style="font-size:0.85rem;margin-bottom:1rem">Enter an unbalanced equation and get the balanced version instantly.</p>
-            <div class="eq-input-row">
-                <input type="text" id="eqInput" placeholder="e.g. H2 + O2 → H2O" autocomplete="off">
-                <button class="btn btn-primary" id="balanceBtn">Balance</button>
-            </div>
-            <div id="balancedResult" class="balanced-result mt-3"></div>
-        </section>
-
-        <!-- pH Explorer -->
-        <section class="glass-card mt-4">
-            <h2>🌡️ pH Scale Explorer</h2>
-            <div class="ph-explorer">
-                <div class="ph-scale" id="phScale"></div>
-                <div id="phInfo" class="ph-info mt-2"></div>
-            </div>
-        </section>
-
-        <!-- 3D Molecule Viewer -->
-        <section class="glass-card mt-4" id="molecules">
-            <h2>🔬 3D Molecule Viewer</h2>
-            <p class="text-muted" style="font-size:0.85rem;margin-bottom:1rem">Explore molecular structures in interactive 3D. Rotate, zoom, and inspect bonds.</p>
-            <div class="molecule-controls">
-                <select id="moleculeSelect" class="form-select">
-                    <option value="H2O">Water (H₂O)</option>
-                    <option value="CH4">Methane (CH₄)</option>
-                    <option value="CO2">Carbon Dioxide (CO₂)</option>
-                    <option value="NH3">Ammonia (NH₃)</option>
-                    <option value="C2H5OH">Ethanol (C₂H₅OH)</option>
-                    <option value="C6H6">Benzene (C₆H₆)</option>
-                    <option value="NaCl">Sodium Chloride (NaCl)</option>
-                    <option value="O2">Oxygen (O₂)</option>
-                </select>
-                <label class="toggle-label"><input type="checkbox" id="showLabels" checked> Labels</label>
-                <label class="toggle-label"><input type="checkbox" id="showBonds" checked> Bonds</label>
-                <label class="toggle-label"><input type="checkbox" id="autoRotate"> Auto-Rotate</label>
-            </div>
-            <div id="moleculeViewer3D" style="width:100%;height:400px;background:rgba(0,0,0,0.3);border-radius:12px;margin-top:1rem;position:relative;cursor:grab;overflow:hidden;"></div>
-            <div id="moleculeInfo" class="molecule-info mt-2"></div>
-        </section>
-
-        <!-- Compound Builder -->
-        <section class="glass-card mt-4" id="builder">
-            <h2>🧬 Compound Builder</h2>
-            <p class="text-muted" style="font-size:0.85rem;margin-bottom:1rem">Drag atoms onto the workspace, connect them with bonds, and validate your compound.</p>
-            <div class="builder-layout">
-                <div class="atom-palette" id="atomPalette">
-                    <h4>Atoms</h4>
-                    <div class="atom-chips" id="atomChips"></div>
-                    <h4 class="mt-2">Bond Type</h4>
-                    <div class="bond-selector">
-                        <button class="btn btn-sm btn-secondary active" data-bond="single" id="bondSingle">― Single</button>
-                        <button class="btn btn-sm btn-secondary" data-bond="double" id="bondDouble">═ Double</button>
-                        <button class="btn btn-sm btn-secondary" data-bond="triple" id="bondTriple">≡ Triple</button>
-                    </div>
-                    <div class="builder-actions mt-3">
-                        <button class="btn btn-primary btn-sm" id="validateCompound">✓ Validate</button>
-                        <button class="btn btn-secondary btn-sm" id="view3DCompound">🔬 View 3D</button>
-                        <button class="btn btn-secondary btn-sm" id="clearBuilder">🗑️ Clear</button>
-                    </div>
-                </div>
-                <div class="builder-workspace">
-                    <canvas id="builderCanvas" width="600" height="400" style="width:100%;background:rgba(0,0,0,0.2);border-radius:12px;cursor:crosshair;"></canvas>
-                    <div id="builderStatus" class="builder-status mt-2"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Molar Mass Calculator -->
-        <section class="glass-card mt-4" id="molarmass">
-            <h2>⚖️ Molar Mass Calculator</h2>
-            <div class="eq-input-row">
-                <input type="text" id="formulaInput" placeholder="e.g. H2O, C6H12O6, NaCl" autocomplete="off">
-                <button class="btn btn-primary" id="calcMassBtn">Calculate</button>
-            </div>
-            <div id="massResult" class="balanced-result mt-3"></div>
-        </section>
-
-        <!-- Learn Section -->
-        <section class="info-section" id="learn">
-            <h2>📚 Chemistry Fundamentals</h2>
-            <div class="info-grid">
-                <div class="info-card"><h3>🔬 Atoms & Elements</h3><p>Atoms are the building blocks of matter. Elements are pure substances made of only one type of atom, organized in the periodic table.</p></div>
-                <div class="info-card"><h3>⚗️ Chemical Reactions</h3><p>Reactions occur when substances interact to form new substances. Energy is either absorbed (endothermic) or released (exothermic).</p></div>
-                <div class="info-card"><h3>⚖️ Conservation of Mass</h3><p>Matter is neither created nor destroyed in a chemical reaction — the mass of reactants equals the mass of products.</p></div>
-                <div class="info-card"><h3>🌡️ pH & Acids/Bases</h3><p>pH measures acidity on a 0-14 scale. Below 7 is acidic, 7 is neutral, and above 7 is basic (alkaline).</p></div>
-            </div>
-        </section>
-    </main>
-
-    <footer class="footer"><div class="container footer-inner">
-        <div class="footer-brand"><span>🧪 ChemLab</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-        <div class="footer-links-grid">
-            <div><h4>Network</h4><a href="https://quickutils.top">Home</a><a href="https://elements.quickutils.top">Periodic Table</a><a href="https://typing.quickutils.top">Typing Test</a></div>
-            <div><h4>Legal</h4><a href="https://quickutils.top/privacy.html">Privacy</a><a href="https://quickutils.top/terms.html">Terms</a><a href="https://ko-fi.com/dayatin" target="_blank">☕ Support</a></div>
-        </div>
-        <p class="copyright">© 2026 QuickUtils. All rights reserved.</p>
-    </div></footer>
-
-    <script src="script.js"></script>
-
-
-  <!-- Substantive Educational Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.75));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.45rem;margin-bottom:0.85rem;color:var(--text,#e8e8ef);">Virtual Chemistry Lab: Reactions, Stoichiometry & pH Guide</h2>
-    <p style="margin-bottom:1.25rem;">Exploring chemical reactions visually helps students connect abstract formulas with conservation of mass, acid-base neutralization, and ionic bonding. This interactive browser lab lets you safely test combinations, balance chemical equations, and inspect pH behavior without lab equipment.</p>
-    <h3 style="font-size:1.1rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">How to Get the Best Results</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.5rem;">
-          <li style="margin-bottom:0.5rem;">Combine reactants in the virtual workspace to observe reaction products, state changes, and energy indicators.</li>
-          <li style="margin-bottom:0.5rem;">Verify conservation of atoms: every balanced equation must have the exact same count of each element on both reactant and product sides.</li>
-          <li style="margin-bottom:0.5rem;">Use the pH scale (0–14) to compare strong acids (pH < 3), neutral solutions (pH 7), and strong bases (pH > 11).</li>
-          <li style="margin-bottom:0.5rem;">Review reaction categories — synthesis, decomposition, single/double displacement, combustion, and acid-base neutralization.</li>
-    </ul>
-    <h3 style="font-size:1.1rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">What does the pH scale measure?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">pH is the negative base-10 logarithm of hydrogen ion concentration: pH = -log10[H+]. Each whole-number step represents a 10× change in acidity.</p>
-        </details>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Why must chemical equations be balanced?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">The Law of Conservation of Mass states that atoms are neither created nor destroyed in chemical reactions — only rearranged into new bonds.</p>
-        </details>
-
-        <details style="margin-bottom:0.75rem;padding:0.85rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.1));border-radius:10px;background:var(--bg-card,rgba(255,255,255,0.03));">
-          <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Is this suitable for high-school and college intro chemistry?</summary>
-          <p style="margin-top:0.55rem;color:var(--text-secondary,#a0a0b8);line-height:1.65;">Yes. It is designed as an interactive educational companion for visualizing foundational general chemistry concepts.</p>
-        </details>
-    <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border,rgba(255,255,255,0.1));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+  <nav class="qu-navbar">
+    <div class="nav-left">
+      <a href="https://quickutils.top" class="qu-brand"><i data-lucide="flask-conical"></i><span>ChemLab</span></a>
+      <div class="nav-tabs" id="mainTabs">
+        <button class="nav-tab active" data-tab="lab">Lab</button>
+        <button class="nav-tab" data-tab="equations">Equations</button>
+        <button class="nav-tab" data-tab="viewer">3D Viewer</button>
+        <button class="nav-tab" data-tab="builder">Builder</button>
+        <button class="nav-tab" data-tab="periodic">Periodic Table</button>
+      </div>
     </div>
-  </section>
+    <div class="nav-right">
+      <button class="btn btn-sm" id="themeToggleBtn" title="Toggle Theme"><i data-lucide="sun"></i></button>
+      <div class="switcher-wrap">
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://nettools.quickutils.top"><i data-lucide="network"></i> Network Tools</a>
+          <a class="switcher-item" href="https://pdfstudio.quickutils.top"><i data-lucide="file-text"></i> PDF Studio</a>
+          <a class="switcher-item" href="https://chess.quickutils.top"><i data-lucide="crown"></i> WebChess</a>
+          <a class="switcher-item" href="https://pixelart.quickutils.top"><i data-lucide="grid-3x3"></i> PixelArt Studio</a>
+          <a class="switcher-item" href="https://market.quickutils.top"><i data-lucide="trending-up"></i> Market Digest</a>
+          <a class="switcher-item" href="https://sounds.quickutils.top"><i data-lucide="music"></i> Sound Board</a>
+        </div>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-sm"><i data-lucide="heart"></i> Support</a>
+    </div>
+  </nav>
 
+  <main class="container">
+    <!-- TAB 1: LAB -->
+    <section id="tab-lab" class="tab-view">
+      <div class="lab-grid">
+        <aside class="card">
+          <h2><i data-lucide="atom"></i> Elements &amp; Compounds</h2>
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.35rem;font-weight:700;text-transform:uppercase;">Elements</div>
+          <div class="chip-grid" id="elementChips"></div>
+          <div style="font-size:0.72rem;color:var(--text-muted);margin-bottom:0.35rem;font-weight:700;text-transform:uppercase;">Compounds</div>
+          <div class="chip-grid" id="compoundChips"></div>
+        </aside>
+        <div class="card">
+          <h2><i data-lucide="beaker"></i> Animated Reaction Beaker</h2>
+          <div class="beaker-stage">
+            <canvas id="beakerCanvas" width="280" height="300"></canvas>
+            <div class="contents-pills" id="beakerContents"><span style="color:var(--text-muted);font-size:0.82rem;">Click elements or compounds on the left to add them to the beaker</span></div>
+            <div class="stat-row">
+              <div class="stat-box"><div class="lbl">Temperature</div><div class="val" id="tempVal">25°C</div></div>
+              <div class="stat-box"><div class="lbl">pH Level</div><div class="val" id="phVal">7.0</div></div>
+              <div class="stat-box"><div class="lbl">Enthalpy</div><div class="val" id="enthVal">0 kJ</div></div>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="reactBtn"><i data-lucide="zap"></i> React</button>
+              <button class="btn" id="heatBtn"><i data-lucide="flame"></i> Heat +50°C</button>
+              <button class="btn" id="clearBeakerBtn"><i data-lucide="trash-2"></i> Clear</button>
+            </div>
+          </div>
+          <div id="reactionOut" class="reaction-out hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EQUATIONS & MOLAR MASS -->
+    <section id="tab-equations" class="tab-view hidden">
+      <div class="lab-grid" style="grid-template-columns:1fr 1fr;">
+        <div class="card">
+          <h2><i data-lucide="scale"></i> Equation Balancer Reference</h2>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.75rem;">Search or verify balanced equations from our 32-reaction database.</p>
+          <input type="text" id="eqSearch" placeholder="e.g. HCl, NaOH, combustion..." style="width:100%;margin-bottom:0.75rem;">
+          <div id="eqList" style="display:flex;flex-direction:column;gap:0.45rem;max-height:360px;overflow-y:auto;"></div>
+        </div>
+        <div class="card">
+          <h2><i data-lucide="calculator"></i> Molar Mass Calculator</h2>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin-bottom:0.75rem;">Enter any chemical formula (supports parentheses like <code>Ca(OH)2</code>).</p>
+          <div style="display:flex;gap:0.5rem;">
+            <input type="text" id="molarInput" class="mono" value="C6H12O6" style="flex:1;">
+            <button class="btn btn-primary" id="molarBtn">Calculate</button>
+          </div>
+          <div id="molarOut" style="margin-top:0.9rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 3D MOLECULE VIEWER -->
+    <section id="tab-viewer" class="tab-view hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.85rem;">
+          <h2 style="margin:0;"><i data-lucide="box"></i> 3D Molecule Viewer (Three.js)</h2>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+            <select id="molSelect"></select>
+            <button class="btn btn-sm active" data-style="ballstick">Ball &amp; Stick</button>
+            <button class="btn btn-sm" data-style="spacefill">Space-Filling (CPK)</button>
+            <button class="btn btn-sm" data-style="wireframe">Wireframe</button>
+          </div>
+        </div>
+        <div class="studio-stage" id="viewerStage">
+          <div class="mol-tooltip hidden" id="molTooltip"></div>
+        </div>
+        <p id="molMeta" class="mono" style="font-size:0.8rem;color:var(--text-muted);margin-top:0.65rem;"></p>
+      </div>
+    </section>
+
+    <!-- TAB 4: 2D COMPOUND BUILDER -->
+    <section id="tab-builder" class="tab-view hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.65rem;margin-bottom:0.85rem;">
+          <h2 style="margin:0;"><i data-lucide="share-2"></i> 2D Compound Builder</h2>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            <select id="builderAtom"><option value="C">C (max 4)</option><option value="N">N (max 3)</option><option value="O">O (max 2)</option><option value="H">H (max 1)</option></select>
+            <select id="builderBond"><option value="1">Single Bond</option><option value="2">Double Bond</option><option value="3">Triple Bond</option></select>
+            <button class="btn btn-primary btn-sm" id="viewIn3dBtn"><i data-lucide="box"></i> View 3D</button>
+            <button class="btn btn-sm" id="clearBuilderBtn">Clear</button>
+          </div>
+        </div>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;">Click empty space to place an atom. Click one atom then another to bond them (valence limits enforced automatically).</p>
+        <div class="studio-stage"><canvas id="builderCanvas" width="1100" height="480"></canvas></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 118-ELEMENT PERIODIC TABLE -->
+    <section id="tab-periodic" class="tab-view hidden">
+      <div class="card">
+        <h2><i data-lucide="table"></i> Interactive 118-Element Periodic Table</h2>
+        <div class="pt-scroll"><div class="pt-grid" id="periodicGrid"></div></div>
+        <div id="elementDrawer" class="drawer hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils Virtual Chemistry Lab. 100% client-side simulation &amp; Three.js visualization.</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>

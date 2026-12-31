@@ -1,261 +1,131 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Market Digest - Daily Financial Dashboard</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Market Digest — Live Crypto, FX, Equities &amp; Sentiment | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Market Digest - Daily Financial Dashboard",
+    "name": "Market Digest — Financial Dashboard",
     "url": "https://market.quickutils.top/",
-    "description": "Daily refreshed market data, signals, and news. Track Nifty, Sensex, Crude Oil, FII flows, and macroeconomic indicators.",
+    "description": "Live crypto, FX rates, interactive TradingView charts, sector heatmap, Fear & Greed sentiment gauge, watchlist, and financial news.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://market.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, market, digest, code, design, productivity, online tools">
-    
-    <meta property="og:url" content="https://quickutils.top/market-digest/">
-    <meta name="description" content="Daily refreshed market data, signals, and news. Track Nifty, Sensex, Crude Oil, FII flows, and macroeconomic indicators.">
-    <meta name="robots" content="index, follow">
-    
-    <!-- Open Graph Tags -->
-    <meta property="og:title" content="Market Digest - Daily Financial Dashboard">
-    <meta property="og:description" content="Get daily market data, trading signals, and financial news in one clean dashboard.">
-    <meta property="og:type" content="website">
-    
-    <!-- Twitter Cards -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Market Digest">
-    <meta name="twitter:description" content="Daily financial market metrics and signals.">
-    
-    <!-- Pinterest Verification Placeholder -->
-    <meta name="p:domain_verify" content="YOUR_PINTEREST_VERIFICATION_CODE_HERE">
-    
-    <!-- Google Analytics 4 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-MARKET001"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-MARKET001');
-    </script>
-
-    <!-- Google AdSense -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5193703345853377" crossorigin="anonymous"></script>
-
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    
-    <!-- Config Variables (injected by build/cloudflare pages) -->
-    <script src="config.js"></script>
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://market.quickutils.top/">
+  <meta name="description" content="Resilient real-time financial dashboard: CoinGecko/Binance crypto, Frankfurter FX, interactive charts, sector heatmap, and market news.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Market Digest | QuickUtils">
+  <meta property="og:url" content="https://market.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js" defer></script>
 </head>
-<body class="dark-theme">
-    <header>
-        <div class="container header-container">
-            <h1 class="logo">Market<span class="highlight">Digest</span></h1>
-            <div class="header-right">
-                <div class="last-updated">
-                    Last updated: <span id="updateTime">--</span>
-                </div>
-                <button id="refreshBtn" class="refresh-btn">
-                    ♻️ Refresh Live Data
-                </button>
-                <div id="rateLimitMsg" class="rate-limit-msg" style="display:none;">
-                    Rate Limit: Please wait <span id="timeRemaining">60</span>s
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Ticker Marquee -->
-    <div class="ticker-bar" id="tickerBar">
-        <div class="ticker-content" id="tickerContent">
-            Loading market data...
-        </div>
+<body>
+  <header class="qu-navbar">
+    <div class="nav-left">
+      <a href="https://quickutils.top" class="qu-brand"><i data-lucide="trending-up"></i><span>Market Digest</span></a>
+      <span class="label-xs mono" id="lastUpdated">Updating...</span>
     </div>
-
-    <!-- Dashboard Main Grid -->
-    <main class="dashboard-container">
-        <!-- Left Column: Overview & Data -->
-        <div class="dashboard-col left-col">
-            <section class="info-card compact" id="watchlist-section" style="display:none;">
-                <div class="card-header"><h2>⭐ Watchlist</h2></div>
-                <div class="comparison-grid" id="watchlistGrid"></div>
-            </section>
-
-            <section class="info-card compact">
-                <div class="card-header"><h2>📋 Global Markets</h2></div>
-                <div class="comparison-grid" id="comparisonGrid"></div>
-            </section>
-            
-            <section class="info-card compact">
-                <div class="card-header"><h2>💡 AI Signals & Action</h2></div>
-                <div id="signalCards" class="signal-cards-grid"></div>
-            </section>
-            
-            <div class="dashboard-row-split">
-                <section class="info-card compact">
-                    <div class="card-header"><h2>🟢 Entry Watch</h2></div>
-                    <ul class="bullet-list" id="entryWatchList"><li>Loading...</li></ul>
-                </section>
-                <section class="info-card compact">
-                    <div class="card-header"><h2>🔑 Exit Watch</h2></div>
-                    <ul class="bullet-list" id="exitWatchList"><li>Loading...</li></ul>
-                </section>
-            </div>
+    <div class="nav-right">
+      <button class="btn btn-primary" id="refreshAllBtn"><i data-lucide="refresh-cw"></i> Refresh</button>
+      <div class="switcher-wrap">
+        <button class="btn" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://nettools.quickutils.top"><i data-lucide="network"></i> Network Tools</a>
+          <a class="switcher-item" href="https://pdfstudio.quickutils.top"><i data-lucide="file-text"></i> PDF Studio</a>
+          <a class="switcher-item" href="https://chess.quickutils.top"><i data-lucide="crown"></i> WebChess</a>
+          <a class="switcher-item" href="https://pixelart.quickutils.top"><i data-lucide="grid-3x3"></i> PixelArt Studio</a>
+          <a class="switcher-item" href="https://sounds.quickutils.top"><i data-lucide="music"></i> Sound Board</a>
+          <a class="switcher-item" href="https://chemistry.quickutils.top"><i data-lucide="flask-conical"></i> Chemistry Lab</a>
         </div>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn"><i data-lucide="heart"></i> Support</a>
+    </div>
+  </header>
 
-        <!-- Middle Column: Charts & Analysis -->
-        <div class="dashboard-col middle-col">
-            <section class="info-card">
-                <div class="card-header"><h2>📊 Regional vs Global Indices (30 Days)</h2></div>
-                <div class="canvas-container"><canvas id="niftyVixChart"></canvas></div>
-            </section>
-            
-            <section class="info-card">
-                <div class="card-header"><h2>📊 Sector Performance (30 Days)</h2></div>
-                <div class="canvas-container"><canvas id="sectorsChart"></canvas></div>
-            </section>
+  <div class="ticker-bar"><div class="ticker-track" id="tickerTrack"><span class="ticker-item">Loading live market ticker...</span></div></div>
 
-            <section class="info-card" id="forecastSection">
-                <div class="card-header"><h2>🔮 7-Day AI Forecast</h2></div>
-                <div class="canvas-container" style="height:220px;"><canvas id="forecastChart"></canvas></div>
-            </section>
-
-            <section class="info-card" id="techAnalysis">
-                <div class="card-header"><h2>📈 Technical Analysis</h2></div>
-                <div class="ta-grid">
-                    <div class="ta-gauge-container">
-                        <h4>RSI (14-Day)</h4>
-                        <canvas id="rsiGauge" width="200" height="120"></canvas>
-                        <div id="rsiValue" class="ta-value">--</div>
-                    </div>
-                    <div class="ta-gauge-container">
-                        <h4>MACD Histogram</h4>
-                        <canvas id="macdChart" width="300" height="120"></canvas>
-                        <div id="macdSignal" class="ta-value">--</div>
-                    </div>
-                </div>
-                <div id="supportResistance" class="sr-levels mt-2"></div>
-            </section>
-
-            <section class="info-card compact" id="cryptoDashboard">
-                <div class="card-header"><h2>🪙 Crypto Dashboard</h2></div>
-                <div class="canvas-container" style="height:220px;"><canvas id="cryptoChart"></canvas></div>
-                <div id="cryptoSummary" class="mt-1" style="font-size:0.85rem;color:var(--text-muted);"></div>
-            </section>
-
-            <section class="info-card compact" id="marketPulseSection">
-                <div class="card-header"><h2>🌐 Market Pulse</h2></div>
-                <div id="marketPulseContent" style="font-size:0.88rem;line-height:1.7;color:var(--text-muted);">
-                    <p>Loading market analysis...</p>
-                </div>
-            </section>
+  <main class="dashboard">
+    <!-- Personal Watchlist -->
+    <section class="card col-12">
+      <div class="card-head">
+        <h2 class="card-title"><i data-lucide="star"></i> Personal Watchlist</h2>
+        <div style="display:flex;gap:0.4rem;">
+          <input type="text" id="watchSearch" placeholder="Pin symbol (e.g. BTC, ETH, EUR)..." style="background:var(--bg-input);border:1px solid var(--border);color:var(--text-primary);padding:0.32rem 0.6rem;border-radius:7px;font-size:13px;width:220px;">
         </div>
+      </div>
+      <div class="kpi-grid" id="watchlistGrid"><div class="skeleton" style="height:68px;"></div></div>
+    </section>
 
-        <!-- Right Column: News & Context -->
-        <div class="dashboard-col right-col">
-            <section class="info-card full-height">
-                <div class="card-header"><h2>📰 Live News & Geo-Insights</h2></div>
-                <div class="news-scroll-container">
-                    <div class="news-list" id="newsContainer">
-                        <div class="loading-text">Loading latest headlines...</div>
-                    </div>
-                </div>
-            </section>
-            
-            <section class="info-card compact mt-2">
-                <div class="card-header"><h2>🌍 Economic Context</h2></div>
-                <ul class="bullet-list" id="economicContextList"><li>Loading...</li></ul>
-            </section>
+    <!-- Interactive Chart (TradingView Lightweight Charts) -->
+    <section class="card col-8">
+      <div class="card-head">
+        <h2 class="card-title"><i data-lucide="candlestick-chart"></i> Interactive Price Chart (<span id="chartSymLabel">BTC-USD</span>)</h2>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+          <select id="chartSymbolSelect" style="background:var(--bg-input);border:1px solid var(--border);color:var(--text-primary);padding:0.25rem 0.5rem;border-radius:6px;font-size:12px;">
+            <option value="^GSPC">S&amp;P 500 (^GSPC)</option>
+            <option value="^IXIC">NASDAQ (^IXIC)</option>
+            <option value="^NSEI">Nifty 50 (^NSEI)</option>
+            <option value="BTC-USD" selected>Bitcoin (BTC-USD)</option>
+            <option value="ETH-USD">Ethereum (ETH-USD)</option>
+          </select>
+          <div class="tf-bar" id="tfBar">
+            <button class="tf-btn" data-range="1d">1D</button>
+            <button class="tf-btn" data-range="5d">1W</button>
+            <button class="tf-btn active" data-range="1mo">1M</button>
+            <button class="tf-btn" data-range="1y">1Y</button>
+          </div>
         </div>
+      </div>
+      <div class="chart-box" id="tvChartContainer"></div>
+    </section>
 
+    <!-- Fear & Greed Gauge + Macro FX -->
+    <section class="card col-4">
+      <div class="card-head"><h2 class="card-title"><i data-lucide="gauge"></i> Market Sentiment (Fear &amp; Greed)</h2></div>
+      <div class="gauge-wrap" id="fearGreedBox"></div>
+      <div class="card-head" style="margin-top:1rem;margin-bottom:0.5rem;"><h3 class="card-title"><i data-lucide="arrow-left-right"></i> FX Rates (Base: USD)</h3></div>
+      <div class="kpi-grid" id="fxGrid" style="grid-template-columns:repeat(2,1fr);"><div class="skeleton" style="height:56px;"></div><div class="skeleton" style="height:56px;"></div></div>
+    </section>
 
-        <!-- Ads Section -->
-        <section class="ads-banner mt-4">
-             <ins class="adsbygoogle"
-                  style="display:block"
-                  data-ad-client="ca-pub-5193703345853377"
-                  data-ad-slot="2246027256"
-                  data-ad-format="auto"
-                  data-full-width-responsive="true"></ins>
-             <script>
-                  (adsbygoogle = window.adsbygoogle || []).push({});
-             </script>
-        </section>
-    </main>
-
-    <footer>
-        <div class="container footer-content">
-            <div class="disclaimer">
-                <strong>Disclaimer:</strong> The data provided on Market Digest is for informational purposes only and does not constitute financial advice. Always consult with a certified financial planner before making investment decisions.
-            </div>
-            <div class="footer-links">
-                &copy; 2026 Market Digest
-                <a href="privacy.html">Privacy</a>
-                <a href="terms.html">Terms</a>
-            </div>
-        </div>
-    </footer>
-
-    <script src="quickutils-core.js"></script>
-    <section class="qu-guide-section" id="quGuideSection" style="max-width:1040px;margin:2.5rem auto 1.5rem;padding:2rem;border-radius:16px;background:rgba(22,22,29,0.75);border:1px solid rgba(255,255,255,0.1);line-height:1.75;color:#a0a0b8;">
-      <h2 style="font-size:1.4rem;margin-bottom:0.85rem;color:#e8e8ef;">How to Read Market Digest Technical Indicators &amp; Macro Flows</h2>
-      <p style="margin-bottom:1.1rem;">Market Digest summarizes daily closing data across major Indian indices (Nifty 50, Sensex), global commodities (Crude Oil, Gold), and institutional flow indicators so individual investors can scan market breadth in seconds without paywalls or cluttered terminals.</p>
-      <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-        <li style="margin-bottom:0.45rem;"><strong>SMA (10-Day &amp; 30-Day Moving Averages):</strong> Comparing current price against short-term (SMA 10) and medium-term (SMA 30) averages helps identify trend momentum and potential golden/death cross setups.</li>
-        <li style="margin-bottom:0.45rem;"><strong>RSI (14-Period Relative Strength Index):</strong> A momentum oscillator from 0 to 100. Readings above 70 often indicate overbought conditions, while readings below 30 indicate oversold territory.</li>
-        <li style="margin-bottom:0.45rem;"><strong>MACD (12, 26, 9):</strong> Tracks the convergence and divergence of fast and slow exponential moving averages to spot shifts in buying or selling pressure.</li>
-        <li style="margin-bottom:0.45rem;"><strong>FII / DII Institutional Flows:</strong> Foreign Institutional Investor (FII) and Domestic Institutional Investor (DII) net flows provide macro context on liquidity driving Indian equities.</li>
-      </ul>
-      <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
-        <summary style="cursor:pointer;font-weight:600;color:#e8e8ef;">How often is Market Digest data refreshed?</summary>
-        <p style="margin-top:0.45rem;">Market prices, moving averages, RSI, and MACD signals are refreshed daily via an automated data pipeline pulling 1-year historical series.</p>
-      </details>
-      <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
-        <summary style="cursor:pointer;font-weight:600;color:#e8e8ef;">Is this financial or investment advice?</summary>
-        <p style="margin-top:0.45rem;">No. All technical signals (Buy, Hold, Sell), indicators, and summaries are provided strictly for informational and educational purposes. Always consult a SEBI-registered or certified financial advisor before making investment decisions.</p>
-      </details>
-      <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-        <a href="https://quickutils.top/" style="color:#818cf8;text-decoration:none;">QuickUtils Home</a>
-        <a href="https://quickutils.top/about.html" style="color:#818cf8;text-decoration:none;">About</a>
-        <a href="https://quickutils.top/contact.html" style="color:#818cf8;text-decoration:none;">Contact</a>
-        <a href="privacy.html" style="color:#818cf8;text-decoration:none;">Privacy Policy</a>
-        <a href="terms.html" style="color:#818cf8;text-decoration:none;">Terms of Use</a>
+    <!-- Crypto Dashboard -->
+    <section class="card col-8">
+      <div class="card-head"><h2 class="card-title"><i data-lucide="coins"></i> Crypto Market Overview</h2><span class="label-xs" id="cryptoSource">CoinGecko / Binance</span></div>
+      <div class="table-wrap">
+        <table class="market-table">
+          <thead><tr><th>Asset</th><th>Price (USD)</th><th>24h Change</th><th>7d Trend</th><th>Watch</th></tr></thead>
+          <tbody id="cryptoBody"><tr><td colspan="5"><div class="skeleton" style="height:36px;"></div></td></tr></tbody>
+        </table>
       </div>
     </section>
 
-    <script type="module" src="script.js"></script>
-    <script src="cookie-consent.js"></script>
-  <!-- Ko-fi Widget -->
-  <script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
-  <script>
-    kofiWidgetOverlay.draw('dayatin', {
-      'type': 'floating-chat',
-      'floating-chat.donateButton.text': 'Support Us',
-      'floating-chat.donateButton.background-color': '#ff5e5b',
-      'floating-chat.donateButton.text-color': '#fff'
-    });
-  </script>
+    <!-- Live News Feed -->
+    <section class="card col-4">
+      <div class="card-head"><h2 class="card-title"><i data-lucide="newspaper"></i> Live Market News</h2></div>
+      <div class="news-list" id="newsList"><div class="skeleton" style="height:64px;"></div><div class="skeleton" style="height:64px;"></div></div>
+    </section>
 
+    <!-- Sector Heatmap -->
+    <section class="card col-12">
+      <div class="card-head"><h2 class="card-title"><i data-lucide="layout-grid"></i> Sector Performance Heatmap</h2></div>
+      <div class="heatmap-grid" id="sectorHeatmap"></div>
+    </section>
+  </main>
+
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils Market Digest. Data cached client-side for resilience. Informational only, not financial advice.</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>

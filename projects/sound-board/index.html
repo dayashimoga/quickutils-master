@@ -1,129 +1,133 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Sound Board — Web Audio Synth | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Sound Board Pro — Web Audio Synth, Sequencer &amp; WAV Export | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Sound Board \u2014 Web Audio Synth",
+    "name": "Sound Board Pro — Web Audio Synth",
     "url": "https://sounds.quickutils.top/",
-    "description": "Premium glassmorphism synthesizer sound board using Web Audio API.",
+    "description": "Synthesizer sound board with live oscilloscope/spectrum visualizer, lookahead 16-step sequencer, custom sample drop, offline WAV loop export, and beat sharing.",
     "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All"
-}
-</script>
-    <link rel="canonical" href="https://sounds.quickutils.top/">
-    <meta name="description" content="Premium glassmorphism synthesizer sound board using Web Audio API.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔊</text></svg>">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-  <link rel="manifest" href="manifest.json">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="QuickUtils">
-  <meta property="og:title" content="Sound Board">
-  <meta property="og:description" content="Sound Board — Free, privacy-first browser utility by QuickUtils.">
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://sounds.quickutils.top/">
+  <meta name="description" content="Browser-based Web Audio synthesizer & 16-step drum machine with oscilloscope/spectrum visualizer, 808/Retro/Sci-Fi/Lo-Fi kits, custom sample drop, and offline WAV export.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Sound Board Pro | QuickUtils">
   <meta property="og:url" content="https://sounds.quickutils.top/">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand">🔊 Sound Board Pro</a>
-        <div class="nav-links">
-            <button id="themeBtn" class="theme-btn">🌙</button>
+  <nav class="qu-navbar">
+    <a href="https://quickutils.top" class="qu-brand"><i data-lucide="audio-waveform"></i><span>Sound Board Pro</span></a>
+    <div class="nav-right">
+      <button class="btn btn-sm" id="shareBeatBtn"><i data-lucide="share-2"></i> Share Beat</button>
+      <div class="switcher-wrap">
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://nettools.quickutils.top"><i data-lucide="network"></i> Network Tools</a>
+          <a class="switcher-item" href="https://pdfstudio.quickutils.top"><i data-lucide="file-text"></i> PDF Studio</a>
+          <a class="switcher-item" href="https://chess.quickutils.top"><i data-lucide="crown"></i> WebChess</a>
+          <a class="switcher-item" href="https://pixelart.quickutils.top"><i data-lucide="grid-3x3"></i> PixelArt Studio</a>
+          <a class="switcher-item" href="https://market.quickutils.top"><i data-lucide="trending-up"></i> Market Digest</a>
+          <a class="switcher-item" href="https://chemistry.quickutils.top"><i data-lucide="flask-conical"></i> Chemistry Lab</a>
         </div>
-    </div></nav>
-    <main class="container">
-        <div class="sound-layout">
-            <div class="controls-panel glass-panel">
-                <h2>Master Controls</h2>
-                
-                <div class="control-group">
-                    <label>Volume <span><span id="volVal">50</span>%</span></label>
-                    <input type="range" id="masterVol" min="0" max="100" value="50">
-                </div>
-                
-                <div class="control-group">
-                    <label>Base Pitch <span><span id="pitchVal">440</span>Hz</span></label>
-                    <input type="range" id="masterPitch" min="100" max="2000" value="440">
-                </div>
-                
-                <div class="control-group">
-                    <label>Reverb Mix <span><span id="reverbVal">0</span>%</span></label>
-                    <input type="range" id="reverbMix" min="0" max="100" value="0">
-                </div>
-                
-                <div class="control-group" style="margin-bottom:0">
-                    <label>BPM <span><span id="bpmVal">120</span></span></label>
-                    <input type="range" id="seqBpm" min="60" max="240" value="120">
-                </div>
-
-                <div class="action-buttons">
-                    <button id="btnRecord">🔴 Record</button>
-                    <button id="btnDownloadRec" disabled>📥 WAV</button>
-                    <button id="btnSeqPlay">▶ Play</button>
-                    <button id="btnSeqStop">⏹ Stop</button>
-                </div>
-
-                <canvas id="spectrumCanvas"></canvas>
-            </div>
-            
-            <div>
-                <div class="pad-grid">
-                    <div class="pad preset-kick" data-type="kick">Drum: Kick <kbd>1</kbd></div>
-                    <div class="pad preset-snare" data-type="snare">Drum: Snare <kbd>2</kbd></div>
-                    <div class="pad preset-hihat" data-type="hihat">Drum: HiHat <kbd>3</kbd></div>
-                    <div class="pad preset-laser" data-type="laser">Sci-Fi: Laser <kbd>Q</kbd></div>
-                    <div class="pad preset-jump" data-type="jump">Game: Jump <kbd>W</kbd></div>
-                    <div class="pad preset-coin" data-type="coin">Game: Coin <kbd>E</kbd></div>
-                    <div class="pad preset-explosion" data-type="explosion">FX: Explode <kbd>A</kbd></div>
-                    <div class="pad preset-powerup" data-type="powerup">FX: Powerup <kbd>S</kbd></div>
-                    <div class="pad preset-blip" data-type="blip">Synth: Blip <kbd>D</kbd></div>
-                </div>
-
-                <div class="glass-panel sequencer-panel">
-                    <h3 style="margin-bottom: 1rem; color: #fff;">16-Step Sequencer</h3>
-                    <div class="seq-grid" id="sequencerGrid">
-                        <!-- JS generated rows -->
-                    </div>
-                </div>
-            </div>
-        </div>
-    </main>
-    <script src="quickutils-core.js"></script>
-    <script src="script.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Sound Board — Web Audio Synth — Creative Studio Workflow & Export Tips</h2>
-    <p style="margin-bottom:1.1rem;">Premium glassmorphism synthesizer sound board using Web Audio API. Built as part of the open-source QuickUtils ecosystem, Sound Board — Web Audio Synth delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Start with high-contrast structure or clear layout proportions before fine-tuning colors, typography, or audio layers.</li>
-      <li style="margin-bottom:0.45rem;">Export lossless formats (PNG or SVG for graphics, WebM/WAV for media) whenever you plan to edit assets further in downstream tools.</li>
-      <li style="margin-bottom:0.45rem;">All rendering, canvas compositing, and media processing execute locally in your browser — no watermarks and no file upload wait times.</li>
-      <li style="margin-bottom:0.45rem;">Use desktop fullscreen mode for maximum canvas workspace when designing detailed illustrations, diagrams, or audio sequences.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Are exported images, vectors, or media files watermarked?</summary>
-      <p style="margin-top:0.45rem;">No. Every export is completely clean, free of watermarks, and generated locally on your device for personal or commercial creative workflows.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Sound Board — Web Audio Synth work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-sm"><i data-lucide="heart"></i> Support</a>
     </div>
-  </section>
+  </nav>
 
+  <main class="sound-main">
+    <!-- Left Controls -->
+    <aside class="panel">
+      <h2><i data-lucide="sliders"></i> Master Controls</h2>
+
+      <div class="ctrl">
+        <label for="kitSelect"><span>Sound Kit</span></label>
+        <select id="kitSelect">
+          <option value="808">808 Classic</option>
+          <option value="retro">Retro 8-Bit</option>
+          <option value="scifi">Sci-Fi Synth</option>
+          <option value="lofi">Lo-Fi Dusty</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label><span>Volume</span><span class="mono" id="volVal">70%</span></label>
+        <input type="range" id="masterVol" min="0" max="100" value="70">
+      </div>
+      <div class="ctrl">
+        <label><span>BPM</span><span class="mono" id="bpmVal">120</span></label>
+        <input type="range" id="seqBpm" min="60" max="220" value="120">
+      </div>
+      <div class="ctrl">
+        <label><span>Swing</span><span class="mono" id="swingVal">0%</span></label>
+        <input type="range" id="seqSwing" min="0" max="50" value="0">
+      </div>
+      <div class="ctrl">
+        <label><span>WAV Export Length</span></label>
+        <select id="exportBars">
+          <option value="2">2 Bars Loop (.wav)</option>
+          <option value="4" selected>4 Bars Loop (.wav)</option>
+        </select>
+      </div>
+
+      <div class="action-grid">
+        <button class="btn btn-primary" id="btnSeqPlay"><i data-lucide="play"></i> Play</button>
+        <button class="btn" id="btnSeqStop"><i data-lucide="square"></i> Stop</button>
+        <button class="btn" id="btnExportWav"><i data-lucide="download"></i> Export WAV</button>
+        <button class="btn" id="btnClearSeq"><i data-lucide="trash-2"></i> Clear</button>
+      </div>
+
+      <div class="viz-box">
+        <div class="viz-head">
+          <span class="mono" style="font-size:0.68rem;color:var(--text-muted);text-transform:uppercase;">Live Visualizer</span>
+          <div style="display:flex;gap:3px;">
+            <button class="btn btn-sm active" id="vizOscBtn" style="padding:2px 6px;font-size:0.66rem;">Wave</button>
+            <button class="btn btn-sm" id="vizSpecBtn" style="padding:2px 6px;font-size:0.66rem;">Bars</button>
+          </div>
+        </div>
+        <canvas id="vizCanvas" width="260" height="120"></canvas>
+      </div>
+    </aside>
+
+    <!-- Right Pads & Sequencer -->
+    <section>
+      <div class="pad-grid" id="padGrid"></div>
+
+      <div class="panel">
+        <div class="seq-head">
+          <h3 style="margin:0;"><i data-lucide="grid"></i> 16-Step Lookahead Sequencer</h3>
+          <div class="preset-bar">
+            <button class="btn btn-sm" data-preset="house">House</button>
+            <button class="btn btn-sm" data-preset="trap">808 Trap</button>
+            <button class="btn btn-sm" data-preset="synthwave">Synthwave</button>
+            <button class="btn btn-sm" data-preset="lofi">Lo-Fi</button>
+          </div>
+        </div>
+        <div class="seq-wrap">
+          <div class="seq-grid" id="sequencerGrid"></div>
+        </div>
+        <p style="font-size:0.75rem;color:var(--text-muted);margin-top:0.75rem;">Tip: Drag &amp; drop any <code>.wav</code> or <code>.mp3</code> file onto a pad above to load a custom sample in memory.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils Sound Board Pro. 100% browser-based Web Audio API synthesis &amp; offline WAV rendering.</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
