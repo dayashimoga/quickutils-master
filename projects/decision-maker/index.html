@@ -1,110 +1,308 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Decision Maker — Weighted Matrix, Wheel Spinner &amp; Coin Flip | QuickUtils</title>
-    <script type="application/ld+json">
-    {"@context":"https://schema.org","@type":"WebApplication","name":"Decision Maker","url":"https://decide.quickutils.top/","applicationCategory":"ProductivityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Make objective choices with a weighted decision matrix, animated wheel spinner, coin flip, and shareable URLs."}
-    </script>
-    <link rel="canonical" href="https://decide.quickutils.top/">
-    <meta name="description" content="Compare complex choices objectively using a weighted decision matrix, animated random wheel spinner, and coin flip simulator — 100% private in your browser.">
-    <meta name="robots" content="index, follow">
-    <meta property="og:title" content="Decision Maker — Weighted Matrix &amp; Wheel Spinner | QuickUtils">
-    <meta property="og:description" content="Score options across weighted criteria or spin a random wheel locally in your browser.">
-    <meta property="og:url" content="https://decide.quickutils.top/">
-    <meta property="og:site_name" content="QuickUtils">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
-    <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#0f0f14">
-    <style>
-      .dm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:1.25rem; }
-      .score-bar { height:10px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden; margin-top:0.35rem; }
-      .score-fill { height:100%; background:linear-gradient(90deg,#6366f1,#22c55e); }
-      .matrix-table { width:100%; border-collapse:collapse; font-size:0.86rem; margin-top:0.75rem; }
-      .matrix-table th, .matrix-table td { padding:0.45rem; border-bottom:1px solid rgba(255,255,255,0.08); text-align:left; }
-      .matrix-table input[type="number"] { width:64px; padding:0.25rem 0.4rem; border-radius:6px; border:1px solid rgba(255,255,255,0.15); background:#16161d; color:#e8e8ef; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Decision Maker — Spin Wheel, 3D Coin Flip, Dice, Teams &amp; Matrix | QuickUtils</title>
+  <meta name="description" content="Free interactive decision suite: weighted Spin the Wheel with elimination mode, 3D animated Coin Flip, multi-dice roller, random number & team splitter, and Weighted Pros & Cons Matrix — 100% browser-based.">
+  <meta name="keywords" content="decision maker, spin the wheel, coin flip 3d, dice roller, team splitter, random number generator, pros and cons matrix, QuickUtils">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://decide.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="QuickUtils">
+  <meta property="og:url" content="https://decide.quickutils.top/">
+  <meta property="og:title" content="Decision Maker — Modern Interactive Decision Suite">
+  <meta property="og:description" content="Spin weighted wheels, flip a 3D coin, roll dice, split teams, and score weighted pros & cons locally in your browser.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#7c5cff">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%237c5cff'/><circle cx='32' cy='32' r='18' fill='none' stroke='%23fff' stroke-width='4'/><line x1='32' y1='14' x2='32' y2='50' stroke='%23fff' stroke-width='3'/><line x1='14' y1='32' x2='50' y2='32' stroke='%23fff' stroke-width='3'/><circle cx='32' cy='32' r='5' fill='%23fff'/></svg>">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Decision Maker","url":"https://decide.quickutils.top/","applicationCategory":"ProductivityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Interactive decision suite with weighted Spin the Wheel, 3D Coin Flip, Dice Roller, Team Splitter, and Weighted Pros & Cons Matrix."}
+  </script>
+  <link rel="stylesheet" href="quickutils-core.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="grid-bg">
-    <nav class="navbar glass-nav"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand holo-text">⚖️ Decision Maker</a>
-        <div class="nav-links">
-            <a href="https://quickutils.top/tools.html">All Tools</a>
-            <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn" aria-label="Toggle theme">🌙</button>
-        </div>
-    </div></nav>
+<body>
+  <header class="dm-nav">
+    <div class="dm-nav-inner">
+      <a href="https://quickutils.top" class="dm-brand">
+        <span class="dm-brand-badge"><i data-lucide="compass" class="icon-lg"></i></span>
+        <span>Decision Maker</span>
+      </a>
 
-    <main class="container py-4">
-        <div class="hero-section text-center mb-4">
-            <h1 class="gradient-text">Weighted Decision Maker &amp; Spinner</h1>
-            <p class="text-muted">Score multi-factor decisions objectively with weighted criteria, or break ties with the wheel spinner and coin flip.</p>
-        </div>
+      <nav class="dm-tabs" role="tablist" aria-label="Decision Tools">
+        <button class="dm-tab active" data-pane="wheel" role="tab" aria-selected="true" type="button">
+          <i data-lucide="disc-3" class="icon-sm"></i><span>Spin the Wheel</span>
+        </button>
+        <button class="dm-tab" data-pane="coin" role="tab" aria-selected="false" type="button">
+          <i data-lucide="coins" class="icon-sm"></i><span>Coin Flip</span>
+        </button>
+        <button class="dm-tab" data-pane="dice" role="tab" aria-selected="false" type="button">
+          <i data-lucide="dices" class="icon-sm"></i><span>Dice Roller</span>
+        </button>
+        <button class="dm-tab" data-pane="teams" role="tab" aria-selected="false" type="button">
+          <i data-lucide="users" class="icon-sm"></i><span>Random / Teams</span>
+        </button>
+        <button class="dm-tab" data-pane="matrix" role="tab" aria-selected="false" type="button">
+          <i data-lucide="scale" class="icon-sm"></i><span>Pros &amp; Cons</span>
+        </button>
+      </nav>
 
-        <div class="glass-card p-4 mb-4">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.6rem;margin-bottom:0.75rem;">
-                <h2 style="font-size:1.15rem;margin:0;">1. Weighted Decision Matrix</h2>
-                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-                    <button class="btn btn-secondary" id="addOptBtn" type="button">+ Add Option</button>
-                    <button class="btn btn-secondary" id="addCritBtn" type="button">+ Add Criterion</button>
-                    <button class="btn btn-secondary" id="shareBtn" type="button">🔗 Share Matrix</button>
-                </div>
+      <div class="dm-nav-actions">
+        <button id="muteBtn" class="nav-icon-btn" type="button" title="Toggle sound" aria-label="Toggle sound">
+          <i data-lucide="volume-2" class="icon"></i>
+        </button>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-icon-btn" title="Support QuickUtils">
+          <i data-lucide="coffee" class="icon"></i><span>Support</span>
+        </a>
+        <button id="themeBtn" class="nav-icon-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+          <i data-lucide="sun" class="icon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dm-main">
+    <!-- ═══ TAB 1: SPIN THE WHEEL (2-Column) ═══ -->
+    <section class="dm-pane active" id="pane-wheel">
+      <div class="wheel-layout">
+        <!-- Left: Large Interactive Wheel -->
+        <div class="dm-card wheel-stage">
+          <div class="dm-card-head" style="width:100%;">
+            <input type="text" id="wheelTitle" value="What to Eat" aria-label="Wheel Title" style="font-weight:700;font-size:1rem;max-width:260px;">
+            <span style="font-size:0.74rem;color:var(--dm-muted);">Press <kbd>Space</kbd> to spin</span>
+          </div>
+          <div class="wheel-outer">
+            <canvas id="wheelCanvas" width="520" height="520" aria-label="Interactive spin wheel"></canvas>
+            <button class="wheel-hub" id="spinHubBtn" type="button">SPIN</button>
+            <div class="wheel-pointer" id="wheelPointer" aria-hidden="true"></div>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:center;margin-top:1.1rem;">
+            <button class="dm-btn dm-btn-primary" id="spinBtn" type="button"><i data-lucide="play" class="icon"></i> Spin Wheel</button>
+            <button class="dm-btn" id="shareWheelBtn" type="button"><i data-lucide="share-2" class="icon"></i> Share URL</button>
+            <button class="dm-btn" id="saveWheelBtn" type="button"><i data-lucide="bookmark-plus" class="icon"></i> Save Wheel</button>
+          </div>
+          <div style="width:100%;margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--dm-border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:0.76rem;color:var(--dm-muted);font-weight:600;">Recent Winners</span>
+              <button class="dm-btn dm-btn-sm" id="clearSpinHistBtn" type="button">Clear</button>
             </div>
-            <div style="overflow-x:auto;" id="matrixWrap"></div>
-            <div id="rankResults" class="mt-3"></div>
+            <div class="history-pills" id="spinHistory">
+              <span class="history-pill">No spins yet</span>
+            </div>
+          </div>
         </div>
 
-        <div class="dm-grid">
-            <div class="glass-card p-4 text-center">
-                <h2 style="font-size:1.15rem;margin-bottom:0.75rem;">2. Random Wheel Spinner</h2>
-                <canvas id="wheelCanvas" width="280" height="280" style="max-width:100%;"></canvas>
-                <div class="mt-3">
-                    <button class="btn btn-primary" id="spinBtn" type="button">🎡 Spin the Wheel</button>
-                </div>
-                <div id="wheelResult" class="mt-2" style="font-weight:700;color:#4ade80;"></div>
-            </div>
-            <div class="glass-card p-4 text-center" style="display:flex;flex-direction:column;justify-content:center;align-items:center;">
-                <h2 style="font-size:1.15rem;margin-bottom:0.75rem;">3. Instant Coin Flip</h2>
-                <div id="coinFace" style="font-size:4rem;margin:1rem 0;">🪙</div>
-                <button class="btn btn-secondary" id="flipBtn" type="button">Flip Fair Coin</button>
-                <div id="coinResult" class="mt-2 text-muted">Click to flip (crypto-random 50/50)</div>
-            </div>
+        <!-- Right: Options, Weights, Presets & Palettes -->
+        <div class="dm-card">
+          <div class="dm-card-head">
+            <h2 class="dm-title"><i data-lucide="list-plus" class="icon"></i> Options &amp; Controls</h2>
+            <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.78rem;color:var(--dm-muted);cursor:pointer;">
+              <input type="checkbox" id="elimMode"> Elimination Mode
+            </label>
+          </div>
+
+          <div class="preset-bar" aria-label="Wheel Presets">
+            <button class="dm-btn dm-btn-sm" data-preset="eat" type="button"><i data-lucide="utensils" class="icon-sm"></i> What to Eat</button>
+            <button class="dm-btn dm-btn-sm" data-preset="movie" type="button"><i data-lucide="film" class="icon-sm"></i> Movie Night</button>
+            <button class="dm-btn dm-btn-sm" data-preset="yesno" type="button"><i data-lucide="help-circle" class="icon-sm"></i> Yes / No / Maybe</button>
+          </div>
+
+          <div class="preset-bar" id="paletteBar" aria-label="Color Palettes"></div>
+
+          <div class="add-row">
+            <input type="text" id="newOptInput" placeholder="Add an option and press Enter…">
+            <button class="dm-btn dm-btn-primary" id="addOptBtn" type="button"><i data-lucide="plus" class="icon"></i> Add</button>
+          </div>
+
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <button class="dm-btn dm-btn-sm" id="shuffleOptsBtn" type="button"><i data-lucide="shuffle" class="icon-sm"></i> Shuffle</button>
+            <button class="dm-btn dm-btn-sm" id="sortOptsBtn" type="button"><i data-lucide="arrow-down-a-z" class="icon-sm"></i> Sort A–Z</button>
+            <button class="dm-btn dm-btn-sm" id="toggleBulkBtn" type="button"><i data-lucide="clipboard-paste" class="icon-sm"></i> Bulk Paste</button>
+          </div>
+
+          <div class="hidden" id="bulkPasteBox" style="margin-bottom:0.75rem;">
+            <textarea id="bulkPasteArea" rows="3" placeholder="Paste one option per line…"></textarea>
+            <button class="dm-btn dm-btn-sm dm-btn-primary" id="applyBulkBtn" type="button" style="margin-top:0.4rem;">Apply List</button>
+          </div>
+
+          <div class="options-list" id="optionsList"></div>
+
+          <div id="savedWheelsWrap" style="margin-top:1rem;padding-top:0.8rem;border-top:1px solid var(--dm-border);">
+            <span style="font-size:0.76rem;color:var(--dm-muted);font-weight:600;display:block;margin-bottom:0.45rem;">Saved Custom Wheels</span>
+            <div class="preset-bar" id="savedWheelsBar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 2: 3D COIN FLIP ═══ -->
+    <section class="dm-pane" id="pane-coin">
+      <div class="dm-card coin-stage">
+        <div class="dm-card-head" style="width:100%;">
+          <h2 class="dm-title"><i data-lucide="coins" class="icon"></i> 3D Metallic Coin Flip</h2>
+          <span style="font-size:0.76rem;color:var(--dm-muted);">Crypto-random 50/50 · Press <kbd>Space</kbd></span>
         </div>
 
-        <section class="qu-guide-section glass-card p-4 mt-4" id="quGuideSection" style="line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-            <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">How a Weighted Decision Matrix Removes Bias</h2>
-            <p style="margin-bottom:1rem;">Complex life and engineering decisions (choosing a job offer, apartment, tech stack, or vendor) often trigger analysis paralysis because we mentally overweight whichever factor we read about last. A <strong>Weighted Decision Matrix</strong> assigns an explicit importance weight (1–10) to each criterion, then scores every option objectively from 1–10 to compute a transparent weighted total.</p>
-            <ul style="padding-left:1.35rem;margin-bottom:1rem;">
-                <li><strong>Assign Weights First:</strong> Decide how much Cost, Commute, Growth, or Reliability matters <em>before</em> scoring individual options to minimize confirmation bias.</li>
-                <li><strong>Use the Wheel for Low-Stakes Ties:</strong> When two options score within 3–5%, the analytical difference is negligible — spin the wheel to break inertia immediately.</li>
-                <li><strong>Share with Teammates or Family:</strong> Click <em>Share Matrix</em> to copy a private client-side URL containing your criteria and scores.</li>
-            </ul>
-            <details>
-                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Is my decision matrix stored on a server?</summary>
-                <p style="margin-top:0.4rem;">No. All options, weights, and scores stay locally in your browser unless you choose to copy a shareable URL.</p>
-            </details>
-        </section>
-    </main>
-
-    <footer class="footer">
-        <div class="container text-center py-4" style="font-size:0.85rem;color:var(--text-muted,#8888a0);">
-            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:0.5rem;">
-                <a href="https://quickutils.top/">QuickUtils Home</a>
-                <a href="https://quickutils.top/about.html">About</a>
-                <a href="https://quickutils.top/contact.html">Contact</a>
-                <a href="https://quickutils.top/privacy.html">Privacy Policy</a>
-                <a href="https://quickutils.top/terms.html">Terms of Use</a>
-            </div>
-            <div>&copy; 2026 QuickUtils. All rights reserved.</div>
+        <div class="coin-3d" id="coin3d" role="button" tabindex="0" aria-label="Flip coin">
+          <div class="coin-face coin-heads">
+            <i data-lucide="crown"></i>
+            <span>HEADS</span>
+          </div>
+          <div class="coin-face coin-tails">
+            <i data-lucide="feather"></i>
+            <span>TAILS</span>
+          </div>
         </div>
-    </footer>
 
-    <script src="quickutils-core.js"></script>
-    <script src="script.js"></script>
+        <div id="coinStatus" style="margin-top:1.2rem;font-size:1.15rem;font-weight:700;color:var(--dm-text);">Click coin or press Space to flip</div>
+
+        <button class="dm-btn dm-btn-primary" id="flipCoinBtn" type="button" style="margin-top:1rem;">
+          <i data-lucide="rotate-cw" class="icon"></i> Flip Coin
+        </button>
+
+        <div class="stat-pills">
+          <span class="stat-pill">Heads <strong id="coinHeadsCount">0</strong> (<span id="coinHeadsPct">0%</span>)</span>
+          <span class="stat-pill">Tails <strong id="coinTailsCount">0</strong> (<span id="coinTailsPct">0%</span>)</span>
+          <span class="stat-pill">Streak <strong id="coinStreak">—</strong></span>
+          <button class="dm-btn dm-btn-sm" id="coinResetBtn" type="button"><i data-lucide="rotate-ccw" class="icon-sm"></i> Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 3: DICE ROLLER ═══ -->
+    <section class="dm-pane" id="pane-dice">
+      <div class="dm-card">
+        <div class="dm-card-head">
+          <h2 class="dm-title"><i data-lucide="dices" class="icon"></i> Multi-Dice Roller</h2>
+          <span style="font-size:0.76rem;color:var(--dm-muted);">1–6 dice · D4 to custom sides</span>
+        </div>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:end;">
+          <div style="min-width:110px;">
+            <label for="diceCount" style="font-size:0.76rem;color:var(--dm-muted);font-weight:600;">Number of Dice</label>
+            <select id="diceCount">
+              <option value="1">1 Die</option>
+              <option value="2" selected>2 Dice</option>
+              <option value="3">3 Dice</option>
+              <option value="4">4 Dice</option>
+              <option value="5">5 Dice</option>
+              <option value="6">6 Dice</option>
+            </select>
+          </div>
+          <div style="min-width:120px;">
+            <label for="diceSides" style="font-size:0.76rem;color:var(--dm-muted);font-weight:600;">Die Type</label>
+            <select id="diceSides">
+              <option value="4">D4</option>
+              <option value="6" selected>D6 (Standard)</option>
+              <option value="8">D8</option>
+              <option value="10">D10</option>
+              <option value="12">D12</option>
+              <option value="20">D20</option>
+              <option value="100">D100</option>
+              <option value="custom">Custom…</option>
+            </select>
+          </div>
+          <div id="customSidesWrap" class="hidden" style="width:110px;">
+            <label for="customSides" style="font-size:0.76rem;color:var(--dm-muted);font-weight:600;">Sides</label>
+            <input type="number" id="customSides" min="2" max="1000" value="30">
+          </div>
+          <button class="dm-btn dm-btn-primary" id="rollDiceBtn" type="button"><i data-lucide="dices" class="icon"></i> Roll Dice</button>
+        </div>
+
+        <div class="dice-grid" id="diceGrid"></div>
+        <div id="diceSum" style="text-align:center;font-size:1.3rem;font-weight:800;color:var(--dm-accent);">Total: —</div>
+        <div class="history-pills" id="diceHistory" style="justify-content:center;margin-top:1rem;"></div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 4: RANDOM NUMBER & TEAM SPLITTER ═══ -->
+    <section class="dm-pane" id="pane-teams">
+      <div class="two-col">
+        <div class="dm-card">
+          <h2 class="dm-title" style="margin-bottom:0.9rem;"><i data-lucide="hash" class="icon"></i> Random Number Generator</h2>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.85rem;">
+            <div>
+              <label for="rngMin" style="font-size:0.76rem;color:var(--dm-muted);font-weight:600;">Min</label>
+              <input type="number" id="rngMin" value="1">
+            </div>
+            <div>
+              <label for="rngMax" style="font-size:0.76rem;color:var(--dm-muted);font-weight:600;">Max</label>
+              <input type="number" id="rngMax" value="100">
+            </div>
+          </div>
+          <button class="dm-btn dm-btn-primary" id="rngBtn" type="button" style="width:100%;"><i data-lucide="sparkles" class="icon"></i> Generate Random Number</button>
+          <div id="rngOutput" style="text-align:center;font-size:3rem;font-weight:800;margin:1.25rem 0 0.5rem;color:var(--dm-accent);font-family:'JetBrains Mono',monospace;">—</div>
+          <div class="history-pills" id="rngHistory" style="justify-content:center;"></div>
+        </div>
+
+        <div class="dm-card">
+          <h2 class="dm-title" style="margin-bottom:0.9rem;"><i data-lucide="users" class="icon"></i> Balanced Team Splitter</h2>
+          <textarea id="teamNames" rows="5" placeholder="Paste one name per line…&#10;Asha&#10;Rohan&#10;Meera&#10;Vikram&#10;Neha&#10;Kabir"></textarea>
+          <div style="display:flex;gap:0.6rem;align-items:center;margin-top:0.75rem;flex-wrap:wrap;">
+            <label for="teamCount" style="font-size:0.8rem;color:var(--dm-muted);font-weight:600;">Teams:</label>
+            <input type="number" id="teamCount" min="2" max="12" value="2" style="width:80px;">
+            <button class="dm-btn dm-btn-primary" id="splitTeamsBtn" type="button"><i data-lucide="shuffle" class="icon"></i> Split into Teams</button>
+          </div>
+          <div class="team-grid" id="teamResults"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB 5: WEIGHTED PROS & CONS MATRIX ═══ -->
+    <section class="dm-pane" id="pane-matrix">
+      <div class="dm-card">
+        <div class="dm-card-head">
+          <h2 class="dm-title"><i data-lucide="scale" class="icon"></i> Weighted Pros &amp; Cons Matrix</h2>
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+            <button class="dm-btn dm-btn-sm" id="addOptMatrixBtn" type="button"><i data-lucide="plus" class="icon-sm"></i> Option</button>
+            <button class="dm-btn dm-btn-sm" id="addCritMatrixBtn" type="button"><i data-lucide="plus" class="icon-sm"></i> Criterion</button>
+          </div>
+        </div>
+        <p style="font-size:0.82rem;color:var(--dm-muted);margin:0 0 0.75rem;">Assign importance weights (1–10) to each factor, then score every option (1–10) to calculate the objective winner.</p>
+        <div class="matrix-wrap" id="matrixWrap"></div>
+        <div id="matrixResults" style="margin-top:1.1rem;"></div>
+      </div>
+    </section>
+
+    <!-- SEO Guide & Legal Footer (AdSense Compliant) -->
+    <section class="qu-guide-section dm-card" id="quGuideSection" style="margin-top:2rem;line-height:1.75;color:var(--dm-muted);">
+      <h2 style="font-size:1.25rem;margin-bottom:0.65rem;color:var(--dm-text);">About Decision Maker Suite — Fair Randomization &amp; Structured Decisions</h2>
+      <p style="margin-bottom:0.9rem;">Decision Maker combines cryptographically seeded random tools (weighted Spin the Wheel, 3D Coin Flip, Multi-Dice Roller, Random Number Generator, and Balanced Team Splitter) with structured analysis (Weighted Pros &amp; Cons Matrix) — all running 100% locally in your browser with zero accounts or servers.</p>
+      <ul style="padding-left:1.3rem;margin-bottom:1rem;">
+        <li style="margin-bottom:0.35rem;"><strong>Elimination Mode:</strong> Automatically removes each selected slice so you can draft orders, pick raffle winners, or narrow down choices fairly.</li>
+        <li style="margin-bottom:0.35rem;"><strong>Zero-Backend Sharing:</strong> Your wheel title, options, weights, and color palette encode directly into the URL fragment (<code>#wheel=...</code>).</li>
+        <li style="margin-bottom:0.35rem;"><strong>Cryptographic Fairness:</strong> Random rolls, flips, and team shuffles use <code>crypto.getRandomValues()</code> for unbiased uniform selection.</li>
+      </ul>
+      <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--dm-border);display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.83rem;">
+        <a href="https://quickutils.top/" style="color:var(--dm-accent);text-decoration:none;">QuickUtils Home</a>
+        <a href="https://quickutils.top/about.html" style="color:var(--dm-accent);text-decoration:none;">About</a>
+        <a href="https://quickutils.top/contact.html" style="color:var(--dm-accent);text-decoration:none;">Contact</a>
+        <a href="https://quickutils.top/privacy.html" style="color:var(--dm-accent);text-decoration:none;">Privacy Policy</a>
+        <a href="https://quickutils.top/terms.html" style="color:var(--dm-accent);text-decoration:none;">Terms of Use</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Confetti Overlay -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Winner Modal -->
+  <div class="dm-modal-backdrop hidden" id="winnerModal" role="dialog" aria-modal="true" aria-labelledby="winnerHeading">
+    <div class="dm-modal">
+      <h2 id="winnerHeading">Winner Selected</h2>
+      <div class="winner-name" id="winnerName">—</div>
+      <div style="display:flex;gap:0.6rem;justify-content:center;flex-wrap:wrap;">
+        <button class="dm-btn" id="removeWinnerBtn" type="button"><i data-lucide="trash-2" class="icon-sm"></i> Remove Slice</button>
+        <button class="dm-btn dm-btn-primary" id="closeWinnerBtn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dm-toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="decision-core.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
