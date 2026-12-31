@@ -1,202 +1,322 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Network Tools — IP, DNS, Subnet Calculator | QuickUtils</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Network Tools — IP, CIDR, Live DoH DNS &amp; Header Grader | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Network Tools \u2014 IP, DNS, Subnet Calculator",
+    "name": "Network Tools — IP, DNS, Subnet Calculator",
     "url": "https://nettools.quickutils.top/",
-    "description": "Free online network tools: IP info lookup, subnet calculator, DNS lookup simulator, port reference, CIDR calculator, and HTTP header analyzer.",
+    "description": "Free client-side network tools: IP analyzer, interactive CIDR/subnet visualizer, live DNS over HTTPS (Cloudflare & Google), HTTP security header grader, port scanner, IPv6, MAC, bandwidth, and latency monitor.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://nettools.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, network, tools, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Network Tools — IP, DNS, Subnet Calculator | QuickUtils">
-    <meta property="og:description" content="Free online network tools: IP info lookup, subnet calculator, DNS lookup simulator, port reference, CIDR calculator, and HTTP header analyzer.">
-    <meta property="og:url" content="https://quickutils.top/network-tools/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Free online network tools: IP info lookup, subnet calculator, DNS lookup simulator, port reference, CIDR calculator, and HTTP header analyzer.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌐</text></svg>">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://nettools.quickutils.top/">
+  <meta name="keywords" content="QuickUtils, network tools, IP calculator, CIDR visualizer, subnet splitter, DNS over HTTPS, HTTP security header grader">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Network Tools — IP, DNS, Subnet Calculator | QuickUtils">
+  <meta property="og:description" content="Free client-side network engineering suite with zero backend and zero paid APIs.">
+  <meta property="og:url" content="https://nettools.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="description" content="Free online network tools: IP info lookup, interactive CIDR & subnet visualizer, live DoH DNS lookup, HTTP security header grader, port reference, IPv6, MAC, and bandwidth calculators.">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand">🌐 Network Tools</a>
-        <div class="nav-links">
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
-        </div>
-    </div></nav>
-    <main class="container" style="margin-top:1.5rem">
-        <div class="tabs glass-card" id="toolTabs" style="flex-wrap:wrap;">
-            <button class="tab-btn active" data-tool="ipinfo">🔍 IP Info</button>
-            <button class="tab-btn" data-tool="subnet">📐 Subnet</button>
-            <button class="tab-btn" data-tool="dns">🌍 DNS</button>
-            <button class="tab-btn" data-tool="ports">🚪 Ports</button>
-            <button class="tab-btn" data-tool="cidr">📊 CIDR</button>
-            <button class="tab-btn" data-tool="headers">📋 Headers</button>
-            <button class="tab-btn" data-tool="ipv6">🌐 IPv6</button>
-            <button class="tab-btn" data-tool="mac">📡 MAC</button>
-            <button class="tab-btn" data-tool="bandwidth">⚡ Bandwidth</button>
-            <button class="tab-btn" data-tool="latency">📈 Latency</button>
-            <button class="tab-btn" data-tool="terminal">💻 Terminal</button>
-        </div>
-        <!-- IP Info -->
-        <div class="tool-panel glass-card" id="panel-ipinfo">
-            <h2>🔍 IP Address Information</h2>
-            <div class="input-group"><input type="text" id="ipInput" placeholder="Enter IP address (e.g. 192.168.1.1)"><button class="btn btn-primary" id="ipLookupBtn">Lookup</button></div>
-            <div id="ipResults" class="results-grid"></div>
-            <div class="info-section"><h3>Your Connection</h3><div id="myIpInfo" class="results-grid"></div></div>
-        </div>
-        <!-- Subnet -->
-        <div class="tool-panel glass-card hidden" id="panel-subnet">
-            <h2>📐 Subnet Calculator</h2>
-            <div class="input-row"><div class="input-group"><label>IP Address</label><input type="text" id="subnetIp" placeholder="192.168.1.0"></div><div class="input-group"><label>CIDR / Mask</label><select id="subnetMask"></select></div></div>
-            <button class="btn btn-primary" id="subnetCalcBtn">Calculate</button>
-            <div id="subnetResults" class="results-grid"></div>
-            <div id="subnetVisual" class="subnet-visual"></div>
-        </div>
-        <!-- DNS -->
-        <div class="tool-panel glass-card hidden" id="panel-dns">
-            <h2>🌍 DNS Lookup</h2>
-            <div class="input-group"><input type="text" id="dnsInput" placeholder="Enter domain (e.g. example.com)"><button class="btn btn-primary" id="dnsLookupBtn">Lookup</button></div>
-            <div id="dnsResults"></div>
-        </div>
-        <!-- Ports -->
-        <div class="tool-panel glass-card hidden" id="panel-ports">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
-                <h2 style="margin:0;">🚪 Port Scanner & Reference</h2>
-                <div class="input-group" style="margin:0; width:auto; flex-wrap:wrap;">
-                    <input type="text" id="scanTarget" placeholder="Target (e.g. localhost)" style="width:180px;">
-                    <button class="btn btn-primary" id="scanPortsBtn">Scan</button>
-                    <button class="btn btn-outline" id="exportScanBtn" title="Export JSON">📥 Export</button>
-                </div>
-            </div>
-            <p class="text-muted text-small mt-1 mb-3">Note: Browser-based port scanning uses concurrent fetch requests and timing heuristics. It is much faster but limited by browser security.</p>
-            <input type="search" id="portSearch" placeholder="Search ports by number or service...">
-            <div class="port-filters"><button class="filter-btn active" data-cat="all">All</button><button class="filter-btn" data-cat="web">Web</button><button class="filter-btn" data-cat="email">Email</button><button class="filter-btn" data-cat="file">File Transfer</button><button class="filter-btn" data-cat="db">Database</button><button class="filter-btn" data-cat="remote">Remote</button></div>
-            <div id="portTable"></div>
-        </div>
-        <!-- CIDR -->
-        <div class="tool-panel glass-card hidden" id="panel-cidr">
-            <h2>📊 CIDR Range Calculator</h2>
-            <div class="input-group"><input type="text" id="cidrInput" placeholder="Enter CIDR (e.g. 10.0.0.0/24)"><button class="btn btn-primary" id="cidrCalcBtn">Calculate</button></div>
-            <div id="cidrResults" class="results-grid"></div>
-        </div>
-        <!-- Headers -->
-        <div class="tool-panel glass-card hidden" id="panel-headers">
-            <h2>📋 HTTP Header Reference</h2>
-            <input type="search" id="headerSearch" placeholder="Search headers...">
-            <div id="headerList"></div>
-        </div>
-        <!-- IPv6 -->
-        <div class="tool-panel glass-card hidden" id="panel-ipv6">
-            <h2>🌐 IPv6 Tools</h2>
-            <div class="input-group"><input type="text" id="ipv6Input" placeholder="Enter IPv6 (e.g. 2001:0db8::1)"><button class="btn btn-primary" id="ipv6Btn">Analyze</button></div>
-            <div id="ipv6Results" class="results-grid"></div>
-        </div>
-        <!-- MAC -->
-        <div class="tool-panel glass-card hidden" id="panel-mac">
-            <h2>📡 MAC Address Lookup</h2>
-            <div class="input-group"><input type="text" id="macInput" placeholder="Enter MAC (e.g. AA:BB:CC:DD:EE:FF)"><button class="btn btn-primary" id="macBtn">Lookup</button></div>
-            <div id="macResults" class="results-grid"></div>
-        </div>
-        <!-- Bandwidth -->
-        <div class="tool-panel glass-card hidden" id="panel-bandwidth">
-            <h2>⚡ Bandwidth Calculator</h2>
-            <div class="input-row" style="display:flex; gap:1rem; flex-wrap:wrap;">
-                <div class="input-group" style="flex:1; min-width:150px;"><label>File Size</label><input type="number" id="bwSize" value="1" step="any"></div>
-                <div class="input-group" style="flex:1; min-width:120px;"><label>Size Unit</label><select id="bwSizeUnit"><option value="B">Bytes</option><option value="KB">KB</option><option value="MB" selected>MB</option><option value="GB">GB</option><option value="TB">TB</option></select></div>
-                <div class="input-group" style="flex:1; min-width:150px;"><label>Speed</label><input type="number" id="bwSpeed" value="100" step="any"></div>
-                <div class="input-group" style="flex:1; min-width:120px;"><label>Speed Unit</label><select id="bwSpeedUnit"><option value="Kbps">Kbps</option><option value="Mbps" selected>Mbps</option><option value="Gbps">Gbps</option></select></div>
-            </div>
-            <button class="btn btn-primary" id="bwCalcBtn" style="margin-top:0.5rem;">Calculate</button>
-            <div id="bwResults" class="results-grid" style="margin-top:1rem;"></div>
-        </div>
-        <!-- Latency Monitor -->
-        <div class="tool-panel glass-card hidden" id="panel-latency">
-            <h2>📈 Latency Monitor</h2>
-            <p style="color:var(--text-muted); margin-bottom:1rem; font-size:0.85rem;">Simulates latency pings to popular endpoints and plots results in real-time.</p>
-            <div style="display:flex; gap:0.5rem; margin-bottom:1rem;">
-                <button class="btn btn-primary" id="startLatencyBtn">▶ Start Monitor</button>
-                <button class="btn btn-outline" id="stopLatencyBtn" disabled>⏹ Stop</button>
-            </div>
-            <div style="position:relative; height:250px;">
-                <canvas id="latencyChart"></canvas>
-            </div>
-            <div id="latencyStats" style="margin-top:1rem; display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; font-size:0.85rem;"></div>
-        </div>
-        <!-- Terminal & Trace Route -->
-        <div class="tool-panel glass-card hidden" id="panel-terminal" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; background: #000; border: 1px solid rgba(255,255,255,0.1);">
-            <div style="background: #1e1e1e; padding: 8px 15px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1);">
-                <div style="display: flex; gap: 6px;">
-                    <span style="width: 12px; height: 12px; border-radius: 50%; background: #ff5f56;"></span>
-                    <span style="width: 12px; height: 12px; border-radius: 50%; background: #ffbd2e;"></span>
-                    <span style="width: 12px; height: 12px; border-radius: 50%; background: #27c93f;"></span>
-                </div>
-                <span style="color: #888; font-family: monospace; font-size: 0.8rem;">guest@quickutils:~</span>
-                <div></div>
-            </div>
-            <div id="termOutput" style="flex: 1; padding: 15px; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; color: #a5d6ff; overflow-y: auto; height: 400px; white-space: pre-wrap; line-height: 1.4;"><span style="color: #3fb950;">QuickUtils Network Terminal v1.0.0</span><br>Type 'help' for a list of available commands.<br><br></div>
-            <div style="padding: 10px 15px; background: #0d1117; display: flex; align-items: center; font-family: 'JetBrains Mono', monospace; color: #fff;">
-                <span style="color: #3fb950; margin-right: 8px;">guest@net~$</span>
-                <input type="text" id="termInput" autocomplete="off" spellcheck="false" style="background: transparent; border: none; color: #fff; font-family: inherit; font-size: 0.9rem; flex: 1; outline: none;">
-            </div>
-        </div>
-    </main>
-    <footer class="footer"><div class="container copyright">© 2026 QuickUtils. All rights reserved.</div></footer>
-    <script src="quickutils-core.js"></script>
-    <script type="module" src="script.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Network Tools — IP, DNS, Subnet Calculator — Developer & Engineering Reference</h2>
-    <p style="margin-bottom:1.1rem;">Free online network tools: IP info lookup, subnet calculator, DNS lookup simulator, port reference, CIDR calculator, and HTTP header analyzer. Built as part of the open-source QuickUtils ecosystem, Network Tools — IP, DNS, Subnet Calculator delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Validate edge cases directly in the browser before pasting expressions, schemas, or configurations into production repositories.</li>
-      <li style="margin-bottom:0.45rem;">Use keyboard shortcuts (press ? anytime) to speed up repeated formatting, testing, or debugging cycles.</li>
-      <li style="margin-bottom:0.45rem;">Because every calculation runs strictly in local client-side JavaScript, proprietary code, internal IP ranges, and API payloads never leave your machine.</li>
-      <li style="margin-bottom:0.45rem;">Bookmark or share your session configuration cleanly without creating accounts or exposing API tokens.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this developer utility transmit my code, JSON, or network inputs to a remote server?</summary>
-      <p style="margin-top:0.45rem;">No. Core parsing, simulation, and formatting run 100% locally in your browser runtime so sensitive developer data remains private.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Network Tools — IP, DNS, Subnet Calculator work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+  <nav class="qu-navbar">
+    <div class="nav-left">
+      <button class="icon-btn" id="sidebarToggle" title="Toggle Navigation" aria-label="Toggle Navigation">
+        <i data-lucide="panel-left"></i>
+      </button>
+      <a href="https://quickutils.top" class="qu-brand">
+        <i data-lucide="network"></i>
+        <span>Network Tools</span>
+      </a>
     </div>
-  </section>
+    <div class="nav-right">
+      <button class="cmd-trigger" id="cmdPaletteBtn" title="Quick Switch (Ctrl+K)">
+        <i data-lucide="search"></i>
+        <span class="cmd-text">Quick switch...</span>
+        <span class="cmd-kbd">Ctrl+K</span>
+      </button>
+      <div class="switcher-wrap">
+        <button class="switcher-btn" id="appSwitcherBtn" aria-expanded="false">
+          <i data-lucide="layout-grid"></i>
+          <span class="cmd-text">Apps</span>
+          <i data-lucide="chevron-down"></i>
+        </button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://qr.quickutils.top"><i data-lucide="qr-code"></i> QR Studio</a>
+          <a class="switcher-item" href="https://decision.quickutils.top"><i data-lucide="dices"></i> Decision Maker</a>
+          <a class="switcher-item" href="https://ip.quickutils.top"><i data-lucide="radar"></i> IP Lookup</a>
+          <a class="switcher-item" href="https://weather.quickutils.top"><i data-lucide="cloud-sun"></i> Weather Dashboard</a>
+          <a class="switcher-item" href="https://clock.quickutils.top"><i data-lucide="clock"></i> World Clock</a>
+          <a class="switcher-item" href="https://pdfstudio.quickutils.top"><i data-lucide="file-text"></i> PDF Studio</a>
+          <a class="switcher-item" href="https://chess.quickutils.top"><i data-lucide="crown"></i> WebChess</a>
+        </div>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">
+        <i data-lucide="heart"></i>
+        <span class="kofi-label">Support</span>
+      </a>
+    </div>
+  </nav>
 
+  <div class="mobile-backdrop hidden" id="mobileBackdrop"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-group-title">Addressing</div>
+      <button class="tab-btn active" data-tool="ipinfo"><i data-lucide="search"></i><span class="sb-label">IP Info</span></button>
+      <button class="tab-btn" data-tool="subnet"><i data-lucide="git-branch"></i><span class="sb-label">Subnet</span></button>
+      <button class="tab-btn" data-tool="cidr"><i data-lucide="sliders-horizontal"></i><span class="sb-label">CIDR</span></button>
+      <button class="tab-btn" data-tool="ipv6"><i data-lucide="globe"></i><span class="sb-label">IPv6</span></button>
+
+      <div class="sb-group-title">Diagnostics</div>
+      <button class="tab-btn" data-tool="dns"><i data-lucide="server"></i><span class="sb-label">DNS (DoH)</span></button>
+      <button class="tab-btn" data-tool="headers"><i data-lucide="shield-check"></i><span class="sb-label">Headers</span></button>
+      <button class="tab-btn" data-tool="ports"><i data-lucide="door-open"></i><span class="sb-label">Ports</span></button>
+      <button class="tab-btn" data-tool="latency"><i data-lucide="activity"></i><span class="sb-label">Latency</span></button>
+
+      <div class="sb-group-title">Utilities</div>
+      <button class="tab-btn" data-tool="mac"><i data-lucide="cpu"></i><span class="sb-label">MAC Lookup</span></button>
+      <button class="tab-btn" data-tool="bandwidth"><i data-lucide="gauge"></i><span class="sb-label">Bandwidth</span></button>
+      <button class="tab-btn" data-tool="terminal"><i data-lucide="terminal"></i><span class="sb-label">Terminal</span></button>
+    </aside>
+
+    <main class="main-content">
+      <!-- IP Info -->
+      <section class="tool-panel" id="panel-ipinfo">
+        <div class="panel-header">
+          <h1 class="panel-title"><i data-lucide="search"></i> IP Address Information</h1>
+          <div id="ipClassBadge"></div>
+        </div>
+        <div class="input-group">
+          <input type="text" id="ipInput" class="mono" placeholder="Enter IPv4 address (e.g. 192.168.1.1)" value="192.168.1.1">
+          <button class="btn btn-primary" id="ipLookupBtn"><i data-lucide="search"></i> Lookup</button>
+        </div>
+        <div id="ipResults" class="results-grid"></div>
+
+        <div class="info-section">
+          <div class="panel-header" style="margin-bottom:0.65rem;">
+            <h2 class="panel-title" style="font-size:1rem;"><i data-lucide="wifi"></i> Your Connection</h2>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" id="refreshConnBtn"><i data-lucide="refresh-cw"></i> Refresh IP</button>
+              <button class="btn btn-outline btn-sm" id="webrtcCheckBtn"><i data-lucide="radar"></i> WebRTC Local IP Check</button>
+            </div>
+          </div>
+          <div id="myIpInfo" class="results-grid"></div>
+          <div id="webrtcResult" style="margin-top:0.75rem;"></div>
+        </div>
+      </section>
+
+      <!-- Subnet -->
+      <section class="tool-panel hidden" id="panel-subnet">
+        <div class="panel-header">
+          <h2 class="panel-title"><i data-lucide="git-branch"></i> Interactive Subnet Calculator</h2>
+          <button class="btn btn-outline btn-sm" id="subnetSplitBtn"><i data-lucide="split"></i> Split into 2 Subnets</button>
+        </div>
+        <div class="input-row">
+          <div class="field"><label for="subnetIp">IPv4 Address</label><input type="text" id="subnetIp" class="mono" value="192.168.1.0" placeholder="192.168.1.0"></div>
+          <div class="field"><label for="subnetMask">CIDR / Mask</label><select id="subnetMask" class="mono"></select></div>
+        </div>
+        <div class="subnet-slider-row">
+          <span class="mono" style="font-size:0.82rem;font-weight:700;color:#c4b5fd;">/0</span>
+          <input type="range" id="subnetSlider" min="0" max="32" value="24">
+          <span class="mono" id="subnetSliderVal" style="font-size:0.9rem;font-weight:700;color:var(--text-primary);min-width:40px;text-align:right;">/24</span>
+        </div>
+        <div id="subnetResults" class="results-grid"></div>
+        <div id="subnetVisual" class="bit-bar-wrap"></div>
+        <div id="subnetSplitResults"></div>
+      </section>
+
+      <!-- CIDR -->
+      <section class="tool-panel hidden" id="panel-cidr">
+        <div class="panel-header">
+          <h2 class="panel-title"><i data-lucide="sliders-horizontal"></i> CIDR Range Visualizer</h2>
+          <button class="btn btn-outline btn-sm" id="cidrSplitBtn"><i data-lucide="split"></i> Split into 2 Subnets</button>
+        </div>
+        <div class="input-group">
+          <input type="text" id="cidrInput" class="mono" value="10.0.0.0/24" placeholder="Enter CIDR (e.g. 10.0.0.0/24)">
+          <button class="btn btn-primary" id="cidrCalcBtn"><i data-lucide="calculator"></i> Calculate</button>
+        </div>
+        <div class="subnet-slider-row">
+          <span class="mono" style="font-size:0.82rem;color:#c4b5fd;">/0</span>
+          <input type="range" id="cidrSlider" min="0" max="32" value="24">
+          <span class="mono" id="cidrSliderVal" style="font-size:0.9rem;font-weight:700;min-width:40px;text-align:right;">/24</span>
+        </div>
+        <div id="cidrResults" class="results-grid"></div>
+        <div id="cidrVisual" class="bit-bar-wrap"></div>
+        <div id="cidrSplitResults"></div>
+      </section>
+
+      <!-- DNS (Live DoH) -->
+      <section class="tool-panel hidden" id="panel-dns">
+        <div class="panel-header">
+          <h2 class="panel-title"><i data-lucide="server"></i> Live DNS over HTTPS (DoH)</h2>
+          <span class="ip-badge public">Cloudflare + Google Parallel</span>
+        </div>
+        <div class="input-group">
+          <input type="text" id="dnsInput" class="mono" placeholder="Enter domain (e.g. quickutils.top)" value="quickutils.top">
+          <select id="dnsTypeSelect" class="mono" style="max-width:130px;">
+            <option value="ALL">ALL Types</option>
+            <option value="A">A</option>
+            <option value="AAAA">AAAA</option>
+            <option value="MX">MX</option>
+            <option value="TXT">TXT</option>
+            <option value="NS">NS</option>
+            <option value="CNAME">CNAME</option>
+            <option value="SOA">SOA</option>
+          </select>
+          <button class="btn btn-primary" id="dnsLookupBtn"><i data-lucide="search"></i> Query DoH</button>
+        </div>
+        <div id="dnsResults"></div>
+      </section>
+
+      <!-- HTTP Headers Grader & Reference -->
+      <section class="tool-panel hidden" id="panel-headers">
+        <div class="panel-header">
+          <h2 class="panel-title"><i data-lucide="shield-check"></i> HTTP Security Header Grader</h2>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" id="loadSampleHeadersBtn"><i data-lucide="file-code"></i> Load Sample</button>
+            <button class="btn btn-outline btn-sm" id="exportHeadersJsonBtn"><i data-lucide="download"></i> Export JSON</button>
+            <button class="btn btn-outline btn-sm" id="exportHeadersMdBtn"><i data-lucide="file-text"></i> Export Markdown</button>
+          </div>
+        </div>
+        <textarea id="rawHeadersInput" rows="6" placeholder="Paste raw HTTP response headers here, e.g.&#10;Strict-Transport-Security: max-age=31536000; includeSubDomains&#10;X-Content-Type-Options: nosniff"></textarea>
+        <div style="margin-top:0.65rem;">
+          <button class="btn btn-primary" id="gradeHeadersBtn"><i data-lucide="shield"></i> Grade Security Headers</button>
+        </div>
+        <div id="headerGradeOutput"></div>
+
+        <div class="info-section">
+          <h3 style="margin-bottom:0.65rem;font-size:1rem;">HTTP Header Reference</h3>
+          <input type="search" id="headerSearch" placeholder="Search headers...">
+          <div id="headerList" style="margin-top:0.5rem;"></div>
+        </div>
+      </section>
+
+      <!-- Ports -->
+      <section class="tool-panel hidden" id="panel-ports">
+        <div class="panel-header">
+          <h2 class="panel-title"><i data-lucide="door-open"></i> Port Scanner &amp; Reference</h2>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <input type="text" id="scanTarget" class="mono" placeholder="Target (e.g. localhost)" style="width:180px;">
+            <button class="btn btn-primary btn-sm" id="scanPortsBtn"><i data-lucide="play"></i> Scan</button>
+            <button class="btn btn-outline btn-sm" id="exportScanBtn"><i data-lucide="download"></i> Export</button>
+          </div>
+        </div>
+        <p style="color:var(--text-muted);font-size:0.82rem;margin-bottom:0.75rem;">Browser-based port probing uses fetch timing heuristics and is subject to browser security policies.</p>
+        <input type="search" id="portSearch" placeholder="Search ports by number or service...">
+        <div class="port-filters">
+          <button class="filter-btn active" data-cat="all">All</button>
+          <button class="filter-btn" data-cat="web">Web</button>
+          <button class="filter-btn" data-cat="email">Email</button>
+          <button class="filter-btn" data-cat="file">File Transfer</button>
+          <button class="filter-btn" data-cat="db">Database</button>
+          <button class="filter-btn" data-cat="remote">Remote</button>
+        </div>
+        <div id="portTable"></div>
+      </section>
+
+      <!-- IPv6 -->
+      <section class="tool-panel hidden" id="panel-ipv6">
+        <div class="panel-header"><h2 class="panel-title"><i data-lucide="globe"></i> IPv6 Analyzer</h2></div>
+        <div class="input-group">
+          <input type="text" id="ipv6Input" class="mono" placeholder="Enter IPv6 (e.g. 2001:0db8::1)" value="2001:0db8::1">
+          <button class="btn btn-primary" id="ipv6Btn"><i data-lucide="search"></i> Analyze</button>
+        </div>
+        <div id="ipv6Results" class="results-grid"></div>
+      </section>
+
+      <!-- MAC -->
+      <section class="tool-panel hidden" id="panel-mac">
+        <div class="panel-header"><h2 class="panel-title"><i data-lucide="cpu"></i> MAC Address Lookup</h2></div>
+        <div class="input-group">
+          <input type="text" id="macInput" class="mono" placeholder="Enter MAC (e.g. DC:A6:32:12:34:56)" value="DC:A6:32:12:34:56">
+          <button class="btn btn-primary" id="macBtn"><i data-lucide="search"></i> Lookup</button>
+        </div>
+        <div id="macResults" class="results-grid"></div>
+      </section>
+
+      <!-- Bandwidth -->
+      <section class="tool-panel hidden" id="panel-bandwidth">
+        <div class="panel-header"><h2 class="panel-title"><i data-lucide="gauge"></i> Bandwidth Calculator</h2></div>
+        <div class="input-row">
+          <div class="field"><label for="bwSize">File Size</label><input type="number" id="bwSize" class="mono" value="1" step="any"></div>
+          <div class="field"><label for="bwSizeUnit">Size Unit</label><select id="bwSizeUnit"><option value="B">Bytes</option><option value="KB">KB</option><option value="MB">MB</option><option value="GB" selected>GB</option><option value="TB">TB</option></select></div>
+          <div class="field"><label for="bwSpeed">Speed</label><input type="number" id="bwSpeed" class="mono" value="100" step="any"></div>
+          <div class="field"><label for="bwSpeedUnit">Speed Unit</label><select id="bwSpeedUnit"><option value="Kbps">Kbps</option><option value="Mbps" selected>Mbps</option><option value="Gbps">Gbps</option></select></div>
+        </div>
+        <button class="btn btn-primary" id="bwCalcBtn"><i data-lucide="calculator"></i> Calculate</button>
+        <div id="bwResults" class="results-grid"></div>
+      </section>
+
+      <!-- Latency -->
+      <section class="tool-panel hidden" id="panel-latency">
+        <div class="panel-header"><h2 class="panel-title"><i data-lucide="activity"></i> Latency Monitor</h2></div>
+        <p style="color:var(--text-muted);margin-bottom:0.85rem;font-size:0.84rem;">Measures HTTPS round-trip timing from your browser in real time.</p>
+        <div style="display:flex;gap:0.5rem;margin-bottom:1rem;">
+          <button class="btn btn-primary btn-sm" id="startLatencyBtn"><i data-lucide="play"></i> Start Monitor</button>
+          <button class="btn btn-outline btn-sm" id="stopLatencyBtn" disabled><i data-lucide="square"></i> Stop</button>
+        </div>
+        <div style="position:relative;height:260px;"><canvas id="latencyChart"></canvas></div>
+        <div id="latencyStats" class="results-grid"></div>
+      </section>
+
+      <!-- Terminal -->
+      <section class="tool-panel hidden" id="panel-terminal" style="padding:0;background:transparent;border:none;">
+        <div class="terminal-box">
+          <div class="terminal-bar">
+            <div class="term-dots"><span style="background:#ff5f56"></span><span style="background:#ffbd2e"></span><span style="background:#27c93f"></span></div>
+            <span class="mono" style="color:var(--text-muted);font-size:0.78rem;">guest@quickutils:~</span>
+            <span style="width:36px;"></span>
+          </div>
+          <div id="termOutput"><span style="color:#34d399;">QuickUtils Network Terminal v2.0</span><br>Type 'help' for available commands.<br><br></div>
+          <div class="term-input-row">
+            <span style="color:#34d399;">guest@net~$</span>
+            <input type="text" id="termInput" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+      </section>
+
+      <section class="qu-guide-section" id="quGuideSection">
+        <h2 style="font-size:1.2rem;margin-bottom:0.5rem;">About Network Tools — Client-Side Engineering Reference</h2>
+        <p style="font-size:0.9rem;">All IP calculations, 32-bit bitwise CIDR visualizations, HTTP security header grading, IPv6 expansions, and MAC OUI lookups execute locally in your browser. Live DNS queries use Cloudflare and Google DNS-over-HTTPS endpoints directly with zero server proxy.</p>
+        <div style="margin-top:1rem;padding-top:0.85rem;border-top:1px solid var(--border);display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.82rem;">
+          <a href="https://quickutils.top/" style="color:var(--accent);text-decoration:none;">QuickUtils Home</a>
+          <a href="https://quickutils.top/about.html" style="color:var(--accent);text-decoration:none;">About</a>
+          <a href="https://quickutils.top/contact.html" style="color:var(--accent);text-decoration:none;">Contact</a>
+          <a href="https://quickutils.top/privacy.html" style="color:var(--accent);text-decoration:none;">Privacy Policy</a>
+          <a href="https://quickutils.top/terms.html" style="color:var(--accent);text-decoration:none;">Terms of Use</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Command Palette Modal -->
+  <div class="cmd-overlay hidden" id="cmdOverlay">
+    <div class="cmd-modal" role="dialog" aria-label="Quick switch tools">
+      <input type="text" id="cmdInput" placeholder="Jump to a network tool...">
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils. All client-side tools run locally in your browser.</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
-
-<!-- redeploy trigger -->
