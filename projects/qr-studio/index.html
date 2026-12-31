@@ -1,130 +1,467 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>QR Studio — QR Code Generator & Scanner | QuickUtils</title>
-    <meta name="keywords" content="QuickUtils, qr, studio, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://quickutils.top/qr-studio/">
-    <meta property="og:url" content="https://quickutils.top/qr-studio/">
-    <meta property="og:type" content="website">
-    <meta name="description" content="Free QR code generator: create QR codes for URLs, WiFi, vCards, text, email, and phone. Customize colors, size, and download as PNG or SVG.">
-    <meta property="og:title" content="QR Studio — Free QR Code Generator">
-    <meta property="og:description" content="Create custom QR codes for URLs, WiFi, vCards, and more. Free, no signup.">
-    <meta property="og:image" content="https://qr.quickutils.top/og-image.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content="https://qr.quickutils.top/og-image.png">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📱</text></svg>">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"QR Studio","url":"https://qr.quickutils.top","applicationCategory":"UtilitiesApplication"}</script>
-    <meta name="theme-color" content="#ffffff">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>QR Studio — Custom QR Code Generator, Bulk ZIP/PDF &amp; Scanner | QuickUtils</title>
+  <meta name="description" content="Free client-side QR code generator and scanner with custom module shapes, gradients, logos, CTA frames, UPI payments, Calendar .ics, WiFi, vCard, Bulk CSV ZIP/PDF export, and WCAG scannability verification.">
+  <meta name="keywords" content="qr code generator, custom qr code, qr code with logo, upi qr generator, bulk qr generator zip pdf, qr scanner online, QuickUtils">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://qr.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="QuickUtils">
+  <meta property="og:url" content="https://qr.quickutils.top/">
+  <meta property="og:title" content="QR Studio — Custom QR Code Generator &amp; Verifier">
+  <meta property="og:description" content="Design scannable QR codes with gradients, logos, frames, UPI, Calendar .ics, bulk ZIP/PDF export, and built-in scanner — 100% browser-based.">
+  <meta property="og:image" content="https://qr.quickutils.top/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://qr.quickutils.top/og-image.png">
+  <meta name="theme-color" content="#7c5cff">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%237c5cff'/><rect x='11' y='11' width='17' height='17' rx='3' fill='none' stroke='%23fff' stroke-width='4'/><rect x='16.5' y='16.5' width='6' height='6' rx='1' fill='%23fff'/><rect x='36' y='11' width='17' height='17' rx='3' fill='none' stroke='%23fff' stroke-width='4'/><rect x='41.5' y='16.5' width='6' height='6' rx='1' fill='%23fff'/><rect x='11' y='36' width='17' height='17' rx='3' fill='none' stroke='%23fff' stroke-width='4'/><rect x='16.5' y='41.5' width='6' height='6' rx='1' fill='%23fff'/><rect x='36' y='36' width='8' height='8' rx='1.5' fill='%23fff'/><rect x='46' y='46' width='7' height='7' rx='1.5' fill='%23fff'/></svg>">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"QR Studio","url":"https://qr.quickutils.top/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Client-side QR code generator, bulk ZIP/PDF exporter, and built-in QR scanner & contrast verifier."}
+  </script>
+  <link rel="stylesheet" href="quickutils-core.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand">📱 QR Studio</a>
-        <div class="nav-links">
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
-        </div>
-    </div></nav>
-    <main class="container" style="margin-top:1.5rem">
-        <div class="qr-layout">
-            <div class="qr-controls glass-card">
-                <h3>📝 Content</h3>
-                <div class="type-tabs">
-                    <button class="type-btn active" data-type="url">🔗 URL</button>
-                    <button class="type-btn" data-type="text">📝 Text</button>
-                    <button class="type-btn" data-type="wifi">📶 WiFi</button>
-                    <button class="type-btn" data-type="vcard">👤 vCard</button>
-                    <button class="type-btn" data-type="email">📧 Email</button>
-                    <button class="type-btn" data-type="phone">📞 Phone</button>
-                </div>
-                <div class="type-panel active" id="type-url"><label>URL<input type="url" id="qrUrl" placeholder="https://example.com" value="https://quickutils.top"></label></div>
-                <div class="type-panel" id="type-text"><label>Text<textarea id="qrText" rows="4" placeholder="Enter text..."></textarea></label></div>
-                <div class="type-panel" id="type-wifi">
-                    <label>SSID<input type="text" id="wifiSsid" placeholder="Network name"></label>
-                    <label>Password<input type="text" id="wifiPass" placeholder="Password"></label>
-                    <label>Encryption<select id="wifiEnc"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="">None</option></select></label>
-                </div>
-                <div class="type-panel" id="type-vcard">
-                    <label>Name<input type="text" id="vcName" placeholder="John Doe"></label>
-                    <label>Phone<input type="tel" id="vcPhone" placeholder="+1234567890"></label>
-                    <label>Email<input type="email" id="vcEmail" placeholder="john@example.com"></label>
-                    <label>Org<input type="text" id="vcOrg" placeholder="Company"></label>
-                </div>
-                <div class="type-panel" id="type-email">
-                    <label>Email<input type="email" id="emailAddr" placeholder="user@example.com"></label>
-                    <label>Subject<input type="text" id="emailSubj" placeholder="Subject"></label>
-                    <label>Body<textarea id="emailBody" rows="3" placeholder="Message..."></textarea></label>
-                </div>
-                <div class="type-panel" id="type-phone"><label>Phone Number<input type="tel" id="phoneNum" placeholder="+1234567890"></label></div>
-                <hr style="border-color:var(--border);margin:1rem 0">
-                <h3>🎨 Style</h3>
-                <div class="style-row">
-                    <label>Foreground<input type="color" id="qrFg" value="#000000"></label>
-                    <label>Background<input type="color" id="qrBg" value="#ffffff"></label>
-                    <label>Size<input type="range" id="qrSize" min="128" max="1024" value="512"><span id="qrSizeVal">512px</span></label>
-                    <label>Error Correction<select id="qrEcc"><option value="L">Low (7%)</option><option value="M" selected>Medium (15%)</option><option value="Q">Quartile (25%)</option><option value="H">High (30%)</option></select></label>
-                </div>
-                <button class="btn btn-primary w-full mt-3" id="generateBtn">⚡ Generate QR Code</button>
-            </div>
-            <div class="qr-preview glass-card">
-                <h3>Preview</h3>
-                <div class="qr-canvas-wrap"><canvas id="qrCanvas" width="512" height="512"></canvas></div>
-                <div class="qr-actions">
-                    <button class="btn btn-secondary" id="downloadPng">📥 Download PNG</button>
-                    <button class="btn btn-secondary" id="downloadSvg">📥 Download SVG</button>
-                    <button class="btn btn-secondary" id="copyQr">📋 Copy</button>
-                </div>
-                <div class="qr-data-info mt-2 text-muted" id="qrDataInfo"></div>
-            </div>
-        </div>
-        <div class="glass-card mt-3" style="padding:1.5rem">
-            <h3>📦 Bulk Generator</h3>
-            <p class="text-muted" style="font-size:0.85rem">Paste one URL/text per line to generate multiple QR codes at once.</p>
-            <textarea id="bulkInput" rows="4" placeholder="https://example.com&#10;https://another.com"></textarea>
-            <button class="btn btn-primary mt-2" id="bulkBtn">Generate All</button>
-            <div id="bulkResults" class="bulk-grid mt-2"></div>
-        </div>
-    </main>
-    <footer class="footer"><div class="container copyright">© 2026 QuickUtils. All rights reserved.</div></footer>
-    <script src="quickutils-core.js"></script>
-    <script src="script.js"></script>
+  <header class="qr-nav">
+    <div class="container qr-nav-inner">
+      <a href="https://quickutils.top" class="qr-brand">
+        <span class="qr-brand-badge"><i data-lucide="qr-code" class="icon-lg"></i></span>
+        <span>QR Studio</span>
+      </a>
 
+      <nav class="qr-main-tabs" role="tablist" aria-label="QR Studio Workspace">
+        <button class="main-tab active" data-view="create" role="tab" aria-selected="true" type="button">
+          <i data-lucide="sparkles" class="icon"></i><span>Create</span>
+        </button>
+        <button class="main-tab" data-view="bulk" role="tab" aria-selected="false" type="button">
+          <i data-lucide="layers" class="icon"></i><span>Bulk</span>
+        </button>
+        <button class="main-tab" data-view="scan" role="tab" aria-selected="false" type="button">
+          <i data-lucide="scan-line" class="icon"></i><span>Scan / Verify</span>
+        </button>
+      </nav>
 
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About QR Studio — QR Code Generator & Scanner — Developer & Engineering Reference</h2>
-    <p style="margin-bottom:1.1rem;">Free QR code generator: create QR codes for URLs, WiFi, vCards, text, email, and phone. Customize colors, size, and download as PNG or SVG. Built as part of the open-source QuickUtils ecosystem, QR Studio — QR Code Generator & Scanner delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Validate edge cases directly in the browser before pasting expressions, schemas, or configurations into production repositories.</li>
-      <li style="margin-bottom:0.45rem;">Use keyboard shortcuts (press ? anytime) to speed up repeated formatting, testing, or debugging cycles.</li>
-      <li style="margin-bottom:0.45rem;">Because every calculation runs strictly in local client-side JavaScript, proprietary code, internal IP ranges, and API payloads never leave your machine.</li>
-      <li style="margin-bottom:0.45rem;">Bookmark or share your session configuration cleanly without creating accounts or exposing API tokens.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this developer utility transmit my code, JSON, or network inputs to a remote server?</summary>
-      <p style="margin-top:0.45rem;">No. Core parsing, simulation, and formatting run 100% locally in your browser runtime so sensitive developer data remains private.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does QR Studio — QR Code Generator & Scanner work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+      <div class="qr-nav-right">
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="icon-btn" title="Support QuickUtils">
+          <i data-lucide="coffee" class="icon"></i><span>Support</span>
+        </a>
+        <button id="themeBtn" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle theme">
+          <i data-lucide="sun" class="icon" id="themeIcon"></i>
+        </button>
+      </div>
     </div>
-  </section>
+  </header>
 
+  <main class="qr-container">
+    <!-- ═══ VIEW 1: CREATE ═══ -->
+    <section class="view-pane active" id="view-create">
+      <div class="qr-layout">
+        <!-- Left Controls Column -->
+        <div class="qr-card">
+          <div class="qr-card-head">
+            <h2 class="qr-section-title"><i data-lucide="file-text" class="icon"></i> Content</h2>
+            <span style="font-size:0.75rem;color:var(--qr-muted);">Live preview · 100% local</span>
+          </div>
+
+          <div class="type-tabs" role="tablist" aria-label="QR Content Type">
+            <button class="type-btn active" data-type="url" type="button"><i data-lucide="link" class="icon-sm"></i> URL</button>
+            <button class="type-btn" data-type="text" type="button"><i data-lucide="align-left" class="icon-sm"></i> Text</button>
+            <button class="type-btn" data-type="wifi" type="button"><i data-lucide="wifi" class="icon-sm"></i> Wi-Fi</button>
+            <button class="type-btn" data-type="vcard" type="button"><i data-lucide="contact" class="icon-sm"></i> vCard</button>
+            <button class="type-btn" data-type="email" type="button"><i data-lucide="mail" class="icon-sm"></i> Email</button>
+            <button class="type-btn" data-type="phone" type="button"><i data-lucide="phone" class="icon-sm"></i> Phone</button>
+            <button class="type-btn" data-type="upi" type="button"><i data-lucide="indian-rupee" class="icon-sm"></i> UPI</button>
+            <button class="type-btn" data-type="calendar" type="button"><i data-lucide="calendar-plus" class="icon-sm"></i> Event</button>
+            <button class="type-btn" data-type="sms" type="button"><i data-lucide="message-circle" class="icon-sm"></i> WA / SMS</button>
+            <button class="type-btn" data-type="geo" type="button"><i data-lucide="map-pin" class="icon-sm"></i> Geo</button>
+          </div>
+
+          <!-- Content Panels -->
+          <div class="type-panel active" id="type-url">
+            <div class="qr-field"><label for="qrUrl">Website URL</label><input type="url" id="qrUrl" placeholder="https://example.com" value="https://quickutils.top"></div>
+          </div>
+          <div class="type-panel" id="type-text">
+            <div class="qr-field"><label for="qrText">Plain Text</label><textarea id="qrText" rows="3" placeholder="Enter any message or code..."></textarea></div>
+          </div>
+          <div class="type-panel" id="type-wifi">
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="wifiSsid">Network Name (SSID)</label><input type="text" id="wifiSsid" placeholder="MyHomeWiFi"></div>
+              <div class="qr-field"><label for="wifiPass">Password</label><input type="text" id="wifiPass" placeholder="Password"></div>
+            </div>
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="wifiEnc">Security</label><select id="wifiEnc"><option value="WPA">WPA / WPA2 / WPA3</option><option value="WEP">WEP</option><option value="nopass">Open (No Password)</option></select></div>
+              <label class="toggle-row" style="margin-top:1.1rem;"><span>Hidden network</span><input type="checkbox" id="wifiHidden"></label>
+            </div>
+          </div>
+          <div class="type-panel" id="type-vcard">
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="vcName">Full Name</label><input type="text" id="vcName" placeholder="Asha Rao"></div>
+              <div class="qr-field"><label for="vcOrg">Organization</label><input type="text" id="vcOrg" placeholder="Acme Studio"></div>
+            </div>
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="vcTitle">Job Title</label><input type="text" id="vcTitle" placeholder="Product Designer"></div>
+              <div class="qr-field"><label for="vcPhone">Phone</label><input type="tel" id="vcPhone" placeholder="+91 9876543210"></div>
+            </div>
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="vcEmail">Email</label><input type="email" id="vcEmail" placeholder="asha@example.com"></div>
+              <div class="qr-field"><label for="vcUrl">Website</label><input type="url" id="vcUrl" placeholder="https://example.com"></div>
+            </div>
+          </div>
+          <div class="type-panel" id="type-email">
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="emailAddr">Recipient Email</label><input type="email" id="emailAddr" placeholder="hello@example.com"></div>
+              <div class="qr-field"><label for="emailSubj">Subject</label><input type="text" id="emailSubj" placeholder="Quick question"></div>
+            </div>
+            <div class="qr-field"><label for="emailBody">Message</label><textarea id="emailBody" rows="2" placeholder="Write your message..."></textarea></div>
+          </div>
+          <div class="type-panel" id="type-phone">
+            <div class="qr-field"><label for="phoneNum">Phone Number</label><input type="tel" id="phoneNum" placeholder="+1 555 234 5678"></div>
+          </div>
+          <div class="type-panel" id="type-upi">
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="upiPa">UPI ID (VPA)</label><input type="text" id="upiPa" placeholder="merchant@upi"></div>
+              <div class="qr-field"><label for="upiPn">Payee Name</label><input type="text" id="upiPn" placeholder="My Store"></div>
+            </div>
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="upiAm">Amount (optional)</label><input type="number" id="upiAm" min="0" step="0.01" placeholder="499.00"></div>
+              <div class="qr-field"><label for="upiCu">Currency</label><input type="text" id="upiCu" value="INR" maxlength="3"></div>
+            </div>
+            <div class="qr-field"><label for="upiTn">Transaction Note</label><input type="text" id="upiTn" placeholder="Order #1024"></div>
+          </div>
+          <div class="type-panel" id="type-calendar">
+            <div class="qr-field"><label for="calSummary">Event Title</label><input type="text" id="calSummary" placeholder="Product Launch Meetup"></div>
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="calStart">Start Date &amp; Time</label><input type="datetime-local" id="calStart"></div>
+              <div class="qr-field"><label for="calEnd">End Date &amp; Time</label><input type="datetime-local" id="calEnd"></div>
+            </div>
+            <div class="qr-field"><label for="calLocation">Location</label><input type="text" id="calLocation" placeholder="Bengaluru / Google Meet"></div>
+            <div class="qr-field"><label for="calDesc">Description</label><textarea id="calDesc" rows="2" placeholder="Agenda or joining link..."></textarea></div>
+          </div>
+          <div class="type-panel" id="type-sms">
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="smsChannel">Channel</label><select id="smsChannel"><option value="whatsapp">WhatsApp (wa.me)</option><option value="sms">SMS Message</option></select></div>
+              <div class="qr-field"><label for="smsNum">Phone Number (with country code)</label><input type="tel" id="smsNum" placeholder="+919876543210"></div>
+            </div>
+            <div class="qr-field"><label for="smsMsg">Pre-filled Message</label><textarea id="smsMsg" rows="2" placeholder="Hi! I scanned your QR code..."></textarea></div>
+          </div>
+          <div class="type-panel" id="type-geo">
+            <div class="qr-grid-2">
+              <div class="qr-field"><label for="geoLat">Latitude</label><input type="number" id="geoLat" step="0.000001" placeholder="12.971599" value="12.971599"></div>
+              <div class="qr-field"><label for="geoLng">Longitude</label><input type="number" id="geoLng" step="0.000001" placeholder="77.594566" value="77.594566"></div>
+            </div>
+            <div class="qr-field"><label for="geoLabel">Place Label (optional)</label><input type="text" id="geoLabel" placeholder="Bengaluru City Center"></div>
+          </div>
+
+          <hr class="qr-divider">
+
+          <!-- Styling Section -->
+          <div class="qr-card-head">
+            <h2 class="qr-section-title"><i data-lucide="palette" class="icon"></i> Style &amp; Branding</h2>
+            <button class="qr-btn qr-btn-sm" id="savePresetBtn" type="button"><i data-lucide="bookmark-plus" class="icon-sm"></i> Save Preset</button>
+          </div>
+
+          <div class="qr-field">
+            <span class="qr-label">Quick Presets</span>
+            <div class="preset-row" id="presetRow"></div>
+          </div>
+
+          <div class="qr-grid-2">
+            <div class="qr-field">
+              <label for="dotStyle">Module Shape</label>
+              <select id="dotStyle">
+                <option value="rounded" selected>Rounded</option>
+                <option value="square">Square</option>
+                <option value="dots">Dots</option>
+                <option value="classy">Classy</option>
+                <option value="classy-rounded">Classy Rounded</option>
+                <option value="extra-rounded">Extra Rounded</option>
+              </select>
+            </div>
+            <div class="qr-field">
+              <label for="cornerSquareStyle">Corner Eye Shape</label>
+              <select id="cornerSquareStyle">
+                <option value="extra-rounded" selected>Extra Rounded</option>
+                <option value="square">Square</option>
+                <option value="dot">Dot</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="qr-grid-2">
+            <div class="qr-field">
+              <label for="cornerDotStyle">Corner Pupil Shape</label>
+              <select id="cornerDotStyle">
+                <option value="dot" selected>Dot</option>
+                <option value="square">Square</option>
+              </select>
+            </div>
+            <div class="qr-field">
+              <span class="qr-label">Color Fill Mode</span>
+              <div class="seg-group cols-3" id="gradModeBar">
+                <button class="seg-btn active" data-grad="solid" type="button">Solid</button>
+                <button class="seg-btn" data-grad="linear" type="button">Linear</button>
+                <button class="seg-btn" data-grad="radial" type="button">Radial</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="color-pair mb-2">
+            <div class="qr-field" style="margin:0;">
+              <label for="qrFgHex">Foreground</label>
+              <div class="color-input-wrap">
+                <input type="color" id="qrFg" value="#111827" aria-label="Foreground color picker">
+                <input type="text" id="qrFgHex" value="#111827" maxlength="7" aria-label="Foreground hex color">
+              </div>
+            </div>
+            <button class="swap-btn" id="swapColorsBtn" type="button" title="Swap foreground & background" aria-label="Swap colors">
+              <i data-lucide="arrow-left-right" class="icon"></i>
+            </button>
+            <div class="qr-field" style="margin:0;">
+              <label for="qrBgHex">Background</label>
+              <div class="color-input-wrap">
+                <input type="color" id="qrBg" value="#ffffff" aria-label="Background color picker">
+                <input type="text" id="qrBgHex" value="#ffffff" maxlength="7" aria-label="Background hex color">
+              </div>
+            </div>
+          </div>
+
+          <div class="qr-grid-2 hidden" id="gradEndRow" style="margin-top:0.75rem;">
+            <div class="qr-field" style="margin:0;">
+              <label for="qrFg2Hex">Gradient End Color</label>
+              <div class="color-input-wrap">
+                <input type="color" id="qrFg2" value="#6366f1" aria-label="Gradient end color picker">
+                <input type="text" id="qrFg2Hex" value="#6366f1" maxlength="7" aria-label="Gradient end hex">
+              </div>
+            </div>
+            <div class="qr-field" style="margin:0;">
+              <label for="gradAngle">Angle <span id="gradAngleVal">45°</span></label>
+              <input type="range" id="gradAngle" min="0" max="360" value="45">
+            </div>
+          </div>
+
+          <label class="toggle-row" style="margin-top:0.65rem;">
+            <span>Transparent background</span>
+            <input type="checkbox" id="transparentBg">
+          </label>
+
+          <div class="qr-grid-2" style="margin-top:0.5rem;">
+            <div class="qr-field">
+              <label for="qrSize">Export Size <span id="qrSizeVal">512px</span></label>
+              <input type="range" id="qrSize" min="256" max="1024" step="64" value="512">
+            </div>
+            <div class="qr-field">
+              <label for="qrMargin">Quiet Zone Margin <span id="qrMarginVal">16px</span></label>
+              <input type="range" id="qrMargin" min="0" max="48" step="4" value="16">
+            </div>
+          </div>
+
+          <div class="qr-field">
+            <span class="qr-label">Error Correction Level <span id="eccAutoHint" style="color:var(--qr-accent);font-size:0.72rem;"></span></span>
+            <div class="seg-group" id="eccBar" role="radiogroup" aria-label="Error Correction Level">
+              <button class="seg-btn" data-ecc="L" type="button" title="Low — 7% recovery">L · 7%</button>
+              <button class="seg-btn active" data-ecc="M" type="button" title="Medium — 15% recovery">M · 15%</button>
+              <button class="seg-btn" data-ecc="Q" type="button" title="Quartile — 25% recovery">Q · 25%</button>
+              <button class="seg-btn" data-ecc="H" type="button" title="High — 30% recovery (best for logos)">H · 30%</button>
+            </div>
+          </div>
+
+          <hr class="qr-divider">
+
+          <!-- Logo Overlay -->
+          <div class="qr-field">
+            <span class="qr-label">Center Logo Overlay (PNG / SVG — auto-bumps ECC to H)</span>
+            <div class="dropzone" id="logoDropzone" role="button" tabindex="0">
+              <i data-lucide="image-plus" class="icon"></i>
+              <span>Drag &amp; drop logo here, or click to browse</span>
+              <input type="file" id="logoInput" accept="image/png,image/svg+xml,image/jpeg,image/webp" class="hidden">
+            </div>
+            <div class="logo-preview-bar hidden" id="logoPreviewBar">
+              <img id="logoThumb" alt="Uploaded logo preview">
+              <span id="logoName" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+              <button class="qr-btn qr-btn-sm" id="removeLogoBtn" type="button"><i data-lucide="x" class="icon-sm"></i> Remove</button>
+            </div>
+          </div>
+
+          <!-- CTA Frame -->
+          <div class="qr-grid-2">
+            <div class="qr-field">
+              <label for="framePreset">CTA Frame</label>
+              <select id="framePreset">
+                <option value="">None</option>
+                <option value="SCAN ME">Scan Me</option>
+                <option value="WI-FI">Wi-Fi</option>
+                <option value="PAY HERE">Pay Here</option>
+                <option value="custom">Custom Label…</option>
+              </select>
+            </div>
+            <div class="qr-field">
+              <label for="framePos">Frame Label Position</label>
+              <select id="framePos">
+                <option value="bottom" selected>Bottom Banner</option>
+                <option value="top">Top Banner</option>
+              </select>
+            </div>
+          </div>
+          <div class="qr-field hidden" id="frameCustomWrap">
+            <label for="frameCustomText">Custom Frame Text</label>
+            <input type="text" id="frameCustomText" maxlength="24" placeholder="VISIT MENU">
+          </div>
+        </div>
+
+        <!-- Right Sticky Preview Column -->
+        <aside class="qr-preview-sticky">
+          <div class="qr-card">
+            <div class="qr-card-head">
+              <h2 class="qr-section-title"><i data-lucide="eye" class="icon"></i> Live Preview</h2>
+              <span class="scan-badge ok" id="scanBadge"><i data-lucide="shield-check" class="icon-sm"></i> Checking…</span>
+            </div>
+
+            <div class="qr-stage">
+              <div class="qr-frame-shell" id="frameShell">
+                <div id="qrMount" aria-live="polite"></div>
+                <div class="qr-frame-label" id="frameLabel">SCAN ME</div>
+              </div>
+            </div>
+
+            <div class="scan-warnings" id="scanWarnings"></div>
+
+            <div class="qr-actions">
+              <button class="qr-btn qr-btn-primary" id="downloadPng" type="button"><i data-lucide="download" class="icon"></i> Download PNG</button>
+              <button class="qr-btn" id="downloadSvg" type="button"><i data-lucide="file-code" class="icon"></i> Download SVG</button>
+              <button class="qr-btn" id="copyQr" type="button"><i data-lucide="copy" class="icon"></i> Copy Image</button>
+              <button class="qr-btn" id="selfVerifyBtn" type="button"><i data-lucide="scan-search" class="icon"></i> Verify Scan</button>
+            </div>
+            <button class="qr-btn" id="saveHistoryBtn" type="button" style="width:100%;margin-top:0.55rem;">
+              <i data-lucide="history" class="icon"></i> Save to Recent History
+            </button>
+
+            <div class="qr-meta" id="qrDataInfo">Ready</div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- History Panel (Last 20) -->
+      <section class="qr-card" style="margin-top:1.5rem;">
+        <div class="qr-card-head">
+          <h2 class="qr-section-title"><i data-lucide="history" class="icon"></i> Recent Codes (Saved Locally)</h2>
+          <button class="qr-btn qr-btn-sm" id="clearHistoryBtn" type="button"><i data-lucide="trash-2" class="icon-sm"></i> Clear</button>
+        </div>
+        <div class="history-grid" id="historyGrid">
+          <p style="color:var(--qr-muted);font-size:0.83rem;margin:0;">Click "Save to Recent History" or download a QR code to keep your last 20 codes here offline.</p>
+        </div>
+      </section>
+    </section>
+
+    <!-- ═══ VIEW 2: BULK GENERATOR ═══ -->
+    <section class="view-pane" id="view-bulk">
+      <div class="qr-card">
+        <div class="qr-card-head">
+          <h2 class="qr-section-title"><i data-lucide="layers" class="icon"></i> Bulk QR Generator (CSV &amp; Multiline)</h2>
+          <label class="qr-btn qr-btn-sm" style="cursor:pointer;">
+            <i data-lucide="upload" class="icon-sm"></i> Upload CSV
+            <input type="file" id="bulkCsvInput" accept=".csv,.txt" class="hidden">
+          </label>
+        </div>
+        <p style="color:var(--qr-muted);font-size:0.84rem;margin:0 0 0.75rem;">
+          Paste one value per line, or use <code>filename,data</code> CSV format. All codes inherit your active colors, shapes, logo, and error correction from the Create tab.
+        </p>
+        <div class="qr-field">
+          <textarea id="bulkInput" rows="6" placeholder="home,https://quickutils.top&#10;docs,https://tools.quickutils.top&#10;github,https://github.com/dayashimoga"></textarea>
+        </div>
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center;">
+          <button class="qr-btn qr-btn-primary" id="bulkBtn" type="button"><i data-lucide="sparkles" class="icon"></i> Generate Preview</button>
+          <button class="qr-btn" id="bulkZipBtn" type="button" disabled><i data-lucide="archive" class="icon"></i> Download ZIP</button>
+          <button class="qr-btn" id="bulkPdfBtn" type="button" disabled><i data-lucide="printer" class="icon"></i> Printable PDF Sheet</button>
+          <span id="bulkStatus" style="font-size:0.82rem;color:var(--qr-muted);"></span>
+        </div>
+        <div id="bulkResults" class="bulk-grid"></div>
+      </div>
+    </section>
+
+    <!-- ═══ VIEW 3: SCAN / VERIFY ═══ -->
+    <section class="view-pane" id="view-scan">
+      <div class="scanner-grid">
+        <div class="qr-card">
+          <div class="qr-card-head">
+            <h2 class="qr-section-title"><i data-lucide="camera" class="icon"></i> Scan via Webcam or Image</h2>
+            <span id="scannerEngineBadge" class="scan-badge ok">Initializing…</span>
+          </div>
+          <div class="scanner-video-wrap">
+            <video id="scanVideo" autoplay playsinline muted class="hidden"></video>
+            <div id="scanPlaceholder" style="color:var(--qr-muted);font-size:0.86rem;text-align:center;padding:2rem;">
+              <i data-lucide="scan-line" style="width:36px;height:36px;opacity:0.6;margin-bottom:0.5rem;"></i>
+              <div>Start webcam or upload a QR image to decode locally</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.9rem;">
+            <button class="qr-btn qr-btn-primary" id="startCamBtn" type="button"><i data-lucide="video" class="icon"></i> Start Camera</button>
+            <button class="qr-btn" id="stopCamBtn" type="button" disabled><i data-lucide="video-off" class="icon"></i> Stop</button>
+            <label class="qr-btn" style="cursor:pointer;">
+              <i data-lucide="upload" class="icon"></i> Upload Image
+              <input type="file" id="scanFileInput" accept="image/*" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <div class="qr-card">
+          <div class="qr-card-head">
+            <h2 class="qr-section-title"><i data-lucide="check-circle-2" class="icon"></i> Decoded Output</h2>
+            <button class="qr-btn qr-btn-sm" id="copyScanBtn" type="button" disabled><i data-lucide="copy" class="icon-sm"></i> Copy</button>
+          </div>
+          <div class="scan-result-box" id="scanResult">No QR code decoded yet.</div>
+          <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:0.9rem;">
+            <a class="qr-btn qr-btn-primary hidden" id="openScanUrlBtn" target="_blank" rel="noopener"><i data-lucide="external-link" class="icon"></i> Open Link</a>
+            <button class="qr-btn" id="verifyCurrentBtn" type="button"><i data-lucide="shield-check" class="icon"></i> Verify Current Created QR</button>
+          </div>
+          <p id="verifyNote" style="font-size:0.8rem;color:var(--qr-muted);margin-top:0.85rem;line-height:1.55;">
+            Tip: Always run <strong>Verify Current Created QR</strong> after adding a custom logo, gradient, or low-contrast color palette to confirm real decoders read it reliably.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEO Guide & Legal Footer (Preserved for AdSense Compliance) -->
+    <section class="qu-guide-section qr-card" id="quGuideSection" style="margin-top:2rem;line-height:1.75;color:var(--qr-muted);">
+      <h2 style="font-size:1.3rem;margin-bottom:0.7rem;color:var(--qr-text);">About QR Studio — Standards-Compliant QR Design &amp; Scannability Guide</h2>
+      <p style="margin-bottom:1rem;">QR Studio generates true ISO/IEC 18004 scannable QR codes entirely inside your browser using Reed-Solomon error correction, customizable dot and eye geometry, gradients, logo cutouts, and CTA frames. No URLs, Wi-Fi passwords, vCards, UPI payment IDs, or uploaded images ever leave your device.</p>
+      <h3 style="font-size:1.02rem;margin-bottom:0.5rem;color:var(--qr-text);">Best Practices for Printable &amp; Branded QR Codes</h3>
+      <ul style="padding-left:1.3rem;margin-bottom:1.1rem;">
+        <li style="margin-bottom:0.4rem;"><strong>Maintain Strong Contrast:</strong> Keep a WCAG contrast ratio above 4.5:1 with dark foreground modules on a light background for reliable scanning in dim lighting.</li>
+        <li style="margin-bottom:0.4rem;"><strong>Use ECC H (30%) with Logos:</strong> Center logos cover data modules; High error correction allows up to 30% damage recovery so cameras decode effortlessly.</li>
+        <li style="margin-bottom:0.4rem;"><strong>Preserve Quiet Zone Margins:</strong> Leave at least 4 modules (or 12–20px) of clean border around the code so camera detectors lock onto the three corner finder eyes.</li>
+        <li style="margin-bottom:0.4rem;"><strong>Self-Verify Before Printing:</strong> Run the built-in <em>Scan / Verify</em> tab on your finished design before exporting bulk ZIP archives or printable PDF sheets.</li>
+      </ul>
+      <details style="margin-bottom:0.6rem;padding:0.7rem 0.9rem;border:1px solid var(--qr-border);border-radius:10px;">
+        <summary style="cursor:pointer;font-weight:600;color:var(--qr-text);">Does QR Studio work offline?</summary>
+        <p style="margin-top:0.4rem;">Yes. After your first visit, QR Studio's Service Worker caches the app shell locally so you can generate and scan QR codes offline.</p>
+      </details>
+      <details style="padding:0.7rem 0.9rem;border:1px solid var(--qr-border);border-radius:10px;">
+        <summary style="cursor:pointer;font-weight:600;color:var(--qr-text);">Are my Wi-Fi credentials, UPI IDs, or vCards sent to a server?</summary>
+        <p style="margin-top:0.4rem;">Never. Encoding, styling, ZIP/PDF generation, history storage, and camera decoding execute 100% locally in your browser.</p>
+      </details>
+      <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--qr-border);display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.84rem;">
+        <a href="https://quickutils.top/" style="color:var(--qr-accent);text-decoration:none;">QuickUtils Home</a>
+        <a href="https://quickutils.top/about.html" style="color:var(--qr-accent);text-decoration:none;">About</a>
+        <a href="https://quickutils.top/contact.html" style="color:var(--qr-accent);text-decoration:none;">Contact</a>
+        <a href="https://quickutils.top/privacy.html" style="color:var(--qr-accent);text-decoration:none;">Privacy Policy</a>
+        <a href="https://quickutils.top/terms.html" style="color:var(--qr-accent);text-decoration:none;">Terms of Use</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="qr-toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- Pinned Zero-Cost Browser Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/qr-code-styling@1.9.2/lib/qr-code-styling.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script src="qr-encoders.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>
-
-<!-- redeploy trigger -->

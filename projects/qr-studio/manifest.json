@@ -1,9 +1,17 @@
 {
-  "name": "QR Studio",
+  "name": "QR Studio — Custom QR Generator & Scanner",
   "short_name": "QR Studio",
-  "description": "QR Studio — Free, privacy-first browser utility by QuickUtils.",
+  "description": "Free, offline-capable QR code generator and scanner with custom shapes, gradients, logos, frames, UPI, Calendar .ics, Bulk ZIP/PDF, and WCAG contrast verification.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f0f14",
-  "theme_color": "#6366f1"
+  "background_color": "#0c0d14",
+  "theme_color": "#7c5cff",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'><rect width='128' height='128' rx='26' fill='%237c5cff'/><rect x='22' y='22' width='34' height='34' rx='6' fill='none' stroke='%23fff' stroke-width='8'/><rect x='33' y='33' width='12' height='12' rx='2' fill='%23fff'/><rect x='72' y='22' width='34' height='34' rx='6' fill='none' stroke='%23fff' stroke-width='8'/><rect x='83' y='33' width='12' height='12' rx='2' fill='%23fff'/><rect x='22' y='72' width='34' height='34' rx='6' fill='none' stroke='%23fff' stroke-width='8'/><rect x='33' y='83' width='12' height='12' rx='2' fill='%23fff'/><rect x='72' y='72' width='16' height='16' rx='3' fill='%23fff'/><rect x='92' y='92' width='14' height='14' rx='3' fill='%23fff'/></svg>",
+      "sizes": "128x128 192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
