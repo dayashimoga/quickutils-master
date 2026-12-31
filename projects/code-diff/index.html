@@ -1,162 +1,110 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Code Diff — LCS Side-by-Side & Unified Patch Comparator | QuickUtils</title>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebApplication",
-        "name": "Code Diff",
-        "url": "https://diff.quickutils.top/",
-        "description": "Compare two code or text blocks with a true LCS diff algorithm, side-by-side and unified views, whitespace/case filters, and .patch export.",
-        "applicationCategory": "DeveloperApplication",
-        "operatingSystem": "All",
-        "offers": {
-            "@type": "Offer",
-            "price": "0.00",
-            "priceCurrency": "USD"
-        }
-    }
-    </script>
-    <link rel="canonical" href="https://diff.quickutils.top/">
-    <meta name="keywords" content="code diff, online diff tool, unified patch generator, side by side diff, LCS diff, compare code, QuickUtils">
-    <meta name="robots" content="index, follow">
-    <meta property="og:title" content="Code Diff — Side-by-Side & Unified Patch Comparator | QuickUtils">
-    <meta property="og:description" content="Compare code and text blocks locally in your browser with LCS line matching, side-by-side view, unified diff, and .patch download.">
-    <meta property="og:url" content="https://diff.quickutils.top/">
-    <meta property="og:site_name" content="QuickUtils">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Compare two code or text blocks locally in your browser with a true LCS diff algorithm, side-by-side and unified views, whitespace/case filters, and .patch export.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
-    <link rel="manifest" href="manifest.json">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#0f0f14">
-    <style>
-      .diff-toolbar { display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center; justify-content:space-between; margin:1rem 0; }
-      .diff-controls { display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center; }
-      .diff-stats { display:flex; gap:0.75rem; flex-wrap:wrap; font-size:0.85rem; font-family:var(--font-mono,monospace); }
-      .stat-add { color:#4ade80; background:rgba(34,197,94,0.12); padding:0.2rem 0.6rem; border-radius:6px; }
-      .stat-del { color:#f87171; background:rgba(239,68,68,0.12); padding:0.2rem 0.6rem; border-radius:6px; }
-      .stat-eq  { color:#a0a0b8; background:rgba(255,255,255,0.06); padding:0.2rem 0.6rem; border-radius:6px; }
-      .diff-table { width:100%; border-collapse:collapse; font-family:var(--font-mono,monospace); font-size:0.84rem; line-height:1.5; }
-      .diff-table td { padding:2px 8px; vertical-align:top; white-space:pre-wrap; word-break:break-word; }
-      .diff-ln { width:44px; text-align:right; color:#6b6b80; user-select:none; border-right:1px solid rgba(255,255,255,0.06); }
-      .diff-add { background:rgba(34,197,94,0.14); color:#bbf7d0; }
-      .diff-del { background:rgba(239,68,68,0.14); color:#fecaca; }
-      .diff-eq  { background:transparent; color:var(--text,#e8e8ef); }
-      .diff-empty { background:rgba(255,255,255,0.02); }
-      .check-pill { display:inline-flex; align-items:center; gap:0.35rem; font-size:0.85rem; color:var(--text-secondary,#a0a0b8); cursor:pointer; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Diff — Side-by-Side &amp; Unified Patch Tool | QuickUtils</title>
+  <meta name="description" content="Compare code side-by-side or unified inline with ignore-whitespace/case toggles, JSON formatter, drag-and-drop file loading, Prev/Next change jump, .diff/.patch export, and shareable URLs.">
+  <link rel="canonical" href="https://code-diff.quickutils.top/">
+  <meta property="og:title" content="Code Diff | QuickUtils">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Code Diff","url":"https://code-diff.quickutils.top/","applicationCategory":"DeveloperApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
+  </script>
 </head>
-<body class="grid-bg">
-    <nav class="navbar glass-nav"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand holo-text">📝 Code Diff</a>
-        <div class="nav-links">
-            <a href="https://quickutils.top/tools.html">All Tools</a>
-            <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn" aria-label="Toggle theme">🌙</button>
+<body>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-diff" viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="21"/><path d="M5 10l3 3-3 3"/><path d="M19 10l-3 3 3 3"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    </defs>
+  </svg>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="https://quickutils.top" class="brand">
+        <span class="brand-badge"><svg class="icon"><use href="#i-diff"/></svg></span>
+        <span>Code Diff</span>
+      </a>
+      <div class="nav-links">
+        <div class="switcher-wrap">
+          <button class="btn" id="switcherBtn" type="button"><svg class="icon"><use href="#i-grid"/></svg>Apps</button>
+          <div class="switcher-menu" id="switcherMenu">
+            <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+            <a href="https://cron-builder.quickutils.top">Cron Builder <small>Dev</small></a>
+            <a href="https://canvas-studio.quickutils.top">Canvas Studio <small>Art</small></a>
+            <a href="https://physics-sandbox.quickutils.top">Physics Sandbox <small>Sim</small></a>
+            <a href="https://retro-games.quickutils.top">Retro Arcade <small>20 Games</small></a>
+          </div>
         </div>
-    </div></nav>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon"><use href="#i-heart"/></svg>Support</a>
+      </div>
+    </div>
+  </nav>
 
-    <main class="container py-4">
-        <div class="hero-section text-center mb-4">
-            <h1 class="gradient-text">Code Diff Studio</h1>
-            <p class="text-muted">Privacy-first LCS line diffing with side-by-side view, unified diff, and .patch export — 100% client-side.</p>
+  <main class="container">
+    <div class="toolbar">
+      <div class="tool-group">
+        <button class="btn active" id="modeSplit" type="button">Side-by-Side</button>
+        <button class="btn" id="modeUnified" type="button">Unified Inline</button>
+        <button class="btn" id="optWs" type="button">Ignore Whitespace</button>
+        <button class="btn" id="optCase" type="button">Ignore Case</button>
+        <button class="btn active" id="optWrap" type="button">Word Wrap</button>
+      </div>
+      <div class="tool-group">
+        <button class="btn" id="formatBtn" type="button">Format JSON</button>
+        <button class="btn" id="swapBtn" type="button">Swap</button>
+        <button class="btn" id="exportPatchBtn" type="button">Export .patch</button>
+        <button class="btn btn-primary" id="shareBtn" type="button">Share Diff</button>
+      </div>
+    </div>
+
+    <div class="inputs-grid">
+      <div class="pane-card">
+        <div class="pane-head"><span>Original (Left) — Drop file or paste</span><button class="btn" id="clearLeft" type="button" style="padding:2px 7px;font-size:0.7rem;">Clear</button></div>
+        <textarea id="leftInput" class="code-input" spellcheck="false"></textarea>
+      </div>
+      <div class="pane-card">
+        <div class="pane-head"><span>Modified (Right) — Drop file or paste</span><button class="btn" id="clearRight" type="button" style="padding:2px 7px;font-size:0.7rem;">Clear</button></div>
+        <textarea id="rightInput" class="code-input" spellcheck="false"></textarea>
+      </div>
+    </div>
+
+    <div class="diff-card">
+      <div class="toolbar" style="margin:0;border:none;border-bottom:1px solid var(--border);border-radius:0;">
+        <div class="tool-group">
+          <span class="badge add" id="statAdd">+0 additions</span>
+          <span class="badge del" id="statDel">-0 deletions</span>
+          <span class="badge" id="statChunks">0 changes</span>
         </div>
-
-        <div class="diff-toolbar">
-            <div class="diff-controls">
-                <button class="btn btn-secondary" id="sampleJsBtn" type="button">Load JS Sample</button>
-                <button class="btn btn-secondary" id="sampleJsonBtn" type="button">Load JSON Sample</button>
-                <button class="btn btn-secondary" id="swapBtn" type="button">⇄ Swap</button>
-                <button class="btn btn-secondary" id="clearBtn" type="button">Clear</button>
-            </div>
-            <div class="diff-controls">
-                <label class="check-pill"><input type="checkbox" id="ignoreWs"> Ignore whitespace</label>
-                <label class="check-pill"><input type="checkbox" id="ignoreCase"> Ignore case</label>
-                <select id="viewMode" class="form-control" style="width:auto;padding:0.35rem 0.65rem;">
-                    <option value="unified">Unified View</option>
-                    <option value="split">Side-by-Side View</option>
-                </select>
-            </div>
+        <div class="tool-group">
+          <button class="btn" id="prevChunk" type="button">↑ Prev Change</button>
+          <button class="btn" id="nextChunk" type="button">↓ Next Change</button>
         </div>
+      </div>
+      <div id="diffOutput" class="diff-view wrap"></div>
+    </div>
+  </main>
 
-        <div class="d-flex gap-4" style="flex-wrap:wrap;">
-            <div style="flex:1;min-width:280px;">
-                <label for="textA" class="text-muted">Original (Left / Before)</label>
-                <textarea id="textA" class="form-control" rows="14" placeholder="Paste original code or text..."></textarea>
-            </div>
-            <div style="flex:1;min-width:280px;">
-                <label for="textB" class="text-muted">Modified (Right / After)</label>
-                <textarea id="textB" class="form-control" rows="14" placeholder="Paste modified code or text..."></textarea>
-            </div>
-        </div>
+  <footer class="footer">
+    <div>© 2026 QuickUtils. All rights reserved. 100% client-side diffing — code never leaves your browser.</div>
+    <div style="margin-top:6px;">
+      <a href="https://quickutils.top/">Home</a>
+      <a href="https://quickutils.top/about.html">About</a>
+      <a href="https://quickutils.top/contact.html">Contact</a>
+      <a href="https://quickutils.top/privacy.html">Privacy</a>
+      <a href="https://quickutils.top/terms.html">Terms</a>
+    </div>
+  </footer>
 
-        <div class="diff-toolbar">
-            <div class="diff-controls">
-                <button class="btn btn-primary" id="diffBtn" type="button">Compare Differences</button>
-                <button class="btn btn-secondary" id="copyPatchBtn" type="button">📋 Copy .patch</button>
-                <button class="btn btn-secondary" id="downloadPatchBtn" type="button">⬇️ Download .patch</button>
-                <button class="btn btn-secondary" id="shareBtn" type="button">🔗 Share URL</button>
-            </div>
-            <div class="diff-stats" id="diffStats"></div>
-        </div>
-
-        <div class="glass-card p-4 mt-3">
-            <h2 style="font-size:1.15rem;margin-bottom:0.75rem;">Diff Result</h2>
-            <div id="diffOutput" style="overflow-x:auto;">
-                <p class="text-muted">Paste two snippets above or click "Load JS Sample", then click Compare Differences.</p>
-            </div>
-        </div>
-
-        <section class="glass-card p-4 mt-4" style="line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-            <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">How LCS Code Diffing Works</h2>
-            <p style="margin-bottom:1rem;">
-                Unlike naive line-by-line index comparisons (which break as soon as a single line is inserted or deleted at the top of a file),
-                QuickUtils Code Diff uses a <strong>Longest Common Subsequence (LCS)</strong> dynamic programming algorithm to align unchanged anchor lines
-                and isolate only the minimal set of insertions and deletions — the same core principle behind <code>git diff</code>.
-            </p>
-            <h3 style="font-size:1.05rem;margin-bottom:0.5rem;color:var(--text,#e8e8ef);">Key Features for Developers</h3>
-            <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-                <li><strong>Side-by-Side &amp; Unified Modes:</strong> Switch instantly between dual-column review and compact unified diff output.</li>
-                <li><strong>Noise Filters:</strong> Toggle <em>Ignore whitespace</em> or <em>Ignore case</em> when comparing reformatted code, JSON, or SQL queries.</li>
-                <li><strong>Standard Unified Patch Export:</strong> Copy or download a standard <code>.patch</code> file compatible with code reviews and issue trackers.</li>
-                <li><strong>100% Private Browser Execution:</strong> Proprietary source code, API configs, and environment files never leave your computer.</li>
-            </ul>
-            <h3 style="font-size:1.05rem;margin-bottom:0.5rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-            <details style="margin-bottom:0.65rem;">
-                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Is my source code sent to a server?</summary>
-                <p style="margin-top:0.4rem;">No. Every comparison, patch export, and URL share encoding runs strictly inside your browser's JavaScript runtime.</p>
-            </details>
-            <details style="margin-bottom:0.65rem;">
-                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">When should I use Unified vs. Side-by-Side view?</summary>
-                <p style="margin-top:0.4rem;">Side-by-Side view is ideal for wide screens when inspecting structural refactors, while Unified view works best on smaller screens or when copying patch snippets.</p>
-            </details>
-            <details>
-                <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">How does Share URL work without a backend database?</summary>
-                <p style="margin-top:0.4rem;">The Share button encodes both inputs into the URL fragment (<code>#state=...</code>), which stays client-side and is never transmitted in HTTP requests.</p>
-            </details>
-        </section>
-    </main>
-
-    <footer class="footer">
-        <div class="container text-center py-4" style="font-size:0.85rem;color:var(--text-muted,#8888a0);">
-            <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:0.5rem;">
-                <a href="https://quickutils.top/">QuickUtils Home</a>
-                <a href="https://quickutils.top/about.html">About</a>
-                <a href="https://quickutils.top/contact.html">Contact</a>
-                <a href="https://quickutils.top/privacy.html">Privacy Policy</a>
-                <a href="https://quickutils.top/terms.html">Terms of Use</a>
-            </div>
-            <div>&copy; 2026 QuickUtils. All rights reserved.</div>
-        </div>
-    </footer>
-
-    <script src="quickutils-core.js"></script>
-    <script src="script.js"></script>
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=2"></script>
 </body>
 </html>

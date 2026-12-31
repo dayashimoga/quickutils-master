@@ -54,7 +54,7 @@
   <main class="container">
     <header class="hero">
       <h1>Retro Games Arcade</h1>
-      <p>15 neon canvas classics with shared particle juice, chiptune Web Audio synth, CRT mode, touch controls &amp; Daily Challenge</p>
+      <p>20 neon canvas classics with procedural sprites, full-viewport stage, particle juice, chiptune Web Audio synth &amp; Daily Challenge</p>
     </header>
 
     <!-- Active Game Stage -->
@@ -71,6 +71,7 @@
       <div class="btn-row">
         <button class="btn btn-primary" id="startBtn" type="button">Start / Restart</button>
         <button class="btn" id="pauseBtn" type="button">Pause</button>
+        <button class="btn" id="fullscreenBtn" type="button">Fullscreen (F)</button>
         <button class="btn" id="dailyBtn" type="button">Daily Challenge</button>
       </div>
       <div style="font-size:0.76rem;color:var(--text-muted);" id="controlsHint">Controls: Arrow Keys / WASD · Space for Action · Click canvas for Puzzle/Board games</div>
@@ -85,7 +86,7 @@
 
     <!-- Category Filter & 15-Game Hub Grid -->
     <div class="filter-row" id="filterRow">
-      <button class="pill active" data-cat="All" type="button">All (15)</button>
+      <button class="pill active" data-cat="All" type="button">All (20)</button>
       <button class="pill" data-cat="Classic" type="button">Classic</button>
       <button class="pill" data-cat="Shooter" type="button">Shooter</button>
       <button class="pill" data-cat="Action" type="button">Action</button>
@@ -106,7 +107,8 @@
   </footer>
 
   <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
-  <script src="engine.js?v=2"></script>
-  <script src="script.js?v=2"></script>
+  <script src="engine.js?v=3"></script>
+  <script src="sprites.js?v=3"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

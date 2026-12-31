@@ -1,0 +1,112 @@
+:root {
+  --bg-base: #0b0d14;
+  --bg-card: #131622;
+  --bg-input: #1a1e2e;
+  --border: rgba(255, 255, 255, 0.08);
+  --accent: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --font-sans: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: var(--bg-base); color: var(--text-primary); font-family: var(--font-sans); }
+
+/* Dot-matrix infinite viewport */
+.studio-viewport {
+  position: fixed; inset: 0; overflow: hidden;
+  background-color: #0b0d14;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.studio-viewport.sketch-mode {
+  background-image: conic-gradient(#1a1e2e 90deg, #111420 90deg 180deg, #1a1e2e 180deg 270deg, #111420 270deg);
+  background-size: 24px 24px;
+}
+#mainCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+
+/* Floating Top-Center Mode Pill Bar */
+.top-pill {
+  position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 30;
+  background: rgba(19, 22, 34, 0.92); backdrop-filter: blur(12px);
+  border: 1px solid var(--border); border-radius: 999px; padding: 5px 8px;
+  display: flex; align-items: center; gap: 6px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+.mode-btn {
+  padding: 6px 14px; border-radius: 999px; border: none; background: transparent;
+  color: var(--text-muted); font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.15s;
+}
+.mode-btn.active { background: var(--accent); color: #fff; }
+
+/* Brand & Right Actions */
+.top-left {
+  position: fixed; top: 12px; left: 14px; z-index: 30;
+  background: rgba(19, 22, 34, 0.92); backdrop-filter: blur(12px);
+  border: 1px solid var(--border); border-radius: 10px; padding: 6px 12px;
+  display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text-primary); font-weight: 700; font-size: 0.88rem;
+}
+.top-right {
+  position: fixed; top: 12px; right: 14px; z-index: 30;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border);
+  background: rgba(26, 30, 46, 0.92); color: var(--text-primary);
+  font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: rgba(255, 255, 255, 0.1); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.support { color: #fb7185; border-color: rgba(251, 113, 133, 0.3); }
+
+.switcher-wrap { position: relative; }
+.switcher-menu { display: none; position: absolute; right: 0; top: calc(100% + 6px); width: 220px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 6px; z-index: 60; }
+.switcher-menu.open { display: grid; gap: 2px; }
+.switcher-menu a { padding: 7px 9px; border-radius: 6px; color: var(--text-primary); font-size: 0.78rem; text-decoration: none; display: flex; justify-content: space-between; }
+.switcher-menu a:hover { background: var(--bg-input); color: #c4b5fd; }
+
+/* Left Tool Rail */
+.tool-rail {
+  position: fixed; left: 14px; top: 68px; z-index: 25; width: 52px;
+  background: rgba(19, 22, 34, 0.92); backdrop-filter: blur(12px);
+  border: 1px solid var(--border); border-radius: 12px; padding: 6px;
+  display: flex; flex-direction: column; gap: 4px; max-height: calc(100vh - 88px); overflow-y: auto;
+}
+.tool-btn {
+  width: 38px; height: 36px; border-radius: 8px; border: 1px solid transparent;
+  background: transparent; color: var(--text-muted); font-size: 0.7rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+}
+.tool-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.tool-btn.active { background: var(--accent); color: #fff; }
+
+/* Right Inspector & Layers Drawer */
+.inspector {
+  position: fixed; right: 14px; top: 68px; z-index: 25; width: 248px;
+  background: rgba(19, 22, 34, 0.92); backdrop-filter: blur(12px);
+  border: 1px solid var(--border); border-radius: 12px; padding: 12px;
+  display: flex; flex-direction: column; gap: 10px; max-height: calc(100vh - 140px); overflow-y: auto;
+}
+.sec-lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+.swatch-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.swatch { height: 22px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.2); cursor: pointer; }
+.swatch.active { box-shadow: 0 0 0 2px #fff; }
+.select { background: var(--bg-input); color: var(--text-primary); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px; font-size: 0.78rem; width: 100%; }
+
+.layer-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; border-radius: 7px; background: var(--bg-input); border: 1px solid var(--border); font-size: 0.76rem; cursor: pointer; }
+.layer-row.active { border-color: var(--accent); }
+
+/* Bottom-Right Zoom Pill */
+.zoom-pill {
+  position: fixed; right: 14px; bottom: 14px; z-index: 25;
+  background: rgba(19, 22, 34, 0.92); border: 1px solid var(--border);
+  border-radius: 999px; padding: 4px 8px; display: flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 0.74rem;
+}
+
+.qu-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(10px); z-index: 120; background: var(--bg-card); border: 1px solid rgba(139, 92, 246, 0.5); color: var(--text-primary); padding: 9px 16px; border-radius: 10px; font-size: 0.8rem; opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
+.qu-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.icon { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; fill: none; flex-shrink: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }

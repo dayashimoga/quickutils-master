@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Canvas Studio — Unified Whiteboard &amp; Sketch Board | QuickUtils</title>
+  <meta name="description" content="Unified dual-mode Canvas Studio combining an infinite pan/zoom Whiteboard (shapes, arrows, sticky notes) and a multi-layer Art & Sketch Board (smooth Bézier brushes, flood fill, PNG/SVG export) with IndexedDB auto-save.">
+  <link rel="canonical" href="https://canvas-studio.quickutils.top/">
+  <meta property="og:title" content="Canvas Studio | QuickUtils">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Canvas Studio","url":"https://canvas-studio.quickutils.top/","applicationCategory":"DesignApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
+  </script>
+</head>
+<body>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></symbol>
+      <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/></symbol>
+      <symbol id="i-rect" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/></symbol>
+      <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></symbol>
+      <symbol id="i-diamond" viewBox="0 0 24 24"><polygon points="12 2 22 12 12 22 2 12"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M15.5 3H5a2 2 0 0 0-2 2v14c0 1.1.9 2 2 2h14a2 2 0 0 0 2-2V8.5L15.5 3Z"/><polyline points="14 3 14 9 20 9"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="studio-viewport" id="viewport">
+    <canvas id="mainCanvas"></canvas>
+  </div>
+
+  <a href="https://quickutils.top" class="top-left">
+    <svg class="icon" style="color:#a78bfa;"><use href="#i-pen"/></svg>
+    <span>Canvas Studio</span>
+  </a>
+
+  <div class="top-pill">
+    <button class="mode-btn active" data-mode="whiteboard" type="button">Infinite Whiteboard</button>
+    <button class="mode-btn" data-mode="sketch" type="button">Art &amp; Sketch Board</button>
+  </div>
+
+  <div class="top-right">
+    <button class="btn" id="undoBtn" type="button" title="Undo (Ctrl+Z)">Undo</button>
+    <button class="btn" id="redoBtn" type="button" title="Redo (Ctrl+Y)">Redo</button>
+    <button class="btn" id="exportSvgBtn" type="button">SVG</button>
+    <button class="btn btn-primary" id="exportPngBtn" type="button">PNG</button>
+    <div class="switcher-wrap">
+      <button class="btn" id="switcherBtn" type="button"><svg class="icon"><use href="#i-grid"/></svg></button>
+      <div class="switcher-menu" id="switcherMenu">
+        <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+        <a href="https://cron-builder.quickutils.top">Cron Builder <small>Dev</small></a>
+        <a href="https://physics-sandbox.quickutils.top">Physics Sandbox <small>Sim</small></a>
+        <a href="https://code-diff.quickutils.top">Code Diff <small>Dev</small></a>
+        <a href="https://retro-games.quickutils.top">Retro Arcade <small>20 Games</small></a>
+      </div>
+    </div>
+    <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn support"><svg class="icon"><use href="#i-heart"/></svg></a>
+  </div>
+
+  <!-- Left Tool Rail -->
+  <aside class="tool-rail">
+    <button class="tool-btn active" data-tool="pen" title="Brush / Freehand"><svg class="icon"><use href="#i-pen"/></svg></button>
+    <button class="tool-btn" data-tool="eraser" title="Eraser"><svg class="icon"><use href="#i-eraser"/></svg></button>
+    <button class="tool-btn" data-tool="rect" title="Rectangle"><svg class="icon"><use href="#i-rect"/></svg></button>
+    <button class="tool-btn" data-tool="ellipse" title="Ellipse"><svg class="icon"><use href="#i-circle"/></svg></button>
+    <button class="tool-btn" data-tool="diamond" title="Diamond"><svg class="icon"><use href="#i-diamond"/></svg></button>
+    <button class="tool-btn" data-tool="arrow" title="Arrow Connector"><svg class="icon"><use href="#i-arrow"/></svg></button>
+    <button class="tool-btn" data-tool="sticky" title="Sticky Note"><svg class="icon"><use href="#i-note"/></svg></button>
+    <button class="tool-btn" data-tool="pan" title="Pan (or Space+Drag)">PAN</button>
+  </aside>
+
+  <!-- Right Inspector & Layers -->
+  <aside class="inspector">
+    <div class="sec-lbl"><span>Brush / Stroke Style</span><span id="sizeLbl" style="font-family:var(--font-mono);color:#c4b5fd;">6px</span></div>
+    <select id="brushTip" class="select">
+      <option value="round">Round Smooth</option>
+      <option value="marker">Marker (Flat)</option>
+      <option value="highlighter">Highlighter (Translucent)</option>
+      <option value="airbrush">Airbrush Spray</option>
+      <option value="calligraphy">Calligraphy Nib</option>
+    </select>
+    <input id="sizeRange" type="range" min="1" max="48" value="6" style="width:100%;accent-color:var(--accent);">
+
+    <div class="sec-lbl">Color Swatches</div>
+    <div class="swatch-row" id="swatchRow"></div>
+    <input id="colorPicker" type="color" value="#8b5cf6" style="width:100%;height:28px;border:none;border-radius:6px;background:var(--bg-input);cursor:pointer;">
+
+    <div class="sec-lbl"><span>Layers</span><button class="btn" id="addLayerBtn" type="button" style="padding:2px 7px;font-size:0.7rem;">+ Layer</button></div>
+    <div id="layersList" style="display:flex;flex-direction:column;gap:5px;"></div>
+
+    <div class="sec-lbl" style="margin-top:4px;">Project</div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn" id="exportJsonBtn" type="button" style="flex:1;justify-content:center;">Save JSON</button>
+      <label class="btn" style="flex:1;justify-content:center;cursor:pointer;">Load<input type="file" id="importJson" accept=".json" hidden></label>
+    </div>
+    <button class="btn" id="clearBtn" type="button" style="width:100%;justify-content:center;color:#fca5a5;">Clear Board</button>
+  </aside>
+
+  <!-- Zoom / Fit Controls -->
+  <div class="zoom-pill">
+    <button class="btn" id="zoomOutBtn" type="button" style="padding:3px 7px;border:none;">-</button>
+    <span id="zoomLbl">100%</span>
+    <button class="btn" id="zoomInBtn" type="button" style="padding:3px 7px;border:none;">+</button>
+    <button class="btn" id="zoomFitBtn" type="button" style="padding:3px 7px;border:none;">Fit</button>
+  </div>
+
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=2"></script>
+</body>
+</html>

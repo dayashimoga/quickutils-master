@@ -1,102 +1,189 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-<title>Cron Builder — Visual Expression Creator | QuickUtils</title>
-    <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Cron Builder \u2014 Visual Expression Creator",
-    "url": "https://cron.quickutils.top/",
-    "description": "Build cron expressions visually, see human-readable descriptions, preview next executions, and explore common presets.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://cron.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, cron, builder, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Cron Builder — Visual Expression Creator | QuickUtils">
-    <meta property="og:description" content="Build cron expressions visually, see human-readable descriptions, preview next executions, and explore common presets.">
-    <meta property="og:url" content="https://quickutils.top/cron-builder/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Build cron expressions visually, see human-readable descriptions, preview next executions, and explore common presets.">
-<link rel="stylesheet" href="style.css">    <meta name="theme-color" content="#ffffff">
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cron Expression Builder — Live Parser, Heatmaps &amp; DevOps Snippets | QuickUtils</title>
+  <meta name="description" content="Build, parse, and visualize 5-field UNIX, 6-field Quartz/Spring, and AWS EventBridge cron expressions with live English-to-Cron, IANA timezone preview, Calendar Heatmap, and GitHub Actions / Kubernetes YAML exports.">
+  <link rel="canonical" href="https://cron-builder.quickutils.top/">
+  <meta property="og:title" content="Cron Expression Builder | QuickUtils">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Cron Expression Builder","url":"https://cron-builder.quickutils.top/","applicationCategory":"DeveloperApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
+  </script>
 </head>
-<body><nav class="navbar"><div class="container nav-inner"><a href="https://quickutils.top" class="brand">🕐 Cron Builder</a><div class="nav-links"><button id="themeBtn" class="theme-btn">🌙</button></div></div></nav>
-<main class="container" style="margin-top:1.5rem">
-<div class="hero glass-card text-center"><h1 class="gradient-text">Cron Expression Builder</h1><p class="text-muted">Build, understand, and test cron schedules visually</p></div>
-<div class="grid-2" style="margin-top:1rem">
-    <section class="glass-card">
-        <h3>📝 Expression</h3>
-        <input type="text" id="cronInput" value="0 9 * * 1-5" class="cron-input" spellcheck="false">
-        <div id="cronDesc" class="cron-desc"></div>
-        <hr style="border-color:var(--border);margin:1rem 0">
-        <h3>🎛 Visual Builder</h3>
-        <div class="field-row"><label>Minute<select id="minute"><option value="*">Every minute (*)</option><option value="0" selected>0</option><option value="*/5">Every 5 min</option><option value="*/10">Every 10 min</option><option value="*/15">Every 15 min</option><option value="*/30">Every 30 min</option></select></label>
-        <label>Hour<select id="hour"><option value="*">Every hour (*)</option><option value="0">0 (midnight)</option><option value="6">6 AM</option><option value="9" selected>9 AM</option><option value="12">12 PM</option><option value="18">6 PM</option><option value="*/2">Every 2 hours</option><option value="*/4">Every 4 hours</option></select></label></div>
-        <div class="field-row"><label>Day of Month<select id="dom"><option value="*" selected>Every day (*)</option><option value="1">1st</option><option value="15">15th</option><option value="1,15">1st & 15th</option></select></label>
-        <label>Month<select id="month"><option value="*" selected>Every month (*)</option><option value="1">January</option><option value="6">June</option><option value="12">December</option><option value="1,4,7,10">Quarterly</option></select></label></div>
-        <label>Day of Week<select id="dow"><option value="*">Every day (*)</option><option value="1-5" selected>Weekdays (Mon-Fri)</option><option value="0,6">Weekends</option><option value="1">Monday</option><option value="5">Friday</option></select></label>
-        <button class="btn btn-primary w-full" id="buildBtn" style="margin-top:.75rem">Build Expression</button>
-    </section>
-    <section class="glass-card">
-        <h3>⏭ Next Executions</h3>
-        <div id="nextRuns" class="next-runs"></div>
-        <hr style="border-color:var(--border);margin:1rem 0">
-        <h3>📅 Calendar Heatmap</h3>
-        <div id="heatmap" class="heatmap"></div>
-    </section>
-</div>
-<div class="grid-2" style="margin-top:1rem">
-    <section class="glass-card">
-        <h3>⚡ Common Presets</h3>
-        <div class="presets-grid" id="presets"></div>
-    </section>
-    <section class="glass-card">
-        <h3>⭐ Favorites</h3>
-        <div id="favorites"></div>
-        <button class="btn btn-secondary btn-sm w-full" id="saveFavBtn" style="margin-top:.5rem">💾 Save Current</button>
-    </section>
-</div>
-</main>
-<script src="script.js"></script>
+<body>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    </defs>
+  </svg>
 
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Cron Builder — Visual Expression Creator — Developer & Engineering Reference</h2>
-    <p style="margin-bottom:1.1rem;">Build cron expressions visually, see human-readable descriptions, preview next executions, and explore common presets. Built as part of the open-source QuickUtils ecosystem, Cron Builder — Visual Expression Creator delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Validate edge cases directly in the browser before pasting expressions, schemas, or configurations into production repositories.</li>
-      <li style="margin-bottom:0.45rem;">Use keyboard shortcuts (press ? anytime) to speed up repeated formatting, testing, or debugging cycles.</li>
-      <li style="margin-bottom:0.45rem;">Because every calculation runs strictly in local client-side JavaScript, proprietary code, internal IP ranges, and API payloads never leave your machine.</li>
-      <li style="margin-bottom:0.45rem;">Bookmark or share your session configuration cleanly without creating accounts or exposing API tokens.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does this developer utility transmit my code, JSON, or network inputs to a remote server?</summary>
-      <p style="margin-top:0.45rem;">No. Core parsing, simulation, and formatting run 100% locally in your browser runtime so sensitive developer data remains private.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Cron Builder — Visual Expression Creator work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="https://quickutils.top" class="brand">
+        <span class="brand-badge"><svg class="icon"><use href="#i-clock"/></svg></span>
+        <span>Cron Builder</span>
+      </a>
+      <div class="nav-links">
+        <div class="switcher-wrap">
+          <button class="nav-btn" id="switcherBtn" type="button"><svg class="icon"><use href="#i-grid"/></svg>Apps</button>
+          <div class="switcher-menu" id="switcherMenu">
+            <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+            <a href="https://canvas-studio.quickutils.top">Canvas Studio <small>Art</small></a>
+            <a href="https://physics-sandbox.quickutils.top">Physics Sandbox <small>Sim</small></a>
+            <a href="https://code-diff.quickutils.top">Code Diff <small>Dev</small></a>
+            <a href="https://retro-games.quickutils.top">Retro Arcade <small>20 Games</small></a>
+          </div>
+        </div>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon"><use href="#i-heart"/></svg>Support</a>
+      </div>
     </div>
-  </section>
+  </nav>
 
-</body></html>
+  <main class="container">
+    <header class="hero">
+      <h1>Cron Expression Builder</h1>
+      <p>Live two-way sync, English-to-Cron parser, IANA timezones, Calendar Heatmap &amp; DevOps export snippets</p>
+    </header>
+
+    <section class="card">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input id="nlInput" class="input mono" type="text" placeholder='English-to-Cron: try "every weekday at 9:30 AM" or "every 15 minutes"' style="flex:1;min-width:240px;">
+        <button class="btn btn-primary btn-sm" id="nlParseBtn" type="button">Parse English</button>
+        <select id="dialectSel" class="select" style="width:auto;">
+          <option value="unix">5-Field UNIX</option>
+          <option value="quartz">6-Field Quartz/Spring</option>
+          <option value="aws">AWS EventBridge</option>
+        </select>
+        <select id="tzSel" class="select" style="width:auto;">
+          <option value="local">Local Timezone</option>
+          <option value="UTC">UTC</option>
+          <option value="America/New_York">America/New_York</option>
+          <option value="Europe/London">Europe/London</option>
+          <option value="Asia/Kolkata">Asia/Kolkata</option>
+          <option value="Asia/Tokyo">Asia/Tokyo</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- Left: Live Expression & Builder -->
+      <div>
+        <section class="card">
+          <div class="card-title">
+            <span>Live Expression</span>
+            <button class="btn btn-sm" id="copyExprBtn" type="button"><svg class="icon" style="width:13px;height:13px;"><use href="#i-copy"/></svg>Copy</button>
+          </div>
+          <input id="exprInput" class="expr-input" type="text" value="0 9 * * 1-5" spellcheck="false">
+          <div id="humanDesc" class="human-desc">At 09:00 AM, Monday through Friday</div>
+
+          <div class="builder-grid">
+            <div class="field"><label>Minute</label>
+              <select id="bMin" class="select">
+                <option value="*">Every minute (*)</option>
+                <option value="*/5">Every 5 min (*/5)</option>
+                <option value="*/15">Every 15 min (*/15)</option>
+                <option value="0" selected>At :00 (0)</option>
+                <option value="30">At :30 (30)</option>
+              </select>
+            </div>
+            <div class="field"><label>Hour</label>
+              <select id="bHour" class="select">
+                <option value="*">Every hour (*)</option>
+                <option value="*/2">Every 2 hours (*/2)</option>
+                <option value="0">Midnight (0)</option>
+                <option value="9" selected>9 AM (9)</option>
+                <option value="12">12 PM (12)</option>
+                <option value="18">6 PM (18)</option>
+                <option value="9,17">9 AM &amp; 5 PM</option>
+              </select>
+            </div>
+            <div class="field"><label>Day of Month</label>
+              <select id="bDom" class="select">
+                <option value="*" selected>Every day (*)</option>
+                <option value="1">1st of month (1)</option>
+                <option value="15">15th of month (15)</option>
+                <option value="1,15">1st &amp; 15th</option>
+              </select>
+            </div>
+            <div class="field"><label>Month</label>
+              <select id="bMon" class="select">
+                <option value="*" selected>Every month (*)</option>
+                <option value="1">January</option>
+                <option value="1,4,7,10">Quarterly</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column:1/-1;"><label>Day of Week</label>
+              <select id="bDow" class="select">
+                <option value="*">Every day (*)</option>
+                <option value="1-5" selected>Weekdays (Mon–Fri)</option>
+                <option value="0,6">Weekends (Sat–Sun)</option>
+                <option value="0">Sundays (0)</option>
+                <option value="1">Mondays (1)</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-title"><span>Common Presets</span><button class="btn btn-sm" id="saveFavBtn" type="button">+ Save Favorite</button></div>
+          <div id="presetsList"></div>
+          <div id="favsList" style="margin-top:10px;"></div>
+        </section>
+      </div>
+
+      <!-- Right: Next 15 Executions, Calendar Heatmap, Snippets -->
+      <div>
+        <section class="card">
+          <div class="card-title"><span>Next 15 Executions</span><span class="mono" id="tzBadge" style="color:#38bdf8;">Local</span></div>
+          <div class="exec-list" id="execList"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title"><span>Calendar Heatmap (Next 28 Days)</span></div>
+          <div class="cal-hdr"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="cal-grid" id="calGrid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-title">
+            <span>Export Snippets</span>
+            <button class="btn btn-sm" id="copySnippetBtn" type="button"><svg class="icon" style="width:13px;height:13px;"><use href="#i-copy"/></svg>Copy Snippet</button>
+          </div>
+          <div class="tabs">
+            <button class="tab-btn active" data-snip="gha" type="button">GitHub Actions</button>
+            <button class="tab-btn" data-snip="k8s" type="button">Kubernetes</button>
+            <button class="tab-btn" data-snip="linux" type="button">Crontab</button>
+            <button class="tab-btn" data-snip="node" type="button">Node-Cron</button>
+          </div>
+          <pre class="code-pre" id="snippetOut"></pre>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div>© 2026 QuickUtils. All rights reserved.</div>
+    <div style="margin-top:6px;">
+      <a href="https://quickutils.top/">Home</a>
+      <a href="https://quickutils.top/about.html">About</a>
+      <a href="https://quickutils.top/contact.html">Contact</a>
+      <a href="https://quickutils.top/privacy.html">Privacy</a>
+      <a href="https://quickutils.top/terms.html">Terms</a>
+    </div>
+  </footer>
+
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=2"></script>
+</body>
+</html>
