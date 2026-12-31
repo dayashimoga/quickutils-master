@@ -1,0 +1,42 @@
+name: Configure WWW to Apex Redirect
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'scripts/configure_www_redirect.py'
+      - '.github/workflows/configure_www_redirect.yaml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run mode (no actual Cloudflare changes)'
+        type: boolean
+        default: false
+
+jobs:
+  configure-www-redirect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Configure Cloudflare www CNAME & 301 Redirect Rule
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python scripts/configure_www_redirect.py ${{ github.event.inputs.dry_run == 'true' && '--dry-run' || '' }}
+
+      - name: Verify Live 301 Redirect
+        if: ${{ github.event.inputs.dry_run != 'true' }}
+        run: |
+          sleep 5
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://www.quickutils.top/)
+          LOC=$(curl -sI https://www.quickutils.top/ | grep -i '^location:' | tr -d '\r')
+          echo "HTTP Status: $STATUS | $LOC"
+          if [ "$STATUS" != "301" ]; then
+            echo "Warning: expected 301, got $STATUS (DNS/edge propagation may take a few seconds)"
+          fi

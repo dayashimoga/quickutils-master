@@ -124,3 +124,39 @@ resource "cloudflare_email_routing_rule" "contact_forwarding" {
     value = [cloudflare_email_routing_address.admin_email.email]
   }
 }
+
+# --- WWW to Apex 301 Permanent Redirect (www.quickutils.top -> quickutils.top) ---
+
+resource "cloudflare_record" "www_redirect_cname" {
+  zone_id         = data.cloudflare_zone.quickutils_top.id
+  name            = "www"
+  content         = "quickutils.top"
+  type            = "CNAME"
+  proxied         = true
+  allow_overwrite = true
+}
+
+resource "cloudflare_ruleset" "www_to_apex_redirect" {
+  zone_id     = data.cloudflare_zone.quickutils_top.id
+  name        = "QuickUtils Redirect Rules"
+  description = "Zone-level HTTP redirect rules"
+  kind        = "zone"
+  phase       = "http_request_dynamic_redirect"
+
+  rules {
+    action      = "redirect"
+    description = "Redirect www.quickutils.top to apex quickutils.top"
+    enabled     = true
+    expression  = "(http.host eq \"www.quickutils.top\")"
+
+    action_parameters {
+      from_value {
+        status_code           = 301
+        preserve_query_string = true
+        target_url {
+          expression = "concat(\"https://quickutils.top\", http.request.uri.path)"
+        }
+      }
+    }
+  }
+}
