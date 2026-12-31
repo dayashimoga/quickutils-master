@@ -3,21 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-  <title>Image Converter — PNG, JPEG, WebP, AVIF, ICO &amp; EXIF Stripper | QuickUtils</title>
+  <title>Image Converter — Resize, Crop, Batch, Photo Tiles &amp; ICO | QuickUtils</title>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Image Converter",
+    "name": "Image Converter — Resize, Crop, Convert & Photo Tiles",
     "url": "https://image.quickutils.top/",
-    "description": "Free local image converter: PNG, JPEG, WebP, AVIF, multi-size ICO favicon generator, before/after comparison slider, live filters, and EXIF metadata stripper.",
+    "description": "Free local image converter: PNG, JPEG, WebP, AVIF, ICO favicon, Batch ZIP converter, Photo Tiles generator (Passport/Stamp/A4/A3), Crop, Filters, Watermark, Compare slider, and EXIF stripper.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
     "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
   }
   </script>
   <link rel="canonical" href="https://image.quickutils.top/">
-  <meta name="description" content="Convert PNG, JPEG, WebP, AVIF, and ICO favicons locally in your browser with before/after compare slider, live adjustments, and 100% EXIF stripping.">
+  <meta name="description" content="Convert images between PNG, JPG, WebP, AVIF, and ICO. Batch convert to ZIP, generate Passport/Stamp/A4 Photo Tiles, crop, watermark, compare before/after, and strip EXIF metadata locally.">
   <meta name="robots" content="index, follow">
   <meta property="og:title" content="Image Converter | QuickUtils">
   <meta property="og:url" content="https://image.quickutils.top/">
@@ -27,17 +27,24 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
 </head>
 <body>
   <nav class="qu-navbar">
-    <a href="https://quickutils.top" class="qu-brand"><i data-lucide="image"></i><span>Image Converter</span></a>
+    <div class="nav-left">
+      <a href="https://quickutils.top" class="qu-brand"><i data-lucide="image"></i><span>Image Converter</span></a>
+      <button class="btn btn-icon" id="undoBtn" title="Undo" disabled><i data-lucide="undo-2"></i></button>
+      <button class="btn btn-icon" id="redoBtn" title="Redo" disabled><i data-lucide="redo-2"></i></button>
+      <button class="btn btn-sm" id="batchBtn"><i data-lucide="package"></i> Batch</button>
+      <button class="btn btn-sm" id="tilesBtn"><i data-lucide="layout-grid"></i> Photo Tiles</button>
+    </div>
     <div class="nav-right">
       <button class="btn btn-sm" id="compareToggleBtn"><i data-lucide="split-square-horizontal"></i> Compare</button>
       <button class="btn btn-sm active" id="drawerToggleBtn"><i data-lucide="sliders"></i> Adjustments</button>
       <div class="switcher-wrap">
-        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="grid"></i> Apps <i data-lucide="chevron-down"></i></button>
         <div class="switcher-menu hidden" id="appSwitcherMenu">
           <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
           <a class="switcher-item" href="https://circuits.quickutils.top"><i data-lucide="zap"></i> Circuit Designer</a>
@@ -62,15 +69,30 @@
           <option value="ico">ICO (Favicon)</option>
         </select>
       </div>
-      <div class="ctrl-field" style="min-width:140px;"><label>Quality: <span class="mono" id="qualVal">85%</span></label><input type="range" id="qualSlider" min="10" max="100" value="85"></div>
-      <div class="ctrl-field" style="width:100px;"><label for="outW">Width</label><input type="number" id="outW" class="mono" min="1"></div>
-      <div class="ctrl-field" style="width:100px;"><label for="outH">Height</label><input type="number" id="outH" class="mono" min="1"></div>
-      <label style="display:inline-flex;align-items:center;gap:0.35rem;font-size:0.78rem;padding-bottom:0.45rem;cursor:pointer;"><input type="checkbox" id="lockRatio" checked> Lock ratio</label>
+      <div class="ctrl-field" style="min-width:130px;"><label>Quality: <span class="mono" id="qualVal">85%</span></label><input type="range" id="qualSlider" min="10" max="100" value="85"></div>
+      <div class="ctrl-field" style="width:94px;"><label for="outW">Width</label><input type="number" id="outW" class="mono" min="1"></div>
+      <div class="ctrl-field" style="width:94px;"><label for="outH">Height</label><input type="number" id="outH" class="mono" min="1"></div>
+      <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.76rem;padding-bottom:0.42rem;cursor:pointer;"><input type="checkbox" id="lockRatio" checked> Lock ratio</label>
+      <div class="ctrl-field" style="min-width:155px;"><label for="presetSelect">Aspect Presets</label>
+        <select id="presetSelect">
+          <option value="">Select preset...</option>
+          <option value="passport">Passport (35×45mm)</option>
+          <option value="stamp">Stamp (25×30mm)</option>
+          <option value="postcard">Postcard (4×6")</option>
+          <option value="a4">A4 (210×297mm)</option>
+          <option value="a3">A3 (297×420mm)</option>
+          <option value="hd">HD 16:9 (1920×1080)</option>
+          <option value="square">Square 1:1 (1080×1080)</option>
+          <option value="story">Story 9:16 (1080×1920)</option>
+        </select>
+      </div>
       <button class="btn btn-sm" id="rotLeftBtn" title="Rotate -90°"><i data-lucide="rotate-ccw"></i></button>
       <button class="btn btn-sm" id="rotRightBtn" title="Rotate +90°"><i data-lucide="rotate-cw"></i></button>
       <button class="btn btn-sm" id="flipHBtn" title="Flip Horizontal"><i data-lucide="flip-horizontal-2"></i></button>
       <button class="btn btn-sm" id="flipVBtn" title="Flip Vertical"><i data-lucide="flip-vertical-2"></i></button>
-      <button class="btn btn-sm" id="uploadNewBtn"><i data-lucide="upload"></i> Open Image</button>
+      <button class="btn btn-sm" id="cropBtn" title="Drag to Crop"><i data-lucide="crop"></i> Crop</button>
+      <button class="btn btn-sm" id="resetImgBtn" title="Reset All Edits"><i data-lucide="refresh-ccw"></i> Reset</button>
+      <button class="btn btn-sm" id="uploadNewBtn"><i data-lucide="upload"></i> Open</button>
       <input type="file" id="fileInput" accept="image/*" hidden>
     </div>
 
@@ -80,18 +102,24 @@
           <div class="drop-prompt" id="dropPrompt">
             <i data-lucide="upload-cloud"></i>
             <h2 style="color:var(--text-primary);margin-bottom:0.3rem;">Drop an image here or click to upload</h2>
-            <p style="font-size:0.84rem;">Supports PNG, JPEG, WebP, GIF, BMP, SVG — 100% local processing</p>
+            <p style="font-size:0.84rem;">PNG, JPEG, WebP, GIF, BMP, SVG — plus Batch ZIP &amp; Photo Tiles</p>
           </div>
           <div class="compare-wrap hidden" id="compareWrap">
             <img id="imgOrig" alt="Original">
             <div class="compare-top" id="compareTop"><img id="imgConv" alt="Converted"></div>
             <div class="compare-handle hidden" id="compareHandle"><div class="compare-knob">↔</div></div>
+            <div class="crop-overlay hidden" id="cropOverlay"><div class="crop-box" id="cropBox"></div></div>
           </div>
         </div>
       </div>
 
       <aside class="adj-drawer" id="adjDrawer">
         <h3><i data-lucide="sliders-horizontal"></i> Live Adjustments</h3>
+        <div class="quick-fx">
+          <button class="btn btn-sm" id="btnSepia">Sepia</button>
+          <button class="btn btn-sm" id="btnGray">B&amp;W</button>
+          <button class="btn btn-sm" id="btnInvert">Invert</button>
+        </div>
         <div class="ctrl-field"><label>Brightness: <span class="mono" id="brVal">100%</span></label><input type="range" id="fBright" min="20" max="200" value="100"></div>
         <div class="ctrl-field"><label>Contrast: <span class="mono" id="ctVal">100%</span></label><input type="range" id="fContrast" min="20" max="200" value="100"></div>
         <div class="ctrl-field"><label>Saturate: <span class="mono" id="satVal">100%</span></label><input type="range" id="fSat" min="0" max="250" value="100"></div>
@@ -100,18 +128,79 @@
         <div class="ctrl-field">
           <label for="bgFill">Background Fill (for JPEG)</label>
           <div style="display:flex;gap:0.4rem;align-items:center;">
-            <input type="color" id="bgFill" value="#ffffff" style="width:40px;height:30px;padding:0;border:1px solid var(--border);background:none;cursor:pointer;">
+            <input type="color" id="bgFill" value="#ffffff" style="width:40px;height:28px;padding:0;border:1px solid var(--border);background:none;cursor:pointer;">
             <button class="btn btn-sm" id="resetFiltersBtn" style="flex:1;">Reset Filters</button>
           </div>
         </div>
-        <div style="border-top:1px solid var(--border);padding-top:0.75rem;">
+
+        <div style="border-top:1px solid var(--border);padding-top:0.65rem;">
+          <h3><i data-lucide="stamp"></i> Text Watermark</h3>
+          <input type="text" id="wmText" placeholder="e.g. © QuickUtils" style="width:100%;margin:0.35rem 0;">
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            <input type="range" id="wmOpacity" min="10" max="100" value="40" style="flex:1;">
+            <span class="mono" id="wmOpVal" style="font-size:0.72rem;min-width:32px;">40%</span>
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:0.65rem;">
           <h3><i data-lucide="shield-check"></i> EXIF Metadata Stripper</h3>
-          <div class="exif-badge" style="margin:0.4rem 0;">✓ 100% EXIF stripped on export</div>
+          <div class="exif-badge" style="margin:0.35rem 0;">✓ 100% EXIF stripped on export</div>
           <div class="exif-list" id="exifInfo">Upload a JPEG to inspect original camera/EXIF tags.</div>
         </div>
       </aside>
     </div>
   </main>
+
+  <!-- Batch Converter Modal -->
+  <div class="modal-overlay hidden" id="batchModal">
+    <div class="modal-card">
+      <div class="modal-head"><h2><i data-lucide="package"></i> Batch Image Converter</h2><button class="btn btn-icon" id="closeBatch"><i data-lucide="x"></i></button></div>
+      <div class="batch-drop" id="batchDrop">
+        <p style="font-weight:600;margin-bottom:0.2rem;">Drop multiple images here or click to select</p>
+        <p style="font-size:0.78rem;color:var(--text-muted);">Converts all files locally using current Format &amp; Quality settings</p>
+        <input type="file" id="batchInput" accept="image/*" multiple hidden>
+      </div>
+      <div class="batch-list" id="batchList"></div>
+      <div style="display:flex;justify-content:flex-end;gap:0.5rem;">
+        <button class="btn" id="clearBatchBtn">Clear</button>
+        <button class="btn btn-primary" id="convertBatchZipBtn" disabled><i data-lucide="download"></i> Convert &amp; Download ZIP</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Tiles Generator Modal -->
+  <div class="modal-overlay hidden" id="tilesModal">
+    <div class="modal-card">
+      <div class="modal-head"><h2><i data-lucide="layout-grid"></i> Photo Tiles Generator</h2><button class="btn btn-icon" id="closeTiles"><i data-lucide="x"></i></button></div>
+      <div class="tiles-grid-cfg">
+        <div class="ctrl-field"><label>Quick Preset</label>
+          <select id="tilePresetSelect">
+            <option value="">Custom...</option>
+            <option value="passport-a4" selected>Passport on A4 (8/sheet)</option>
+            <option value="passport-a3">Passport on A3 (18/sheet)</option>
+            <option value="stamp-a4">Stamp on A4 (36/sheet)</option>
+            <option value="collage-4">Square Collage (2×2)</option>
+          </select>
+        </div>
+        <div class="ctrl-field"><label>Paper Size</label>
+          <select id="tileLayout">
+            <option value="a4grid">A4 (210×297mm)</option>
+            <option value="a3grid">A3 (297×420mm)</option>
+            <option value="postcard">Postcard (4×6")</option>
+            <option value="square">Square (1:1)</option>
+          </select>
+        </div>
+        <div class="ctrl-field"><label>Rows</label><input type="number" id="tileRows" value="4" min="1" max="15"></div>
+        <div class="ctrl-field"><label>Cols</label><input type="number" id="tileCols" value="2" min="1" max="15"></div>
+        <div class="ctrl-field"><label>Spacing (px)</label><input type="number" id="tileSpacing" value="20" min="0" max="100"></div>
+      </div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="generateTilesBtn">Generate Tile Sheet</button>
+        <button class="btn" id="downloadTilesBtn" disabled><i data-lucide="download"></i> Download Sheet</button>
+      </div>
+      <canvas id="tilesCanvas" width="1240" height="1754"></canvas>
+    </div>
+  </div>
 
   <div class="sticky-export">
     <div class="size-readout" id="sizeReadout">No image loaded</div>
@@ -122,6 +211,6 @@
   </div>
 
   <div id="qu-toast-container"></div>
-  <script type="module" src="script.js?v=2"></script>
+  <script type="module" src="script.js?v=3"></script>
 </body>
 </html>
