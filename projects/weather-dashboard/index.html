@@ -1,161 +1,178 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Weather Dashboard — Beautiful Forecasts | QuickUtils</title>
-    <meta property="og:url" content="https://weather.quickutils.top/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Weather Dashboard \u2014 Beautiful Forecasts",
-    "url": "https://weather.quickutils.top/",
-    "description": "Interactive weather dashboard with 5-day forecasts, sunrise/sunset times, UV index, air quality, and beautiful dynamic visualizations using Open-Meteo API.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://weather.quickutils.top/">
-    <meta name="description" content="Interactive weather dashboard with 5-day forecasts, sunrise/sunset times, UV index, air quality, and beautiful dynamic visualizations using Open-Meteo API.">
-    <meta name="keywords" content="weather, forecast, dashboard, temperature, UV, humidity, rain, QuickUtils">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Weather Dashboard — Beautiful Forecasts | QuickUtils">
-    <meta property="og:description" content="Interactive weather dashboard with dynamic visualizations and 5-day forecasts.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌤️</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <meta name="theme-color" content="#ffffff">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Weather Dashboard — Live Radar, Solar Arc, AQI &amp; 7-Day Forecast | QuickUtils</title>
+  <meta name="description" content="Interactive Bento weather dashboard with live RainViewer precipitation radar, hourly & 7-day forecasts, Solar Arc daylight tracker, Air Quality Index, and side-by-side city comparison using Open-Meteo.">
+  <meta name="keywords" content="weather dashboard, live precipitation radar, rainviewer, open-meteo, air quality index, sunrise sunset solar arc, QuickUtils">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://weather.quickutils.top/">
+  <meta property="og:title" content="Weather Dashboard — Live Radar & Forecasts | QuickUtils">
+  <meta property="og:description" content="Live RainViewer radar, 7-day forecasts, Solar Arc, AQI, and multi-city comparison — no API key required.">
+  <meta property="og:url" content="https://weather.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%238b5cf6'/><circle cx='26' cy='26' r='9' fill='%23fbbf24'/><path d='M22 44h24a8 8 0 0 0 0-16 12 12 0 0 0-23-3 9 9 0 0 0-1 19z' fill='%23f8fafc'/></svg>">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Weather Dashboard","url":"https://weather.quickutils.top/","applicationCategory":"WeatherApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"},"description":"Interactive weather dashboard with RainViewer precipitation radar, Open-Meteo 7-day forecasts, Solar Arc, and Air Quality Index."}
+  </script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<canvas id="bgCanvas" style="position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;"></canvas>
-<nav class="navbar"><div class="container nav-inner">
-    <a href="/" class="brand">🌤️ <span>WeatherDash</span></a>
-    <div class="nav-links">
-        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-        <a href="https://quickutils.top" target="_blank">QuickUtils</a>
+<body class="theme-night">
+  <header class="qu-nav">
+    <div class="qu-nav-inner">
+      <a href="https://quickutils.top" class="qu-brand">
+        <span class="qu-brand-icon"><i data-lucide="cloud-sun" class="icon-lg"></i></span>
+        <span>Weather Dashboard</span>
+      </a>
+      <div class="qu-nav-right">
+        <button class="nav-btn" id="unitToggleBtn" type="button" title="Toggle Celsius / Fahrenheit">
+          <i data-lucide="thermometer" class="icon-sm"></i><span id="unitLabel">°C · km/h</span>
+        </button>
+        <div class="switcher-wrap">
+          <button class="nav-btn" id="switcherBtn" type="button" aria-expanded="false">
+            <i data-lucide="layout-grid" class="icon"></i><span>Apps</span><i data-lucide="chevron-down" class="icon-sm"></i>
+          </button>
+          <div class="switcher-menu hidden" id="switcherMenu">
+            <a href="https://qr.quickutils.top/"><i data-lucide="qr-code" class="icon-sm"></i> QR Studio</a>
+            <a href="https://decide.quickutils.top/"><i data-lucide="compass" class="icon-sm"></i> Decision Maker</a>
+            <a href="https://ip.quickutils.top/"><i data-lucide="globe" class="icon-sm"></i> IP Lookup</a>
+            <a href="https://weather.quickutils.top/"><i data-lucide="cloud-sun" class="icon-sm"></i> Weather Dashboard</a>
+            <a href="https://clock.quickutils.top/"><i data-lucide="clock" class="icon-sm"></i> World Clock</a>
+          </div>
+        </div>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-btn">
+          <i data-lucide="coffee" class="icon"></i><span>Support</span>
+        </a>
+      </div>
     </div>
-    <button class="theme-btn" id="themeBtn">🌙</button>
-</div></nav>
-<main class="container">
-    <section class="hero">
-        <h1><span class="gradient-text">Weather Dashboard</span></h1>
-        <p class="hero-sub">Beautiful forecasts with dynamic visualizations — No API key needed</p>
+  </header>
+
+  <main class="w-main">
+    <div class="card">
+      <div class="search-bar">
+        <input type="text" id="cityInput" placeholder="Search city (e.g. London, Bengaluru, Tokyo, New York)…">
+        <button class="btn btn-primary" id="searchBtn" type="button"><i data-lucide="search" class="icon-sm"></i> Search</button>
+        <button class="btn" id="geoBtn" type="button"><i data-lucide="locate-fixed" class="icon-sm"></i> My Location</button>
+        <button class="btn" id="saveCityBtn" type="button" title="Save current city"><i data-lucide="bookmark-plus" class="icon-sm"></i> Save</button>
+      </div>
+      <div class="saved-pills" id="savedCitiesBar"></div>
+    </div>
+
+    <div id="loading" class="card hidden" style="text-align:center;margin-top:1.25rem;color:var(--text-muted);">
+      Fetching live forecast &amp; air quality from Open-Meteo…
+    </div>
+
+    <!-- 12-Column Desktop Bento Grid -->
+    <div class="bento" id="weatherContent">
+      <!-- Row 1 Left (5 cols): Hero + 6-Metric Grid -->
+      <div class="card col-5">
+        <div class="hero-top">
+          <div class="hero-icon-wrap" id="weatherIconWrap"><i data-lucide="sun"></i></div>
+          <div class="hero-temp"><span id="currentTemp">--</span><span style="font-size:1.3rem;color:var(--text-muted);" id="tempUnitSym">°C</span></div>
+          <div class="hero-meta">
+            <h2 id="cityName">London</h2>
+            <p id="weatherDesc">—</p>
+            <p id="feelsLikeLine">Feels like —</p>
+          </div>
+        </div>
+        <div class="metrics-6">
+          <div class="metric-box"><span class="metric-lbl"><i data-lucide="droplets" class="icon-sm"></i> Humidity</span><span class="metric-val" id="mHumidity">—</span></div>
+          <div class="metric-box"><span class="metric-lbl"><i data-lucide="wind" class="icon-sm"></i> Wind</span><span class="metric-val" id="mWind">—</span></div>
+          <div class="metric-box"><span class="metric-lbl"><i data-lucide="gauge" class="icon-sm"></i> Pressure</span><span class="metric-val" id="mPressure">—</span></div>
+          <div class="metric-box"><span class="metric-lbl"><i data-lucide="sun" class="icon-sm"></i> UV Max</span><span class="metric-val" id="mUv">—</span></div>
+          <div class="metric-box"><span class="metric-lbl"><i data-lucide="eye" class="icon-sm"></i> Visibility</span><span class="metric-val" id="mVis">—</span></div>
+          <div class="metric-box"><span class="metric-lbl"><i data-lucide="cloud" class="icon-sm"></i> Cloud / Dew</span><span class="metric-val" id="mCloudDew">—</span></div>
+        </div>
+      </div>
+
+      <!-- Row 1 Right (7 cols): Hourly Forecast + Chart -->
+      <div class="card col-7">
+        <h3 class="card-title"><i data-lucide="trending-up" class="icon-sm"></i> Hourly Forecast (24h) &amp; Precipitation</h3>
+        <div class="hourly-row" id="hourlyForecast"></div>
+        <div style="position:relative;height:210px;">
+          <canvas id="tempChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Row 2 Left (5 cols): 7-Day Forecast -->
+      <div class="card col-5">
+        <h3 class="card-title"><i data-lucide="calendar-days" class="icon-sm"></i> 7-Day Forecast</h3>
+        <div id="dailyForecast"></div>
+      </div>
+
+      <!-- Row 2 Right (7 cols): Air Quality + Solar Arc -->
+      <div class="card col-7">
+        <h3 class="card-title"><i data-lucide="leaf" class="icon-sm"></i> Air Quality &amp; Solar Arc</h3>
+        <div class="aqi-grid" id="aqiData"></div>
+        <div id="healthAdvice" style="padding:0.7rem 0.9rem;border-radius:10px;background:var(--bg-input);border-left:3px solid var(--accent);font-size:0.84rem;color:var(--text-muted);margin-bottom:0.95rem;">
+          Loading air quality guidance…
+        </div>
+        <div class="solar-box">
+          <svg viewBox="0 0 200 108" width="180" height="98" aria-label="Sunrise and sunset solar arc">
+            <path d="M 18 92 A 82 82 0 0 1 182 92" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="5" stroke-dasharray="4 5" stroke-linecap="round"/>
+            <path id="solarProgressPath" d="M 18 92 A 82 82 0 0 1 182 92" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-dasharray="258" stroke-dashoffset="258"/>
+            <line x1="10" y1="92" x2="190" y2="92" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+            <circle id="solarSunDot" cx="18" cy="92" r="7" fill="#fbbf24" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;margin-bottom:0.35rem;" id="solarDaylight">—</div>
+            <div style="font-size:0.82rem;color:var(--text-muted);display:flex;gap:1.1rem;flex-wrap:wrap;">
+              <span>Sunrise: <strong style="color:var(--text-primary);" id="sunriseVal">—</strong></span>
+              <span>Sunset: <strong style="color:var(--text-primary);" id="sunsetVal">—</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3 (12 cols): Full-Width RainViewer Live Radar -->
+      <div class="card col-12">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+          <h3 class="card-title" style="margin:0;"><i data-lucide="radar" class="icon-sm"></i> Live Precipitation Radar (RainViewer + CartoDB Dark Matter)</h3>
+          <span style="font-size:0.78rem;color:var(--text-muted);" id="radarTimestamp">Loading radar frames…</span>
+        </div>
+        <div id="radarMap"></div>
+        <div class="radar-controls">
+          <button class="btn btn-primary btn-sm" id="radarPlayBtn" type="button"><i data-lucide="play" class="icon-sm"></i> Play</button>
+          <input type="range" id="radarScrubber" min="0" max="0" value="0" aria-label="Radar time scrubber">
+          <span style="font-size:0.76rem;color:var(--text-muted);">Last 2 hours (past frames)</span>
+        </div>
+      </div>
+
+      <!-- Multi-City Comparison -->
+      <div class="card col-12">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.85rem;">
+          <h3 class="card-title" style="margin:0;"><i data-lucide="columns-3" class="icon-sm"></i> Saved Cities Comparison</h3>
+          <span style="font-size:0.76rem;color:var(--text-muted);">Save up to 3 cities to compare side-by-side</span>
+        </div>
+        <div class="compare-grid" id="compareGrid"></div>
+      </div>
+    </div>
+
+    <section class="card" id="quGuideSection" style="margin-top:2rem;line-height:1.75;color:var(--text-muted);">
+      <h2 style="font-size:1.25rem;margin:0 0 0.65rem;color:var(--text-primary);">About Weather Dashboard — Open-Meteo &amp; RainViewer Radar</h2>
+      <p style="margin:0;">Live weather forecasts, 24-hour temperature and precipitation curves, air quality metrics (PM2.5, PM10, Ozone), daylight solar arc progress, and animated global precipitation radar — powered completely by free, no-key public APIs (Open-Meteo and RainViewer).</p>
     </section>
-    <div class="search-bar glass-card">
-        <input type="text" id="cityInput" placeholder="Enter city name (e.g. London, Tokyo, New York)..." class="search-input">
-        <button class="btn btn-primary" id="searchBtn">🔍 Search</button>
-        <button class="btn btn-secondary" id="geoBtn">📍 My Location</button>
+  </main>
+
+  <footer class="qu-footer">
+    <div class="qu-footer-links">
+      <a href="https://quickutils.top/">QuickUtils Home</a>
+      <a href="https://quickutils.top/about.html">About</a>
+      <a href="https://quickutils.top/contact.html">Contact</a>
+      <a href="https://quickutils.top/privacy.html">Privacy Policy</a>
+      <a href="https://quickutils.top/terms.html">Terms of Use</a>
     </div>
+    <div>&copy; 2026 QuickUtils. Weather data by Open-Meteo &amp; radar by RainViewer.</div>
+  </footer>
 
-    <div id="loading" class="loading hidden">
-        <div class="spinner"></div>
-        <p>Fetching weather data...</p>
-    </div>
-
-    <div id="weatherContent" class="hidden">
-        <div class="current-weather glass-card">
-            <div class="current-main">
-                <div class="weather-icon" id="weatherIcon">☀️</div>
-                <div class="current-temp">
-                    <span class="temp-value" id="currentTemp">--</span>
-                    <span class="temp-unit">°C</span>
-                </div>
-                <div class="current-desc">
-                    <h2 id="cityName">--</h2>
-                    <p id="weatherDesc">--</p>
-                    <p class="feels-like">Feels like <span id="feelsLike">--</span>°C</p>
-                </div>
-            </div>
-            <div class="weather-details">
-                <div class="detail"><span class="detail-icon">💧</span><span class="detail-label">Humidity</span><span class="detail-value" id="humidity">--%</span></div>
-                <div class="detail"><span class="detail-icon">💨</span><span class="detail-label">Wind</span><span class="detail-value" id="wind">-- km/h</span></div>
-                <div class="detail"><span class="detail-icon">🌡️</span><span class="detail-label">Pressure</span><span class="detail-value" id="pressure">-- hPa</span></div>
-                <div class="detail"><span class="detail-icon">☀️</span><span class="detail-label">UV Index</span><span class="detail-value" id="uvIndex">--</span></div>
-                <div class="detail"><span class="detail-icon">🌅</span><span class="detail-label">Sunrise</span><span class="detail-value" id="sunrise">--:--</span></div>
-                <div class="detail"><span class="detail-icon">🌇</span><span class="detail-label">Sunset</span><span class="detail-value" id="sunset">--:--</span></div>
-            </div>
-        </div>
-
-        <div class="glass-card">
-            <h3 class="card-title">📊 Hourly Forecast (24h)</h3>
-            <div class="hourly-scroll" id="hourlyForecast"></div>
-        </div>
-
-        <div class="glass-card">
-            <h3 class="card-title">📅 7-Day Forecast</h3>
-            <div id="dailyForecast" class="daily-grid"></div>
-        </div>
-
-        <div class="glass-card" style="margin-top:20px;">
-            <h3 class="card-title">🌡️ Temperature &amp; Precipitation Chart</h3>
-            <div style="position:relative; height:280px;">
-                <canvas id="tempChart"></canvas>
-            </div>
-        </div>
-
-        <div class="glass-card" style="margin-top:20px;">
-            <h3 class="card-title">🌍 Air Quality & Health Advice</h3>
-            <div id="aqiData" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 10px;">
-            </div>
-            <div id="healthAdvice" style="background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; font-size: 0.9rem; border-left: 4px solid var(--accent); line-height:1.5;">
-                Loading health advice...
-            </div>
-        </div>
-
-        <div class="glass-card" style="margin-top:20px;">
-            <h3 class="card-title">📡 Live Precipitation Radar</h3>
-            <div id="radarMap" style="height: 350px; border-radius: 8px; background: rgba(0,0,0,0.2); z-index: 1;"></div>
-        </div>
-    </div>
-</main>
-<footer class="footer"><div class="container footer-inner">
-    <div class="footer-brand"><span>🌤️ WeatherDash</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-    <p class="copyright">© 2026 QuickUtils. Data from <a href="https://open-meteo.com" style="color:var(--accent)">Open-Meteo</a>.</p>
-</div></footer>
-<script src="script.js"></script>
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Weather Dashboard — Beautiful Forecasts — Practical Workflow & Local Privacy Guide</h2>
-    <p style="margin-bottom:1.1rem;">Interactive weather dashboard with 5-day forecasts, sunrise/sunset times, UV index, air quality, and beautiful dynamic visualizations using Open-Meteo API. Built as part of the open-source QuickUtils ecosystem, Weather Dashboard — Beautiful Forecasts delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Keep your work organized by starting from a built-in template or preset, then customizing fields to match your exact goal.</li>
-      <li style="margin-bottom:0.45rem;">Export your finished output (PDF, PNG, JSON, or print-ready view) regularly so you maintain offline backups across devices.</li>
-      <li style="margin-bottom:0.45rem;">Your personal documents, itineraries, schedules, and study decks are stored locally in browser storage rather than on third-party clouds.</li>
-      <li style="margin-bottom:0.45rem;">Switch between dark and light themes using the top navigation toggle for comfortable extended reading or planning sessions.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Do I need to sign up or pay a subscription to export my work?</summary>
-      <p style="margin-top:0.45rem;">No. Every feature and export option is 100% free with zero account walls, keeping your personal documents private on your own device.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Weather Dashboard — Beautiful Forecasts work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
-
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
