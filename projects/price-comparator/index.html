@@ -1,198 +1,165 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Price Comparator - Find the Lowest Prices Instantly</title>
-    <script type="application/ld+json">
-{
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>Smart Price &amp; AI Product Comparator — Live Store Links, TCO &amp; Alternatives | QuickUtils</title>
+  <script type="application/ld+json">
+  {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "Price Comparator - Find the Lowest Prices Instantly",
+    "name": "Smart Price & AI Product Comparator",
     "url": "https://prices.quickutils.top/",
-    "description": "Compare prices across top Indian e-commerce sites like Flipkart, Amazon, Myntra, Meesho, Blinkit, Zepto, and Swiggy Instamart. Find the best deals in real-time.",
+    "description": "AI-powered shopping advisor and multi-store comparison hub: compare live links across 12+ shopping & comparator sites, calculate True Effective Price (bank offers, EMI GST, exchange), explore latest features, and discover smarter alternatives.",
     "applicationCategory": "BrowserApplication",
     "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://prices.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, price, comparator, code, design, productivity, online tools">
-    
-    <meta property="og:url" content="https://quickutils.top/price-comparator/">
-    <meta name="description" content="Compare prices across top Indian e-commerce sites like Flipkart, Amazon, Myntra, Meesho, Blinkit, Zepto, and Swiggy Instamart. Find the best deals in real-time.">
-    <meta name="robots" content="index, follow">
-    
-    <!-- Open Graph Tags -->
-    <meta property="og:title" content="Price Comparator - Find the Lowest Prices Instantly">
-    <meta property="og:description" content="Compare prices across top Indian e-commerce sites and find the best deals in real-time.">
-    <meta property="og:type" content="website">
-    
-    <!-- Twitter Cards -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Price Comparator">
-    <meta name="twitter:description" content="Compare prices across top e-commerce sites.">
-    
-    <!-- Pinterest Verification Placeholder -->
-    <meta name="p:domain_verify" content="YOUR_PINTEREST_VERIFICATION_CODE_HERE">
-    
-    <!-- Google Analytics 4 -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PRICE001"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-PRICE001');
-    </script>
-
-    <!-- Google AdSense -->
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5193703345853377" crossorigin="anonymous"></script>
-
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+    "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USD" }
+  }
+  </script>
+  <link rel="canonical" href="https://prices.quickutils.top/">
+  <meta name="description" content="Compare products smarter: direct live links to Amazon, Flipkart, Croma, Reliance Digital, Blinkit, BuyHatke & PriceHistory, AI buying verdicts, smart alternatives, and True Effective Price calculator.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Smart Price & AI Product Comparator | QuickUtils">
+  <meta property="og:url" content="https://prices.quickutils.top/">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
 </head>
 <body>
-    <header>
-        <div class="container">
-            <h1 class="logo">Price<span class="highlight">Comparator</span></h1>
-            <nav>
-                <a href="#search">Search</a>
-                <a href="#about">About</a>
-            </nav>
+  <nav class="qu-navbar">
+    <div class="nav-left">
+      <a href="https://quickutils.top" class="brand"><i data-lucide="sparkles"></i><span>PriceComparator AI</span></a>
+      <div class="nav-tabs" id="mainTabs">
+        <button class="btn btn-sm active" data-tab="hub"><i data-lucide="search"></i> Compare Hub</button>
+        <button class="btn btn-sm" data-tab="tco"><i data-lucide="calculator"></i> True Price (TCO)</button>
+        <button class="btn btn-sm" data-tab="matrix"><i data-lucide="columns-3"></i> Spec Matrix</button>
+        <button class="btn btn-sm" data-tab="watchlist"><i data-lucide="bookmark"></i> Watchlist</button>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="switcher-wrap">
+        <button class="btn btn-sm" id="appSwitcherBtn"><i data-lucide="layout-grid"></i> Apps <i data-lucide="chevron-down"></i></button>
+        <div class="switcher-menu hidden" id="appSwitcherMenu">
+          <a class="switcher-item" href="https://quickutils.top"><i data-lucide="home"></i> QuickUtils Home</a>
+          <a class="switcher-item" href="https://market.quickutils.top"><i data-lucide="trending-up"></i> Market Digest</a>
+          <a class="switcher-item" href="https://nettools.quickutils.top"><i data-lucide="network"></i> Network Tools</a>
+          <a class="switcher-item" href="https://pdfstudio.quickutils.top"><i data-lucide="file-text"></i> PDF Studio</a>
+          <a class="switcher-item" href="https://json.quickutils.top"><i data-lucide="braces"></i> JSON Explorer</a>
         </div>
-    </header>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="btn btn-sm"><i data-lucide="heart"></i> Support</a>
+    </div>
+  </nav>
 
-    <main class="container">
-        <section id="search" class="search-section">
-            <h2>Find the Best Deals Instantly</h2>
-            <p>Compare prices across Amazon, Flipkart, Myntra, Meesho, and quick commerce platforms.</p>
-            
-            <div class="search-container">
-                <input type="text" id="searchInput" placeholder="Search for a product (e.g., iPhone 15, AirPods Pro)...">
-                <button id="searchBtn">Search Prices</button>
-                <div id="autocomplete-results" class="autocomplete-dropdown hidden"></div>
-            </div>
-            
-            <div id="loading" class="hidden">
-                 <div class="spinner"></div><p>Fetching real-time prices...</p>
-            </div>
-        </section>
+  <main class="container">
+    <!-- Universal Product / URL Search Hero -->
+    <section class="hero-search">
+      <h1>Smarter Product &amp; Price Decisions — Zero Fake Prices</h1>
+      <p>Search any product or paste an Amazon/Flipkart URL to launch verified live store &amp; price-history links, inspect AI feature highlights, discover better-value alternatives, and calculate your true bank/EMI checkout price.</p>
+      <div class="search-bar">
+        <input type="text" id="productQuery" value="Apple iPhone 16 Pro 256GB" placeholder="Search product or paste Amazon/Flipkart product URL...">
+        <button class="btn btn-primary" id="searchBtn"><i data-lucide="sparkles"></i> Analyze &amp; Compare</button>
+        <button class="btn" id="pinWatchBtn" title="Save to Watchlist"><i data-lucide="bookmark-plus"></i> Watch</button>
+      </div>
+      <div class="quick-chips" id="quickChips"></div>
+    </section>
 
-        <section id="results" class="results-section hidden">
-            <div class="highlight-boxes">
-                <div class="highlight-box lowest-box">
-                    <h3>Lowest Price</h3>
-                    <p id="lowest-price-text">₹-- on --</p>
-                </div>
-                <div class="highlight-box fastest-box">
-                    <h3>Fastest Delivery</h3>
-                    <p id="fastest-delivery-text">-- mins on --</p>
-                </div>
-            </div>
-
-            <div class="comparison-container">
-                <div class="table-wrapper">
-                    <table id="priceTable">
-                        <thead>
-                            <tr>
-                                <th>Store</th>
-                                <th>Product Name</th>
-                                <th>Price</th>
-                                <th>Discount</th>
-                                <th>Delivery</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="priceTableBody">
-                            <!-- Dynamic Content -->
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="charts-wrapper">
-                    <div class="chart-container">
-                        <canvas id="priceBarChart"></canvas>
-                    </div>
-                </div>
-            </div>
-        </section>
-        
-        <section id="ads-section">
-            <!-- AdSense Ad Unit Placeholder -->
-            <ins class="adsbygoogle"
-                 style="display:block"
-                 data-ad-client="ca-pub-5193703345853377"
-                 data-ad-slot="2246027256"
-                 data-ad-format="auto"
-                 data-full-width-responsive="true"></ins>
-            <script>
-                 (adsbygoogle = window.adsbygoogle || []).push({});
-            </script>
-        </section>
-    </main>
-
-    <footer>
-        <div class="container">
-            <p>&copy; 2026 Price Comparator. All rights reserved.</p>
-            <div class="footer-links">
-                <a href="privacy.html">Privacy Policy</a>
-                <a href="terms.html">Terms of Service</a>
-                <a href="#">Contact</a>
-            </div>
+    <!-- TAB 1: COMPARE HUB (Direct Live Links + AI Copilot + Alternatives) -->
+    <section id="tab-hub" class="tab-view">
+      <!-- AI Buying Copilot -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i data-lucide="bot"></i> AI Buying Copilot &amp; Feature Highlights</h2>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+            <select id="prioritySelect" style="background:var(--bg-input);border:1px solid var(--border);color:var(--text-primary);border-radius:7px;padding:0.28rem 0.5rem;font-size:0.75rem;">
+              <option value="value">Priority: Value for Money</option>
+              <option value="camera">Priority: Camera / Display</option>
+              <option value="performance">Priority: Performance / Battery</option>
+              <option value="longevity">Priority: Longevity / Resale</option>
+            </select>
+            <button class="btn btn-sm" id="byokBtn" title="Optional: Use your own Gemini API key (session only)"><i data-lucide="key"></i> BYOK Gemini</button>
+          </div>
         </div>
-    </footer>
+        <div id="aiVerdictArea"></div>
+      </div>
 
-    <section class="qu-guide-section" id="quGuideSection" style="max-width:1040px;margin:2.5rem auto 1.5rem;padding:2rem;border-radius:16px;background:rgba(22,22,29,0.75);border:1px solid rgba(255,255,255,0.1);line-height:1.75;color:#a0a0b8;">
-      <h2 style="font-size:1.4rem;margin-bottom:0.85rem;color:#e8e8ef;">Smart Price Comparison Guide for Indian E-Commerce &amp; Quick-Commerce</h2>
-      <p style="margin-bottom:1.1rem;">Online prices across Indian marketplaces and 10-minute delivery apps fluctuate throughout the day due to dynamic pricing, bank card offers, and regional warehouse inventory. Checking multiple platforms side-by-side before checkout routinely saves 10–35% on electronics, apparel, and daily essentials.</p>
-      <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-        <li style="margin-bottom:0.45rem;"><strong>Compare Total Landed Cost:</strong> Always factor in delivery fees, handling charges, and platform fees (especially on Blinkit, Zepto, and Swiggy Instamart) rather than just the base item price.</li>
-        <li style="margin-bottom:0.45rem;"><strong>Normalize Pack Sizes:</strong> A cheaper listing often contains fewer grams or milliliters — compare price per 100g or per unit for groceries and personal care items.</li>
-        <li style="margin-bottom:0.45rem;"><strong>Check Fashion &amp; Electronics Across Verticals:</strong> Electronics often differ significantly between Amazon India and Flipkart, while fashion staples vary across Myntra, Ajio, and Meesho.</li>
-        <li style="margin-bottom:0.45rem;"><strong>Verify Seller Ratings &amp; Return Windows:</strong> Prioritize fulfilled/assured sellers with transparent return policies on high-ticket purchases.</li>
-      </ul>
-      <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
-        <summary style="cursor:pointer;font-weight:600;color:#e8e8ef;">Does QuickUtils Price Comparator add any markup to store prices?</summary>
-        <p style="margin-top:0.45rem;">No. We never mark up prices. You complete your purchase directly on the retailer's official website or app at their current listed price.</p>
-      </details>
-      <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid rgba(255,255,255,0.08);border-radius:10px;">
-        <summary style="cursor:pointer;font-weight:600;color:#e8e8ef;">Is my search history tracked or stored on a server?</summary>
-        <p style="margin-top:0.45rem;">No account is required. Searches run directly in your browser without storing personal shopping profiles on our servers.</p>
-      </details>
-      <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid rgba(255,255,255,0.08);display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-        <a href="https://quickutils.top/" style="color:#818cf8;text-decoration:none;">QuickUtils Home</a>
-        <a href="https://quickutils.top/about.html" style="color:#818cf8;text-decoration:none;">About</a>
-        <a href="https://quickutils.top/contact.html" style="color:#818cf8;text-decoration:none;">Contact</a>
-        <a href="privacy.html" style="color:#818cf8;text-decoration:none;">Privacy Policy</a>
-        <a href="terms.html" style="color:#818cf8;text-decoration:none;">Terms of Use</a>
+      <!-- Direct Live Shopping Links -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i data-lucide="shopping-bag"></i> Live Shopping Stores (1-Click Real Prices)</h2>
+          <span class="mono" style="font-size:0.72rem;color:var(--text-muted);" id="activeQueryTag"></span>
+        </div>
+        <div class="store-grid" id="shoppingStoresGrid"></div>
+      </div>
+
+      <!-- Price History & Specialist Comparators -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i data-lucide="line-chart"></i> Price History &amp; Specialist Comparators</h2>
+          <span style="font-size:0.74rem;color:var(--text-muted);">Verify real 90-day charts &amp; lab benchmarks</span>
+        </div>
+        <div class="store-grid" id="comparatorStoresGrid"></div>
+      </div>
+
+      <!-- Smart Alternatives -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i data-lucide="git-compare"></i> Smart Alternatives ("90% Specs for Less")</h2>
+        </div>
+        <div class="matrix-grid" id="alternativesGrid"></div>
       </div>
     </section>
 
-    <script src="script.js"></script>
-    <script src="cookie-consent.js"></script>
-  <!-- Ko-fi Widget -->
-  <script src='https://storage.ko-fi.com/cdn/scripts/overlay-widget.js'></script>
-  <script>
-    kofiWidgetOverlay.draw('dayatin', {
-      'type': 'floating-chat',
-      'floating-chat.donateButton.text': 'Support Us',
-      'floating-chat.donateButton.background-color': '#ff5e5b',
-      'floating-chat.donateButton.text-color': '#fff'
-    });
-  </script>
+    <!-- TAB 2: TRUE EFFECTIVE PRICE (TCO) CALCULATOR -->
+    <section id="tab-tco" class="tab-view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i data-lucide="calculator"></i> True Effective Price &amp; TCO Calculator</h2>
+          <span style="font-size:0.78rem;color:var(--text-muted);">Factor in Bank Offers, No-Cost EMI GST, Exchange &amp; Warranty to find the real winner</span>
+        </div>
+        <div class="tco-grid" id="tcoGrid"></div>
+      </div>
+    </section>
 
+    <!-- TAB 3: SPEC MATRIX -->
+    <section id="tab-matrix" class="tab-view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i data-lucide="columns-3"></i> Side-by-Side Spec &amp; Value Matrix</h2>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;" id="matrixPickers"></div>
+        </div>
+        <div class="matrix-grid" id="specMatrixGrid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: WATCHLIST -->
+    <section id="tab-watchlist" class="tab-view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><i data-lucide="bookmark"></i> Saved Watchlist &amp; Target Prices</h2>
+          <button class="btn btn-sm" id="exportWatchBtn"><i data-lucide="download"></i> Export JSON</button>
+        </div>
+        <div id="watchlistArea"></div>
+      </div>
+    </section>
+
+    <div class="disclosure">
+      <strong>Transparency &amp; Affiliate Disclosure:</strong> PriceComparator AI never fabricates or simulates live store prices. Clicking store links opens real-time product pages directly on the merchant or price-history platform. Some outbound links may include affiliate tags at no extra cost to you.
+      <div style="margin-top:0.5rem;display:flex;gap:1rem;flex-wrap:wrap;font-size:0.78rem;">
+        <a href="https://quickutils.top/" style="color:var(--accent);text-decoration:none;">QuickUtils Home</a>
+        <a href="privacy.html" style="color:var(--accent);text-decoration:none;">Privacy Policy</a>
+        <a href="terms.html" style="color:var(--accent);text-decoration:none;">Terms of Use</a>
+      </div>
+    </div>
+  </main>
+
+  <div id="qu-toast-container"></div>
+  <footer class="footer">© 2026 QuickUtils PriceComparator AI. Real links, zero fake prices, 100% transparent.</footer>
+  <script type="module" src="script.js?v=2"></script>
 </body>
 </html>
