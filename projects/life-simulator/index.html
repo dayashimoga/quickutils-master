@@ -1,109 +1,86 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game of Life — Cellular Automata | QuickUtils</title>
-  <link rel="canonical" href="https://life.quickutils.top/">
-    <meta name="description" content="Conway's Game of Life interactive simulator. Create patterns, watch them evolve, explore cellular automata.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧬</text></svg>">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Simulator — Cell-Age Heatmap, Multi-Rule &amp; RLE | QuickUtils</title>
+  <meta name="description" content="Full-viewport cellular automata simulator with Conway, HighLife, Seeds & Day/Night rules, cell-age heatmaps, ghost-preview Pattern Library, toroidal wrap, and RLE export.">
+  <link rel="canonical" href="https://life-simulator.quickutils.top/">
+  <meta property="og:title" content="Life Simulator | QuickUtils">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="QuickUtils">
-  <meta property="og:title" content="Game of Life — Cellular Automata Simulator | QuickUtils">
-  <meta property="og:description" content="Explore Conway's Game of Life with classic patterns, custom drawing, and speed controls.">
-  <meta property="og:url" content="https://life.quickutils.top/">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Game of Life — Cellular Automata Simulator | QuickUtils">
-  <meta name="twitter:description" content="Explore Conway's Game of Life with classic patterns, custom drawing, and speed controls.">
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebApplication","name":"Game of Life — Cellular Automata Simulator | QuickUtils","url":"https://life.quickutils.top/","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Explore Conway's Game of Life with classic patterns, custom drawing, and speed controls."}
-  </script>
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Life Simulator","url":"https://life-simulator.quickutils.top/","applicationCategory":"SimulationApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
+  </script>
 </head>
 <body>
-<nav class="navbar"><div class="container nav-inner">
-    <a href="/" class="brand">🧬 <span>LifeSim</span></a>
-    <div class="nav-links">
-        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="kofi-link">☕ Support</a>
-        <a href="https://quickutils.top" target="_blank">QuickUtils</a>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-dna" viewBox="0 0 24 24"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    </defs>
+  </svg>
+
+  <canvas id="lifeCanvas"></canvas>
+
+  <div class="top-hud">
+    <div class="hud-group">
+      <a href="https://quickutils.top" class="brand"><svg class="icon" style="color:#22d3ee;"><use href="#i-dna"/></svg>LifeSim</a>
+      <button class="btn btn-primary" id="playBtn" type="button">Pause</button>
+      <button class="btn" id="stepBtn" type="button">+1</button>
+      <button class="btn" id="randBtn" type="button">Random</button>
+      <button class="btn" id="clearBtn" type="button">Clear</button>
+      <span class="mono" style="color:var(--text-muted);">FPS:</span>
+      <input id="speedRange" type="range" min="1" max="60" value="18" style="width:76px;accent-color:var(--accent);">
+      <span class="mono" id="speedLbl">18</span>
     </div>
-    <button class="theme-btn" id="themeBtn">🌙</button>
-</div></nav>
-<main class="container">
 
-    <section class="hero">
-        <h1><span class="gradient-text">Game of Life</span></h1>
-        <p class="hero-sub">Explore Conway's cellular automata — watch simple rules create complex patterns</p>
-    </section>
-    <section class="glass-card">
-        <div class="controls-bar">
-            <button class="btn btn-primary" id="playBtn">▶ Play</button>
-            <button class="btn btn-secondary" id="stepBtn">⏭ Step</button>
-            <button class="btn btn-secondary" id="clearBtn">🗑️ Clear</button>
-            <button class="btn btn-secondary" id="randomBtn">🎲 Random</button>
-            <div class="speed-control">
-                <span>Speed</span>
-                <input type="range" id="speedSlider" min="1" max="60" value="15">
-            </div>
-            <span class="gen-counter">Gen: <span id="genCount" class="population-counter">0</span></span>
-            <span class="gen-counter">Pop: <span id="popCount" class="population-counter">0</span></span>
+    <div class="hud-group">
+      <select id="ruleSel" class="select" aria-label="Cellular automata ruleset">
+        <option value="conway">Conway (B3/S23)</option>
+        <option value="highlife">HighLife (B36/S23)</option>
+        <option value="seeds">Seeds (B2/S)</option>
+        <option value="daynight">Day &amp; Night (B3678/S34678)</option>
+      </select>
+      <label class="mono" style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" id="chkWrap" checked style="accent-color:var(--accent);"> Wrap
+      </label>
+      <button class="btn" id="exportRleBtn" type="button">Export RLE</button>
+      <div class="switcher-wrap">
+        <button class="btn" id="switcherBtn" type="button"><svg class="icon"><use href="#i-grid"/></svg></button>
+        <div class="switcher-menu" id="switcherMenu">
+          <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+          <a href="https://earthexplorer.pages.dev">Earth Explorer <small>3D</small></a>
+          <a href="https://coloring.quickutils.top">Coloring Books <small>Art</small></a>
+          <a href="https://escape-room.quickutils.top">Escape Room <small>Puzzle</small></a>
+          <a href="https://screen-recorder.quickutils.top">Screen Recorder <small>Media</small></a>
+          <a href="https://retro-games.quickutils.top">Retro Arcade <small>26 Games</small></a>
         </div>
-        <canvas id="lifeCanvas" class="life-canvas" width="800" height="500"></canvas>
-    </section>
-    <section class="glass-card">
-        <h3>📋 Pattern Library</h3>
-        <p class="text-muted" style="font-size:0.8rem;margin-bottom:0.5rem">Click a pattern to stamp it onto the grid</p>
-        <div class="patterns-grid" id="patternsGrid"></div>
-    </section>
-    <section class="info-section">
-        <h2>📚 Rules of Life</h2>
-        <div class="info-grid">
-            <div class="info-card"><h3>🟢 Birth</h3><p>A dead cell with exactly 3 live neighbors becomes alive.</p></div>
-            <div class="info-card"><h3>💀 Death (Lonely)</h3><p>A live cell with fewer than 2 neighbors dies of isolation.</p></div>
-            <div class="info-card"><h3>💀 Death (Crowded)</h3><p>A live cell with more than 3 neighbors dies of overcrowding.</p></div>
-            <div class="info-card"><h3>✨ Survival</h3><p>A live cell with 2 or 3 neighbors survives to the next generation.</p></div>
-        </div>
-    </section>
-</main>
-<footer class="footer"><div class="container footer-inner">
-    <div class="footer-brand"><span>🧬 LifeSim</span><p>Part of <a href="https://quickutils.top">QuickUtils</a></p></div>
-    <p class="copyright">© 2026 QuickUtils. All rights reserved.</p>
-</div></footer>
-<script src="script.js"></script>
-
-
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Game of Life — Cellular Automata — Interactive Science & Simulation Guide</h2>
-    <p style="margin-bottom:1.1rem;">Conway Built as part of the open-source QuickUtils ecosystem, Game of Life — Cellular Automata delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Adjust one parameter at a time and observe how the visual model responds — controlled experiments make underlying physical or mathematical laws intuitive.</li>
-      <li style="margin-bottom:0.45rem;">Use pause, reset, and zoom controls to inspect fine-grained state transitions and boundary conditions.</li>
-      <li style="margin-bottom:0.45rem;">Pair this interactive visualization with classroom notes or textbook formulas to verify real-time behavior against analytical equations.</li>
-      <li style="margin-bottom:0.45rem;">Works on modern desktop and tablet browsers with hardware-accelerated Canvas and WebGL rendering.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Can teachers and students use this interactive simulator in class or homework?</summary>
-      <p style="margin-top:0.45rem;">Yes. It is completely free, requires no student login or installation, and runs directly in any modern school or personal web browser.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Game of Life — Cellular Automata work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+      </div>
+      <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon"><use href="#i-heart"/></svg></a>
     </div>
-  </section>
+  </div>
 
+  <aside class="pattern-drawer">
+    <div class="sec-lbl"><span>Pattern Library</span><span style="color:#22d3ee;">R = Rotate</span></div>
+    <p style="font-size:0.7rem;color:var(--text-muted);">Select a pattern, then click anywhere on the grid to stamp.</p>
+    <div id="patternList" style="display:flex;flex-direction:column;gap:7px;"></div>
+    <button class="btn" id="cancelStampBtn" type="button" style="width:100%;justify-content:center;">Draw Mode (Freehand)</button>
+  </aside>
+
+  <div class="bottom-stats">
+    <span>Gen: <strong id="genVal" style="color:#22d3ee;">0</strong></span>
+    <span>Pop: <strong id="popVal" style="color:#10b981;">0</strong></span>
+    <span style="color:#94a3b8;">Age: <span style="color:#22d3ee;">New</span> → <span style="color:#10b981;">Mid</span> → <span style="color:#a855f7;">Old</span></span>
+  </div>
+
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=2"></script>
 </body>
 </html>

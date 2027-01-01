@@ -1,110 +1,97 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Coloring Books — 160 Pages for Kids & Adults with PDF Export | QuickUtils</title>
-    <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Coloring Books \u2014 160 Pages for Kids & Adults with PDF Export",
-    "url": "https://coloring.quickutils.top/",
-    "description": "160 free coloring pages for kids and adults! Animals, dinosaurs, fairy tales, food, architecture, zen patterns & more. Color online, export as PDF or PNG.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://coloring.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, coloring, books, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Coloring Books — 160 Pages for Kids & Adults with PDF Export | QuickUtils">
-    <meta property="og:description" content="160 free coloring pages for kids and adults! Animals, dinosaurs, fairy tales, food, architecture, zen patterns & more. Color online, export as PDF or PNG.">
-    <meta property="og:url" content="https://quickutils.top/coloring-books/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="160 free coloring pages for kids and adults! Animals, dinosaurs, fairy tales, food, architecture, zen patterns & more. Color online, export as PDF or PNG.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coloring Books — Closed-Path Vector Studio &amp; PDF Export | QuickUtils</title>
+  <meta name="description" content="Interactive vector coloring book studio with real SVG page thumbnails, closed-path stay-inside-lines coloring, Color-by-Number mode, Zoom/Pan, Undo/Redo, and PNG/PDF export.">
+  <link rel="canonical" href="https://coloring.quickutils.top/">
+  <meta property="og:title" content="Coloring Books Studio | QuickUtils">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Coloring Books","url":"https://coloring.quickutils.top/","applicationCategory":"DesignApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
+  </script>
 </head>
 <body>
-    <nav class="navbar"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand">🎨 Coloring Books</a>
-        <div class="nav-links">
-            <button class="btn btn-sm btn-primary" id="exportPdfBtn">🖼️ Export PNG</button>
-            <button class="btn btn-sm btn-primary" id="printPdfBtn">📄 Print PDF</button>
-            <button class="btn btn-sm btn-secondary" id="resetPageBtn">↩️ Reset Page</button>
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-palette" viewBox="0 0 24 24"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="shell">
+    <header class="navbar">
+      <a href="https://quickutils.top" class="brand">
+        <span class="brand-badge"><svg class="icon"><use href="#i-palette"/></svg></span>
+        <span>Coloring Books</span>
+      </a>
+      <div class="nav-links">
+        <button class="btn" id="exportPngBtn" type="button">Export PNG</button>
+        <button class="btn btn-primary" id="printPdfBtn" type="button">Print PDF</button>
+        <button class="btn" id="resetPageBtn" type="button">Reset</button>
+        <div class="switcher-wrap">
+          <button class="btn" id="switcherBtn" type="button"><svg class="icon"><use href="#i-grid"/></svg>Apps</button>
+          <div class="switcher-menu" id="switcherMenu">
+            <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+            <a href="https://earthexplorer.pages.dev">Earth Explorer <small>3D</small></a>
+            <a href="https://escape-room.quickutils.top">Escape Room <small>Puzzle</small></a>
+            <a href="https://life-simulator.quickutils.top">Life Simulator <small>Sim</small></a>
+            <a href="https://screen-recorder.quickutils.top">Screen Recorder <small>Media</small></a>
+            <a href="https://retro-games.quickutils.top">Retro Arcade <small>26 Games</small></a>
+          </div>
         </div>
-    </div></nav>
-    <main class="coloring-layout">
-        <aside class="page-sidebar glass-card" id="pageSidebar">
-            <h3>📚 Pages <span class="progress-badge" id="progressBadge">0/100</span></h3>
-            <div class="category-tabs" id="categoryTabs"></div>
-            <div class="page-grid" id="pageGrid"></div>
-        </aside>
-        <div class="canvas-area">
-            <div class="color-toolbar glass-card" id="colorToolbar">
-                <div class="palette" id="palette"></div>
-                <div class="tools-row">
-                    <button class="tool-active" id="fillTool" title="Fill">🪣</button>
-                    <button id="eraserTool" title="Eraser">🧽</button>
-                    <button id="undoTool" title="Undo">↩️</button>
-                    <button id="redoTool" title="Redo">↪️</button>
-                </div>
-            </div>
-            <div class="coloring-canvas" id="coloringCanvas">
-                <svg id="coloringSvg" viewBox="0 0 500 500" xmlns="http://www.w3.org/2000/svg"></svg>
-            </div>
-            <div class="page-title" id="pageTitle">Select a page to start coloring!</div>
-        </div>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon"><use href="#i-heart"/></svg>Support</a>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="sec-lbl"><span>Pages</span><span id="progBadge" style="color:#c4b5fd;font-family:var(--font-mono);">0/12</span></div>
+      <div class="cat-tabs" id="catTabs"></div>
+      <div class="thumb-grid" id="thumbGrid"></div>
+    </aside>
+
+    <main class="canvas-stage" id="canvasStage">
+      <div id="svgWrap">
+        <svg id="coloringSvg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div class="page-hud">
+        <strong id="pageTitle">Mandala Bloom</strong>
+        <button class="btn" id="zoomOutBtn" type="button" style="padding:2px 7px;">-</button>
+        <span id="zoomLbl" style="font-family:var(--font-mono);font-size:0.72rem;">100%</span>
+        <button class="btn" id="zoomInBtn" type="button" style="padding:2px 7px;">+</button>
+        <button class="btn" id="zoomFitBtn" type="button" style="padding:2px 7px;">Fit</button>
+      </div>
     </main>
-    <footer class="footer"><div class="container copyright">© 2026 QuickUtils. All rights reserved.</div></footer>
-    <script src="quickutils-core.js"></script>
-    <script src="drawings.js"></script>
-    <script src="script.js"></script>
 
+    <aside class="palette-dock">
+      <div class="sec-lbl">Tools</div>
+      <div class="tool-grid">
+        <button class="btn active" id="toolFill" type="button">Fill</button>
+        <button class="btn" id="toolErase" type="button">Eraser</button>
+        <button class="btn" id="toolPick" type="button">Pick (I)</button>
+        <button class="btn" id="toolNumbers" type="button">By #</button>
+      </div>
+      <div class="tool-grid">
+        <button class="btn" id="undoBtn" type="button">Undo</button>
+        <button class="btn" id="redoBtn" type="button">Redo</button>
+      </div>
 
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Coloring Books — 160 Pages for Kids & Adults with PDF Export — Creative Studio Workflow & Export Tips</h2>
-    <p style="margin-bottom:1.1rem;">160 free coloring pages for kids and adults! Animals, dinosaurs, fairy tales, food, architecture, zen patterns & more. Color online, export as PDF or PNG. Built as part of the open-source QuickUtils ecosystem, Coloring Books — 160 Pages for Kids & Adults with PDF Export delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Start with high-contrast structure or clear layout proportions before fine-tuning colors, typography, or audio layers.</li>
-      <li style="margin-bottom:0.45rem;">Export lossless formats (PNG or SVG for graphics, WebM/WAV for media) whenever you plan to edit assets further in downstream tools.</li>
-      <li style="margin-bottom:0.45rem;">All rendering, canvas compositing, and media processing execute locally in your browser — no watermarks and no file upload wait times.</li>
-      <li style="margin-bottom:0.45rem;">Use desktop fullscreen mode for maximum canvas workspace when designing detailed illustrations, diagrams, or audio sequences.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Are exported images, vectors, or media files watermarked?</summary>
-      <p style="margin-top:0.45rem;">No. Every export is completely clean, free of watermarks, and generated locally on your device for personal or commercial creative workflows.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Coloring Books — 160 Pages for Kids & Adults with PDF Export work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
-    </div>
-  </section>
+      <div class="sec-lbl">Color Palette</div>
+      <div class="swatch-grid" id="swatchGrid"></div>
+      <input id="customColor" type="color" value="#8b5cf6" style="width:100%;height:32px;border:none;border-radius:7px;background:var(--bg-input);cursor:pointer;">
+      <p style="font-size:0.72rem;color:var(--text-muted);line-height:1.45;">All regions use closed SVG paths so color fills stay strictly inside the lines. Scroll to zoom.</p>
+    </aside>
+  </div>
 
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
-
-<!-- redeploy trigger -->

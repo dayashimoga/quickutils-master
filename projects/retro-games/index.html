@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Retro Games Arcade — 15 Neon Canvas Games | QuickUtils</title>
-  <meta name="description" content="Play 15 client-side retro neon arcade games including Snake DX, Tetris DX, 2048, Astro Blaster, Space Invaders, Breakout, Cyber Pong, Pac-Maze, Flappy Neon, Cyber Racer, Minesweeper, Memory Matrix, Tower Defense, Connect 4 AI & Galaxy Shooter.">
+  <title>Retro Games Arcade — 26 Neon Canvas Games | QuickUtils</title>
+  <meta name="description" content="Play 26 client-side retro neon arcade games: Snake DX, Tetris DX, 2048, Astro Blaster, Space Invaders, Breakout, Cyber Pong, Pac-Maze, Flappy Neon, Cyber Racer, Minesweeper, Memory Matrix, Tower Defense, Connect 4 AI, Galaxy Shooter, Pinball, Frogger, Missile Command, Wordle, Match-3, Neon Mini-Golf, Air Hockey, Tank Battle, Synth Hero, Reversi AI & Torchlight Dungeon.">
   <link rel="canonical" href="https://retro-games.quickutils.top/">
-  <meta property="og:title" content="Retro Games Arcade — 15 Neon Games | QuickUtils">
+  <meta property="og:title" content="Retro Games Arcade — 26 Neon Games | QuickUtils">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=4">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"Retro Games Arcade","url":"https://retro-games.quickutils.top/","applicationCategory":"GameApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
   </script>
@@ -24,6 +24,11 @@
       <symbol id="i-gamepad" viewBox="0 0 24 24"><line x1="6" y1="12" x2="10" y2="12"/><line x1="8" y1="10" x2="8" y2="14"/><line x1="15" y1="13" x2="15.01" y2="13"/><line x1="18" y1="11" x2="18.01" y2="11"/><rect x="2" y="6" width="20" height="12" rx="2"/></symbol>
       <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
       <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+      <symbol id="i-max" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
     </defs>
   </svg>
 
@@ -42,8 +47,10 @@
             <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
             <a href="https://earthexplorer.pages.dev">Earth Explorer <small>3D</small></a>
             <a href="https://solar-system.quickutils.top">Galaxy Explorer <small>3D</small></a>
-            <a href="https://city-pathfinding.pages.dev">City Flow <small>Sim</small></a>
-            <a href="https://unit-converter.quickutils.top">Unit Converter <small>Tools</small></a>
+            <a href="https://coloring-books-4f6.pages.dev">Coloring Books <small>Art</small></a>
+            <a href="https://escape-room-93n.pages.dev">Escape Room <small>Game</small></a>
+            <a href="https://life-simulator-1lf.pages.dev">Life Simulator <small>Sim</small></a>
+            <a href="https://screen-recorder-ex9.pages.dev">Screen Recorder <small>Media</small></a>
           </div>
         </div>
         <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon"><use href="#i-heart"/></svg>Support</a>
@@ -54,16 +61,16 @@
   <main class="container">
     <header class="hero">
       <h1>Retro Games Arcade</h1>
-      <p>20 neon canvas classics with procedural sprites, full-viewport stage, particle juice, chiptune Web Audio synth &amp; Daily Challenge</p>
+      <p>26 neon canvas classics with procedural materials, responsive DPR stage, Web Audio chiptune synth &amp; Daily Challenge</p>
     </header>
 
     <!-- Active Game Stage -->
-    <section class="stage-card" style="margin-bottom:24px;">
+    <section class="stage-card">
       <div class="stage-hud">
-        <strong id="activeGameTitle" style="color:#c4b5fd;">Neon Snake DX</strong>
+        <strong id="activeGameTitle" style="color:#c4b5fd;">Galaxy Shooter</strong>
         <span>Score: <strong id="scoreVal" style="color:#38bdf8;">0</strong></span>
         <span>Best: <strong id="bestVal" style="color:#fcd34d;">0</strong></span>
-        <span id="extraHud" style="color:#6ee7b7;">Ready</span>
+        <span id="extraHud" style="color:#6ee7b7;">Playing</span>
       </div>
       <div class="stage-wrap" id="stageWrap">
         <canvas id="arcadeCanvas" width="520" height="440"></canvas>
@@ -71,22 +78,26 @@
       <div class="btn-row">
         <button class="btn btn-primary" id="startBtn" type="button">Start / Restart</button>
         <button class="btn" id="pauseBtn" type="button">Pause</button>
-        <button class="btn" id="fullscreenBtn" type="button">Fullscreen (F)</button>
+        <button class="btn" id="twoPBtn" type="button" style="display:none;">Mode: vs AI</button>
+        <button class="btn" id="fullscreenBtn" type="button"><svg class="icon"><use href="#i-max"/></svg>Fullscreen (F)</button>
         <button class="btn" id="dailyBtn" type="button">Daily Challenge</button>
       </div>
-      <div style="font-size:0.76rem;color:var(--text-muted);" id="controlsHint">Controls: Arrow Keys / WASD · Space for Action · Click canvas for Puzzle/Board games</div>
-      <div class="dpad">
+      <div class="controls-hint" id="controlsHint">Controls: Arrow Keys / WASD · Space for Action · Click canvas for Puzzle/Board games</div>
+      <div class="dpad" aria-label="Touch controls">
         <div class="dpad-grid">
-          <div></div><button class="dpad-btn" data-key="ArrowUp">▲</button><div></div>
-          <button class="dpad-btn" data-key="ArrowLeft">◀</button><button class="dpad-btn" data-key="ArrowDown">▼</button><button class="dpad-btn" data-key="ArrowRight">▶</button>
+          <div></div><button class="dpad-btn" data-key="ArrowUp" aria-label="Up"><svg class="icon"><use href="#i-up"/></svg></button><div></div>
+          <button class="dpad-btn" data-key="ArrowLeft" aria-label="Left"><svg class="icon"><use href="#i-left"/></svg></button><button class="dpad-btn" data-key="ArrowDown" aria-label="Down"><svg class="icon"><use href="#i-down"/></svg></button><button class="dpad-btn" data-key="ArrowRight" aria-label="Right"><svg class="icon"><use href="#i-right"/></svg></button>
         </div>
-        <button class="dpad-btn" data-key=" " style="width:72px;background:var(--accent);">FIRE</button>
+        <div class="ab-group">
+          <button class="dpad-btn dpad-ab btn-b" data-key="Shift" aria-label="B Action">B</button>
+          <button class="dpad-btn dpad-ab btn-a" data-key=" " aria-label="A Action">A</button>
+        </div>
       </div>
     </section>
 
-    <!-- Category Filter & 15-Game Hub Grid -->
+    <!-- Category Filter & 26-Game Hub Grid -->
     <div class="filter-row" id="filterRow">
-      <button class="pill active" data-cat="All" type="button">All (20)</button>
+      <button class="pill active" data-cat="All" type="button">All (26)</button>
       <button class="pill" data-cat="Classic" type="button">Classic</button>
       <button class="pill" data-cat="Shooter" type="button">Shooter</button>
       <button class="pill" data-cat="Action" type="button">Action</button>
@@ -107,8 +118,8 @@
   </footer>
 
   <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
-  <script src="engine.js?v=3"></script>
-  <script src="sprites.js?v=3"></script>
-  <script src="script.js?v=3"></script>
+  <script src="engine.js?v=4"></script>
+  <script src="sprites.js?v=4"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>

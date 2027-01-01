@@ -1,93 +1,100 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
-    <title>Escape Room | QuickUtils</title>
-    <script type="application/ld+json">
-{
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Escape Room",
-    "url": "https://escaperoom.quickutils.top/",
-    "description": "Solve puzzles, crack codes, and escape virtual rooms in this brain-teasing adventure game.",
-    "applicationCategory": "BrowserApplication",
-    "operatingSystem": "All",
-    "offers": {
-        "@type": "Offer",
-        "price": "0.00",
-        "priceCurrency": "USD"
-    }
-}
-</script>
-    <link rel="canonical" href="https://escaperoom.quickutils.top/">
-    <meta name="keywords" content="QuickUtils, escape, room, code, design, productivity, online tools">
-    <meta name="robots" content="index, follow">
-    
-    <meta property="og:title" content="Escape Room | QuickUtils">
-    <meta property="og:description" content="Solve puzzles, crack codes, and escape virtual rooms in this brain-teasing adventure game.">
-    <meta property="og:url" content="https://quickutils.top/escape-room/">
-    <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Solve puzzles, crack codes, and escape virtual rooms in this brain-teasing adventure game.">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
-    <link rel="stylesheet" href="quickutils-core.css">
-    <link rel="stylesheet" href="style.css">
-    <meta name="theme-color" content="#ffffff">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escape Room — Interactive Point-and-Click Mystery | QuickUtils</title>
+  <meta name="description" content="Explore 4 interactive point-and-click escape rooms with clickable hotspots, inventory combinations, combination safes, Caesar cipher wheels, fuse-box puzzles, and speedrun timers.">
+  <link rel="canonical" href="https://escape-room.quickutils.top/">
+  <meta property="og:title" content="Escape Room — 4 Interactive Rooms | QuickUtils">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#0b0d14">
   <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"Escape Room","url":"https://escape-room.quickutils.top/","applicationCategory":"GameApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
+  </script>
 </head>
-<body class="grid-bg">
-    <nav class="navbar glass-nav"><div class="container nav-inner">
-        <a href="https://quickutils.top" class="brand holo-text">🔐 Escape Room</a>
-        <div class="nav-links">
-            <a href="https://ko-fi.com/dayatin" target="_blank" class="kofi-link">☕ Support</a>
-            <button id="themeBtn" class="theme-btn">🌙</button>
+<body>
+  <svg class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    </defs>
+  </svg>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="https://quickutils.top" class="brand">
+        <span class="brand-badge"><svg class="icon"><use href="#i-lock"/></svg></span>
+        <span>Escape Room</span>
+      </a>
+      <div class="nav-links">
+        <button class="btn" id="muteBtn" type="button">SFX: ON</button>
+        <div class="switcher-wrap">
+          <button class="btn" id="switcherBtn" type="button"><svg class="icon"><use href="#i-grid"/></svg>Apps</button>
+          <div class="switcher-menu" id="switcherMenu">
+            <a href="https://quickutils.top">QuickUtils Hub <small>All</small></a>
+            <a href="https://earthexplorer.pages.dev">Earth Explorer <small>3D</small></a>
+            <a href="https://coloring.quickutils.top">Coloring Books <small>Art</small></a>
+            <a href="https://life-simulator.quickutils.top">Life Simulator <small>Sim</small></a>
+            <a href="https://screen-recorder.quickutils.top">Screen Recorder <small>Media</small></a>
+            <a href="https://retro-games.quickutils.top">Retro Arcade <small>26 Games</small></a>
+          </div>
         </div>
-    </div></nav>
-    <main class="container py-4">
-        <div class="hero-section text-center mb-4"><h1 class="gradient-text">Escape Room</h1><p class="text-muted">Solve puzzles to escape each room!</p></div>
-    <div class="glass-card p-4" id="gameArea">
-        <div id="roomDisplay"></div>
-        <div id="puzzle" class="mt-3"></div>
-        <input type="text" id="answerInput" class="form-control mt-3" placeholder="Enter your answer...">
-        <button class="btn btn-primary mt-2" id="submitAnswer">Submit</button>
-        <div id="feedback" class="mt-3" style="font-weight:700;"></div>
-        <div class="mt-3 text-muted">Room: <strong id="roomNum">1</strong>/5 | Hints: <strong id="hintsLeft">3</strong> <button class="btn btn-sm btn-secondary" id="hintBtn">💡 Hint</button></div>
+        <a href="https://ko-fi.com/dayatin" target="_blank" rel="noopener" class="nav-link support"><svg class="icon"><use href="#i-heart"/></svg>Support</a>
+      </div>
     </div>
-    </main>
-    <footer class="footer"><div class="container copyright text-center py-4">© 2026 QuickUtils. All rights reserved.</div></footer>
-    <script src="quickutils-core.js"></script>
-    <script src="script.js"></script>
+  </nav>
 
-
-  <!-- Tailored Guide & FAQ (QuickUtils Quality Standard) -->
-  <section class="qu-guide-section" id="quGuideSection" style="max-width:960px;margin:3rem auto 1.5rem;padding:2rem;border-radius:16px;background:var(--bg-surface,rgba(22,22,29,0.78));border:1px solid var(--border,rgba(255,255,255,0.1));line-height:1.75;color:var(--text-secondary,#a0a0b8);">
-    <h2 style="font-size:1.35rem;margin-bottom:0.75rem;color:var(--text,#e8e8ef);">About Escape Room — Strategy, Practice & Skill-Building Guide</h2>
-    <p style="margin-bottom:1.1rem;">Solve puzzles, crack codes, and escape virtual rooms in this brain-teasing adventure game. Built as part of the open-source QuickUtils ecosystem, Escape Room delivers fast, distraction-free functionality directly inside your web browser with zero installations, zero mandatory accounts, and transparent client-side execution.</p>
-    <h3 style="font-size:1.05rem;margin-bottom:0.55rem;color:var(--text,#e8e8ef);">Best Practices &amp; Usage Tips</h3>
-    <ul style="padding-left:1.35rem;margin-bottom:1.25rem;">
-      <li style="margin-bottom:0.45rem;">Focus on steady accuracy before chasing maximum speed — deliberate practice builds stronger pattern recognition over time.</li>
-      <li style="margin-bottom:0.45rem;">Review mistakes immediately after each round or puzzle to turn every session into measurable long-term improvement.</li>
-      <li style="margin-bottom:0.45rem;">High scores, streaks, and practice progress persist automatically in your local browser storage with zero sign-up required.</li>
-      <li style="margin-bottom:0.45rem;">Short daily 10-minute sessions consistently outperform occasional marathon runs for memory retention and tactical sharpness.</li>
-    </ul>
-    <h3 style="font-size:1.05rem;margin-bottom:0.65rem;color:var(--text,#e8e8ef);">Frequently Asked Questions</h3>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Is my progress saved if I close the browser tab?</summary>
-      <p style="margin-top:0.45rem;">Yes. Scores, streaks, and settings are saved automatically in your local browser storage on the same device.</p>
-    </details>
-    <details style="margin-bottom:0.65rem;padding:0.75rem 1rem;border:1px solid var(--border,rgba(255,255,255,0.08));border-radius:10px;">
-      <summary style="cursor:pointer;font-weight:600;color:var(--text,#e8e8ef);">Does Escape Room work on mobile and desktop browsers?</summary>
-      <p style="margin-top:0.45rem;">Yes. The interface uses responsive CSS layouts and standard web APIs so you can use it smoothly across desktop, tablet, and mobile browsers.</p>
-    </details>
-    <div style="margin-top:1.25rem;padding-top:0.9rem;border-top:1px solid var(--border,rgba(255,255,255,0.08));display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;font-size:0.85rem;">
-      <a href="https://quickutils.top/" style="color:var(--accent,#818cf8);text-decoration:none;">QuickUtils Home</a>
-      <a href="https://quickutils.top/about.html" style="color:var(--accent,#818cf8);text-decoration:none;">About</a>
-      <a href="https://quickutils.top/contact.html" style="color:var(--accent,#818cf8);text-decoration:none;">Contact</a>
-      <a href="https://quickutils.top/privacy.html" style="color:var(--accent,#818cf8);text-decoration:none;">Privacy Policy</a>
-      <a href="https://quickutils.top/terms.html" style="color:var(--accent,#818cf8);text-decoration:none;">Terms of Use</a>
+  <main class="container">
+    <div class="room-bar">
+      <div class="room-tabs" id="roomTabs"></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="timer-pill" id="timerPill">00:00</span>
+        <span class="timer-pill" id="bestPill" style="color:#6ee7b7;">Best: —</span>
+      </div>
     </div>
-  </section>
 
+    <section class="scene-card">
+      <svg id="roomSvg" viewBox="0 0 960 540" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="log-strip">
+        <span id="storyLog">Inspect glowing objects in the room to uncover clues and unlock the exit door.</span>
+        <button class="btn" id="resetRoomBtn" type="button">Restart Room</button>
+      </div>
+    </section>
+
+    <section class="inv-bar">
+      <span class="inv-label">Inventory:</span>
+      <div id="invItems" style="display:flex;gap:8px;flex-wrap:wrap;color:var(--text-muted);font-size:0.8rem;">Empty — click objects to collect items</div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="puzzleModal">
+    <div class="modal">
+      <h3 id="pmTitle">Puzzle</h3>
+      <p id="pmDesc"></p>
+      <div id="pmBody"></div>
+      <button class="btn" id="pmClose" type="button" style="margin-top:8px;">Close</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div>© 2026 QuickUtils. All rights reserved. All client-side tools run locally in your browser.</div>
+    <div style="margin-top:6px;">
+      <a href="https://quickutils.top/">Home</a>
+      <a href="https://quickutils.top/about.html">About</a>
+      <a href="https://quickutils.top/contact.html">Contact</a>
+      <a href="https://quickutils.top/privacy.html">Privacy</a>
+      <a href="https://quickutils.top/terms.html">Terms</a>
+    </div>
+  </footer>
+
+  <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
+  <script src="script.js?v=2"></script>
 </body>
 </html>
