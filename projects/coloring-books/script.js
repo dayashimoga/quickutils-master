@@ -2,6 +2,7 @@
   'use strict';
 
   const $ = s => document.querySelector(s);
+  const NS = 'http://www.w3.org/2000/svg';
   const PALETTE = [
     '#ef4444','#f97316','#f59e0b','#facc15',
     '#84cc16','#22c55e','#14b8a6','#06b6d4',
@@ -100,16 +101,27 @@
   let activePageId = 1;
   let color = PALETTE[10];
   let tool = 'fill';
+  let brushSize = 12;
   let showNumbers = false;
   let zoom = 1;
   let undoStack = [];
   let redoStack = [];
   let coloredSet = new Set();
   let toastTimer = null;
+  let gradSeq = 0;
+  let painting = null;
 
   function showToast(msg) {
     const el = $('#quToast'); el.textContent = msg; el.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  function svgPoint(evt) {
+    const svg = $('#coloringSvg');
+    const pt = svg.createSVGPoint();
+    pt.x = evt.clientX; pt.y = evt.clientY;
+    const m = svg.getScreenCTM();
+    return m ? pt.matrixTransform(m.inverse()) : { x: 200, y: 200 };
   }
 
   function renderCats() {
@@ -145,29 +157,62 @@
     undoStack = []; redoStack = [];
     $('#pageTitle').textContent = p.title;
     const svg = $('#coloringSvg');
-    svg.innerHTML = p.svg;
+    svg.innerHTML = `<defs id="cbDefs"></defs><g id="cbRegions">${p.svg}</g><g id="cbStrokes" pointer-events="none"></g><g id="cbOutlines" pointer-events="none"></g>`;
+    const defs = svg.querySelector('#cbDefs');
+    const outlines = svg.querySelector('#cbOutlines');
+    svg.querySelectorAll('#cbRegions [data-region]').forEach((el, idx) => {
+      el.dataset.ridx = String(idx);
+      const cp = document.createElementNS(NS, 'clipPath');
+      cp.setAttribute('id', `cb-clip-${idx}`);
+      const cShape = el.cloneNode(false);
+      cShape.removeAttribute('data-region'); cShape.removeAttribute('fill'); cShape.removeAttribute('stroke'); cShape.removeAttribute('stroke-width');
+      cp.appendChild(cShape);
+      defs.appendChild(cp);
+
+      const ol = el.cloneNode(false);
+      ol.removeAttribute('data-region'); ol.setAttribute('fill', 'none');
+      outlines.appendChild(ol);
+    });
     bindRegions();
     renderThumbs();
     if (showNumbers) overlayNumbers();
   }
 
   function snapshot() {
-    const fills = Array.from(document.querySelectorAll('#coloringSvg [data-region]')).map(el => el.getAttribute('fill'));
-    undoStack.push(fills);
+    const svg = $('#coloringSvg');
+    undoStack.push({
+      fills: Array.from(svg.querySelectorAll('#cbRegions [data-region]')).map(el => el.getAttribute('fill')),
+      strokes: svg.querySelector('#cbStrokes').innerHTML,
+      defsExtra: Array.from(svg.querySelectorAll('#cbDefs linearGradient, #cbDefs radialGradient')).map(g => g.outerHTML).join('')
+    });
     if (undoStack.length > 30) undoStack.shift();
     redoStack = [];
   }
-  function applyFills(fills) {
-    document.querySelectorAll('#coloringSvg [data-region]').forEach((el, i) => { if (fills[i]) el.setAttribute('fill', fills[i]); });
+
+  function currentSnap() {
+    const svg = $('#coloringSvg');
+    return {
+      fills: Array.from(svg.querySelectorAll('#cbRegions [data-region]')).map(el => el.getAttribute('fill')),
+      strokes: svg.querySelector('#cbStrokes').innerHTML,
+      defsExtra: Array.from(svg.querySelectorAll('#cbDefs linearGradient, #cbDefs radialGradient')).map(g => g.outerHTML).join('')
+    };
+  }
+
+  function applySnap(snap) {
+    const svg = $('#coloringSvg');
+    svg.querySelectorAll('#cbDefs linearGradient, #cbDefs radialGradient').forEach(g => g.remove());
+    if (snap.defsExtra) svg.querySelector('#cbDefs').insertAdjacentHTML('beforeend', snap.defsExtra);
+    svg.querySelectorAll('#cbRegions [data-region]').forEach((el, i) => { if (snap.fills[i]) el.setAttribute('fill', snap.fills[i]); });
+    svg.querySelector('#cbStrokes').innerHTML = snap.strokes;
   }
 
   function overlayNumbers() {
     document.querySelectorAll('#coloringSvg .cbn-label').forEach(n => n.remove());
     if (!showNumbers) return;
     const svg = $('#coloringSvg');
-    svg.querySelectorAll('[data-region]').forEach((el, idx) => {
+    svg.querySelectorAll('#cbRegions [data-region]').forEach((el, idx) => {
       const bb = el.getBBox();
-      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      const txt = document.createElementNS(NS, 'text');
       txt.setAttribute('class', 'cbn-label');
       txt.setAttribute('x', bb.x + bb.width / 2);
       txt.setAttribute('y', bb.y + bb.height / 2 + 4);
@@ -181,29 +226,124 @@
     });
   }
 
+  function makeGlitterFill(baseColor, ridx, el) {
+    const defs = $('#cbDefs');
+    const gid = `cb-glit-${++gradSeq}`;
+    const grad = document.createElementNS(NS, 'radialGradient');
+    grad.setAttribute('id', gid);
+    grad.innerHTML = `<stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="45%" stop-color="${baseColor}"/><stop offset="100%" stop-color="${baseColor}" stop-opacity="0.82"/>`;
+    defs.appendChild(grad);
+    el.setAttribute('fill', `url(#${gid})`);
+    const bb = el.getBBox();
+    const g = document.createElementNS(NS, 'g');
+    g.setAttribute('clip-path', `url(#cb-clip-${ridx})`);
+    g.setAttribute('data-ridx', ridx);
+    for (let i = 0; i < 24; i++) {
+      const sp = document.createElementNS(NS, 'circle');
+      sp.setAttribute('cx', (bb.x + Math.random() * bb.width).toFixed(1));
+      sp.setAttribute('cy', (bb.y + Math.random() * bb.height).toFixed(1));
+      sp.setAttribute('r', (1.2 + Math.random() * 2.2).toFixed(1));
+      sp.setAttribute('fill', i % 3 === 0 ? '#fde047' : '#ffffff');
+      sp.setAttribute('opacity', (0.55 + Math.random() * 0.45).toFixed(2));
+      g.appendChild(sp);
+    }
+    $('#cbStrokes').appendChild(g);
+  }
+
+  function addCrayonSpeckles(layer, x, y) {
+    const count = Math.max(4, Math.round(brushSize * 0.65));
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const rad = Math.random() * brushSize * 0.52;
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', (x + Math.cos(ang) * rad).toFixed(1));
+      dot.setAttribute('cy', (y + Math.sin(ang) * rad).toFixed(1));
+      dot.setAttribute('r', (0.9 + Math.random() * 1.9).toFixed(1));
+      dot.setAttribute('fill', color);
+      dot.setAttribute('opacity', (0.35 + Math.random() * 0.5).toFixed(2));
+      layer.appendChild(dot);
+    }
+  }
+
   function bindRegions() {
-    document.querySelectorAll('#coloringSvg [data-region]').forEach(el => {
-      el.addEventListener('click', () => {
+    const svg = $('#coloringSvg');
+    svg.querySelectorAll('#cbRegions [data-region]').forEach(el => {
+      el.addEventListener('pointerdown', e => {
+        const ridx = el.dataset.ridx;
         if (tool === 'pick') {
-          color = el.getAttribute('fill') || '#ffffff';
+          const f = el.getAttribute('fill') || '#ffffff';
+          color = f.startsWith('url(') ? color : f;
           $('#customColor').value = color; renderPalette();
           tool = 'fill'; setActiveTool('#toolFill');
           showToast(`Picked ${color}`); return;
         }
+        if (tool === 'fill' || tool === 'erase' || tool === 'glitter') {
+          snapshot();
+          if (tool === 'erase') {
+            el.setAttribute('fill', '#ffffff');
+            svg.querySelectorAll(`#cbStrokes g[data-ridx="${ridx}"]`).forEach(n => n.remove());
+          } else if (tool === 'glitter') {
+            makeGlitterFill(color, ridx, el);
+            coloredSet.add(activePageId); $('#progBadge').textContent = `${coloredSet.size}/${PAGES.length}`;
+          } else {
+            el.setAttribute('fill', color);
+            coloredSet.add(activePageId); $('#progBadge').textContent = `${coloredSet.size}/${PAGES.length}`;
+          }
+          return;
+        }
+        // Stay-inside-lines masked stroke (Brush / Crayon / Marker)
+        e.preventDefault();
         snapshot();
-        el.setAttribute('fill', tool === 'erase' ? '#ffffff' : color);
-        if (tool === 'fill') { coloredSet.add(activePageId); $('#progBadge').textContent = `${coloredSet.size}/${PAGES.length}`; }
+        const pt = svgPoint(e);
+        const layer = document.createElementNS(NS, 'g');
+        layer.setAttribute('clip-path', `url(#cb-clip-${ridx})`);
+        layer.setAttribute('data-ridx', ridx);
+        if (tool === 'marker') layer.setAttribute('style', 'mix-blend-mode:multiply;');
+        let pathEl = null;
+        if (tool === 'crayon') {
+          addCrayonSpeckles(layer, pt.x, pt.y);
+        } else {
+          pathEl = document.createElementNS(NS, 'path');
+          pathEl.setAttribute('d', `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)} L ${(pt.x + 0.1).toFixed(1)} ${pt.y.toFixed(1)}`);
+          pathEl.setAttribute('fill', 'none');
+          pathEl.setAttribute('stroke', color);
+          pathEl.setAttribute('stroke-width', String(brushSize));
+          pathEl.setAttribute('stroke-linecap', 'round');
+          pathEl.setAttribute('stroke-linejoin', 'round');
+          if (tool === 'marker') pathEl.setAttribute('stroke-opacity', '0.42');
+          layer.appendChild(pathEl);
+        }
+        $('#cbStrokes').appendChild(layer);
+        painting = { layer, pathEl, d: pathEl ? pathEl.getAttribute('d') : '' };
+        coloredSet.add(activePageId); $('#progBadge').textContent = `${coloredSet.size}/${PAGES.length}`;
       });
     });
+
+    svg.onpointermove = e => {
+      if (!painting) return;
+      const pt = svgPoint(e);
+      if (tool === 'crayon') addCrayonSpeckles(painting.layer, pt.x, pt.y);
+      else if (painting.pathEl) {
+        painting.d += ` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+        painting.pathEl.setAttribute('d', painting.d);
+      }
+    };
+    window.onpointerup = () => { painting = null; };
   }
 
+  const TOOL_IDS = ['#toolFill', '#toolGlitter', '#toolBrush', '#toolCrayon', '#toolMarker', '#toolErase', '#toolPick'];
   function setActiveTool(sel) {
-    ['#toolFill', '#toolErase', '#toolPick'].forEach(id => $(id).classList.toggle('active', id === sel));
+    TOOL_IDS.forEach(id => $(id).classList.toggle('active', id === sel));
   }
 
   $('#toolFill').addEventListener('click', () => { tool = 'fill'; setActiveTool('#toolFill'); });
+  $('#toolGlitter').addEventListener('click', () => { tool = 'glitter'; setActiveTool('#toolGlitter'); showToast('Glitter Gradient Fill active'); });
+  $('#toolBrush').addEventListener('click', () => { tool = 'brush'; setActiveTool('#toolBrush'); showToast('Brush clips inside clicked shape'); });
+  $('#toolCrayon').addEventListener('click', () => { tool = 'crayon'; setActiveTool('#toolCrayon'); showToast('Crayon texture clips inside shape'); });
+  $('#toolMarker').addEventListener('click', () => { tool = 'marker'; setActiveTool('#toolMarker'); showToast('Multiply Marker clips inside shape'); });
   $('#toolErase').addEventListener('click', () => { tool = 'erase'; setActiveTool('#toolErase'); });
   $('#toolPick').addEventListener('click', () => { tool = 'pick'; setActiveTool('#toolPick'); });
+  $('#brushSize').addEventListener('input', e => { brushSize = +e.target.value; $('#brushSizeLbl').textContent = `${brushSize}px`; });
   $('#toolNumbers').addEventListener('click', () => {
     showNumbers = !showNumbers;
     $('#toolNumbers').classList.toggle('active', showNumbers);
@@ -212,13 +352,13 @@
   $('#customColor').addEventListener('input', e => { color = e.target.value; });
   $('#undoBtn').addEventListener('click', () => {
     if (!undoStack.length) return;
-    redoStack.push(Array.from(document.querySelectorAll('#coloringSvg [data-region]')).map(el => el.getAttribute('fill')));
-    applyFills(undoStack.pop());
+    redoStack.push(currentSnap());
+    applySnap(undoStack.pop());
   });
   $('#redoBtn').addEventListener('click', () => {
     if (!redoStack.length) return;
-    undoStack.push(Array.from(document.querySelectorAll('#coloringSvg [data-region]')).map(el => el.getAttribute('fill')));
-    applyFills(redoStack.pop());
+    undoStack.push(currentSnap());
+    applySnap(redoStack.pop());
   });
   $('#resetPageBtn').addEventListener('click', () => { loadPage(activePageId); showToast('Page reset'); });
   $('#printPdfBtn').addEventListener('click', () => window.print());

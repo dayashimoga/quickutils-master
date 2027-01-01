@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"WebApplication","name":"Screen Recorder","url":"https://screen-recorder.quickutils.top/","applicationCategory":"MultimediaApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0.00","priceCurrency":"USD"}}
   </script>
@@ -122,6 +122,25 @@
         </div>
       </div>
       <video id="playbackVid" controls style="width:100%;max-height:420px;border-radius:10px;background:#000;"></video>
+      <div style="margin-top:14px;padding:12px;border-radius:10px;background:var(--bg-input);border:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:var(--text-muted);margin-bottom:8px;flex-wrap:wrap;gap:6px;">
+          <strong style="color:var(--text-primary);">Post-Record Trim Scrubber</strong>
+          <span style="font-family:var(--font-mono);" id="trimSummary">00:00.0 → 00:00.0 (0.0s)</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;">
+          <label class="field">Trim Start (<span id="trimStartLbl" style="font-family:var(--font-mono);color:#c4b5fd;">0.0s</span>)
+            <input id="trimStart" type="range" min="0" max="10" step="0.1" value="0" style="width:100%;accent-color:var(--accent);">
+          </label>
+          <label class="field">Trim End (<span id="trimEndLbl" style="font-family:var(--font-mono);color:#c4b5fd;">0.0s</span>)
+            <input id="trimEnd" type="range" min="0" max="10" step="0.1" value="10" style="width:100%;accent-color:var(--accent);">
+          </label>
+        </div>
+        <div class="btn-row" style="justify-content:flex-start;">
+          <button class="btn" id="previewTrimBtn" type="button">Preview Trim</button>
+          <button class="btn btn-primary" id="exportTrimBtn" type="button">Export Trimmed .WebM</button>
+          <span id="trimStatus" style="font-size:0.78rem;color:var(--text-muted);"></span>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -145,6 +164,6 @@
   </footer>
 
   <div class="qu-toast" id="quToast" role="status" aria-live="polite"></div>
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>

@@ -112,13 +112,14 @@
     recorder.onstop = () => {
       const blob = new Blob(chunks, { type: 'video/webm' });
       const url = URL.createObjectURL(blob);
-      $('#playbackVid').src = url;
+      const vid = $('#playbackVid');
+      vid.src = url;
       $('#downloadLink').href = url;
       $('#resultCard').style.display = 'block';
       $('#recBadge').classList.remove('active');
       clearInterval(timerId);
       $('#startBtn').disabled = false; $('#pauseBtn').disabled = true; $('#stopBtn').disabled = true;
-      $('#statusLbl').textContent = 'Recording saved locally — preview below';
+      $('#statusLbl').textContent = 'Recording saved locally — preview & trim below';
       showToast('Recording ready for download!');
     };
     recorder.start(500);
@@ -141,6 +142,76 @@
     else { recorder.resume(); $('#pauseBtn').textContent = 'Pause'; }
   });
   $('#stopBtn').addEventListener('click', () => { if (recorder && recorder.state !== 'inactive') recorder.stop(); });
+
+  /* Post-Record Trim Scrubber */
+  const playbackVid = $('#playbackVid');
+  const fmtTrim = t => `${String(Math.floor(t / 60)).padStart(2, '0')}:${(t % 60).toFixed(1).padStart(4, '0')}`;
+  let trimPreviewing = false;
+  function updateTrimUi() {
+    let s = parseFloat($('#trimStart').value) || 0;
+    let e = parseFloat($('#trimEnd').value) || 0;
+    if (s >= e) { s = Math.max(0, e - 0.1); $('#trimStart').value = s.toFixed(1); }
+    $('#trimStartLbl').textContent = `${s.toFixed(1)}s`;
+    $('#trimEndLbl').textContent = `${e.toFixed(1)}s`;
+    $('#trimSummary').textContent = `${fmtTrim(s)} → ${fmtTrim(e)} (${Math.max(0, e - s).toFixed(1)}s)`;
+  }
+  playbackVid.addEventListener('loadedmetadata', () => {
+    const dur = Number.isFinite(playbackVid.duration) && playbackVid.duration > 0 ? playbackVid.duration : Math.max(1, seconds);
+    $('#trimStart').max = dur.toFixed(1); $('#trimStart').value = '0';
+    $('#trimEnd').max = dur.toFixed(1); $('#trimEnd').value = dur.toFixed(1);
+    updateTrimUi();
+  });
+  playbackVid.addEventListener('timeupdate', () => {
+    if (!trimPreviewing) return;
+    const e = parseFloat($('#trimEnd').value) || 0;
+    if (playbackVid.currentTime >= e) {
+      playbackVid.pause(); trimPreviewing = false;
+    }
+  });
+  $('#trimStart').addEventListener('input', () => { updateTrimUi(); playbackVid.currentTime = parseFloat($('#trimStart').value) || 0; });
+  $('#trimEnd').addEventListener('input', updateTrimUi);
+  $('#previewTrimBtn').addEventListener('click', () => {
+    trimPreviewing = true;
+    playbackVid.currentTime = parseFloat($('#trimStart').value) || 0;
+    playbackVid.play();
+  });
+  $('#exportTrimBtn').addEventListener('click', async () => {
+    const startT = parseFloat($('#trimStart').value) || 0;
+    const endT = parseFloat($('#trimEnd').value) || 0;
+    if (endT <= startT + 0.1) return showToast('Select a valid trim range');
+    if (typeof playbackVid.captureStream !== 'function') return showToast('Browser does not support captureStream trim — use Video Studio');
+    $('#exportTrimBtn').disabled = true;
+    $('#trimStatus').textContent = 'Trimming in real time...';
+    trimPreviewing = false;
+    playbackVid.pause();
+    playbackVid.currentTime = startT;
+    await new Promise(res => { playbackVid.onseeked = res; });
+    const stream = playbackVid.captureStream();
+    const tChunks = [];
+    const mr = new MediaRecorder(stream, {
+      mimeType: MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus') ? 'video/webm;codecs=vp9,opus' : 'video/webm'
+    });
+    mr.ondataavailable = ev => { if (ev.data && ev.data.size > 0) tChunks.push(ev.data); };
+    mr.onstop = () => {
+      const b = new Blob(tChunks, { type: 'video/webm' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(b);
+      a.download = `recording-trimmed-${startT.toFixed(0)}s-${endT.toFixed(0)}s.webm`;
+      a.click();
+      $('#trimStatus').textContent = 'Trimmed clip exported!';
+      $('#exportTrimBtn').disabled = false;
+      showToast('Exported trimmed .WebM!');
+    };
+    mr.start(250);
+    await playbackVid.play();
+    const watch = setInterval(() => {
+      if (playbackVid.currentTime >= endT || playbackVid.ended) {
+        clearInterval(watch);
+        playbackVid.pause();
+        if (mr.state !== 'inactive') mr.stop();
+      }
+    }, 80);
+  });
 
   $('#helpBtn').addEventListener('click', () => $('#helpModal').classList.add('open'));
   $('#closeHelpBtn').addEventListener('click', () => $('#helpModal').classList.remove('open'));
